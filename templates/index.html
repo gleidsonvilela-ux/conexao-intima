@@ -4,18 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Conexão Íntima 🔥</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socketio/4.0.1/socketio.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socketio/4.7.5/socketio.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #0d0105; color: #fff; text-align: center; padding: 20px; margin: 0;
+            -webkit-tap-highlight-color: transparent;
         }
         .container { max-width: 400px; margin: auto; }
         input, button, select {
             width: 100%; padding: 14px; margin: 10px 0; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box;
         }
         input, select { background: #20040d; color: white; border: 1px solid #ff2a6d; }
-        button { background: #ff2a6d; color: white; font-weight: bold; cursor: pointer; }
+        button { background: #ff2a6d; color: white; font-weight: bold; cursor: pointer; touch-action: manipulation; }
         button:disabled { background: #333; color: #777; border: 1px solid #444; cursor: not-allowed; }
         
         .card-box {
@@ -35,8 +36,8 @@
         .btn-dice { background: linear-gradient(90deg, #8a2387, #e94057); margin-top: 5px; }
         .turn-indicator { font-size: 18px; margin: 15px 0; color: #ffb7b2; font-weight: 500; }
         .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
-        .gender-btn { background: #222; flex: 1; border: 1px solid #555; }
-        .gender-btn.active { background: #ff2a6d; border-color: #ff2a6d; }
+        .gender-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; }
+        .gender-btn.active { background: #ff2a6d; border-color: #ff2a6d; font-weight: bold; }
         .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
         .status-item { margin: 5px 0; font-weight: bold; }
         
@@ -156,11 +157,13 @@
     </div>
 
     <script>
+        // Inicialização robusta e segura para produção (HTTPS)
         const socket = io({
-       transports: ['websocket', 'polling'],
-       upgrade: true,
-       secure: true
-   });
+            transports: ['websocket', 'polling'],
+            upgrade: true,
+            secure: true
+        });
+
         let myName = "";
         let selectedGender = "";
         let editorOpen = false;
