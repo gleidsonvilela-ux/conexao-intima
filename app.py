@@ -365,4 +365,7 @@ def update_all_clients():
         }, room=uid)
 
 if __name__ == '__main__':
-    socketio.run(app, host='0.0.0.0', port=5000)
+    # O Render dita a porta que devemos escutar na variável de ambiente PORT. 
+    # Se ela não existir (como localmente), usamos a 5000 por padrão.
+    port = int(os.environ.get("PORT", 5000))
+    socketio.run(app, host='0.0.0.0', port=port)
