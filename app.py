@@ -1,5 +1,5 @@
 import eventlet
-eventlet.monkey_patch(all=True) # Força a correção em absolutamente tudo antes de carregar o Flask
+eventlet.monkey_patch()
 
 import os
 from flask import Flask, render_template, request
@@ -365,7 +365,6 @@ def update_all_clients():
         }, room=uid)
 
 if __name__ == '__main__':
-    # O Render dita a porta que devemos escutar na variável de ambiente PORT. 
-    # Se ela não existir (como localmente), usamos a 5000 por padrão.
+    # O Render define a porta automaticamente através dessa variável de ambiente
     port = int(os.environ.get("PORT", 5000))
     socketio.run(app, host='0.0.0.0', port=port)
