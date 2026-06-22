@@ -1,5 +1,5 @@
 import eventlet
-eventlet.monkey_patch()  # ISSO CORRIGE O TRAVAMENTO NO RENDER
+eventlet.monkey_patch(all=True) # Força a correção em absolutamente tudo antes de carregar o Flask
 
 import os
 from flask import Flask, render_template, request
@@ -10,8 +10,15 @@ import re
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.urandom(24)
-# Força o modo de sincronização estável para o Render
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode='eventlet')
+
+# Configuração refinada para garantir o funcionamento do WebSocket no Render
+socketio = SocketIO(
+    app, 
+    cors_allowed_origins="*", 
+    async_mode='eventlet', 
+    ping_timeout=60, 
+    ping_interval=25
+)
 
 # Banco de dados original de cartas
 ORIGINAL_CARDS = {
@@ -58,7 +65,7 @@ ORIGINAL_CARDS = {
         ],
         "M": [
             "Sente no meu colo de frente para mim, rebole devagar e sussurre no meu ouvido o quão molhada você já está por 1 minuto.",
-            "Tire o seu sutiã (or blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para mim.",
+            "Tire o seu sutiã (ou blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para mim.",
             "Tire a sua calcinha discretamente por baixo da roupa e jogue ela no meu rosto.",
             "Abaixe-se e lamba e chupe o meu membro por cima do tecido da minha cueca por 45 segundos.",
             "Coloque a mão por dentro da minha calça e segure o meu membro para sentir o quanto eu estou duro por sua causa por 1 minuto.",
@@ -80,7 +87,7 @@ ORIGINAL_CARDS = {
             "POSIÇÃO: Me pegue de surpresa, me vire de costas na posição de quatro, puxe meu cabelo com carinho e penetre com força até a próxima carta.",
             "POSIÇÃO: Deite de costas. Eu vou sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
             "Me pegue no colo, me leve até a cama e me dê um beijo de tirar o fôlego enquanto me prensa contra o colchão antes de me possuir.",
-            "Deite na cama e feche os olhos. Vou subir em você e comandar o sexo por 2运行; você não pode se mover.",
+            "Deite na cama e feche os olhos. Vou subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
             "Diga com voz firme e dominante exatamente em qual buraco ou de qual jeito você vai me usar agora.",
             "Prenda meus dois pulsos acima da minha cabeça com apenas uma das suas mãos e penetre-me olhando no fundo dos meus olhos por 1 minuto.",
             "Pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o nela. Deixe a pedra brilhosa à mostra enquanto transam de quatro.",
