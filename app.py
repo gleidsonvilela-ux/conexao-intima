@@ -1,5 +1,5 @@
-from eventlet import monkey_patch
-monkey_patch(all=True)
+import eventlet
+eventlet.monkey_patch()
 
 import os
 from flask import Flask, render_template, request
