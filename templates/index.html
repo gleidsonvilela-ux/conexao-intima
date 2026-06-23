@@ -10,7 +10,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #0d0105; color: #fff; text-align: center; padding: 20px; margin: 0;
             -webkit-tap-highlight-color: transparent;
-            transition: background-color 0.8s ease; /* Transição suave de clima */
+            transition: background-color 0.8s ease;
         }
         .container { max-width: 400px; margin: auto; }
         input, button, select {
@@ -38,11 +38,8 @@
         
         .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
         .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
-        .btn-back { background: #111; border: 1px dashed #ff2a6d; color: #aaa; margin-top: 15px; font-size: 14px; padding: 10px; }
 
         .turn-indicator { font-size: 19px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
-        
-        /* 📊 CSS DO PLACAR DE PONTOS NA BASE DO APP */
         .score-indicator { font-size: 15px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 12px; border-radius: 8px; border: 1px solid #ff2a6d; text-shadow: 0 0 5px rgba(255,42,109,0.3); }
         
         .mode-selector, .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
@@ -102,7 +99,6 @@
 
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Placar: Carregando pontos...</div>
-            
             <div class="turn-indicator" id="turn-text">Carregando...</div>
             
             <div id="category-selection-screen" style="display: none;">
@@ -127,12 +123,12 @@
                     <button id="trigger-timer-btn" class="timer-btn" onclick="startCountdownFromServer()">Iniciar Contagem Regressiva ▶</button>
                 </div>
 
+                <!-- CORREÇÃO: Removido o botão de voltar. Só sai daqui finalizando! -->
                 <div id="finish-turn-controls" style="margin-top: 20px;">
                     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                         <button class="btn-success" onclick="finishTurn(true)">Executada ✓</button>
                         <button class="btn-danger" onclick="finishTurn(false)">Não Executada ✗</button>
                     </div>
-                    <button class="btn-back" onclick="changeCategory()">⬅ Voltar / Trocar Categoria</button>
                 </div>
             </div>
         </div>
@@ -180,7 +176,6 @@
         function setReady() { socket.emit('player_ready'); }
         function draw(fase) { socket.emit('draw_card', { fase: fase }); }
         function rollDice() { socket.emit('roll_dice'); }
-        function changeCategory() { socket.emit('change_category'); }
         function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
 
         function startCountdownFromServer() {
@@ -192,7 +187,6 @@
             pendingState = null;
             document.getElementById('lobby-screen').style.display = 'none';
             
-            // 🚀 INTERCEPTOR DA CARTA BÔNUS NA TELA DO GIRO
             const titleElem = document.getElementById('roulette-title');
             const subElem = document.getElementById('roulette-subtitle');
             
@@ -244,39 +238,35 @@
         });
 
         function renderGameState(state) {
-            // Atualiza o Placar de Pontos Visual
             document.getElementById('live-score-board').innerText = state.score_board;
 
             if (state.game_started) {
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
-                // 🌈 SISTEMA DE EFEITOS VISUAIS DE CLIMA POR FASE
                 const body = document.body;
                 const box = document.getElementById('card-display');
                 
                 if (state.card && state.card.fase_key) {
                     let f = state.card.fase_key;
                     if (f === 'fase1') {
-                        body.style.backgroundColor = "#120216"; // Roxo Escuro Clima
+                        body.style.backgroundColor = "#120216"; 
                         box.style.background = "linear-gradient(135deg, #1c0224 0%, #3a034a 100%)";
                         box.style.borderColor = "#00c6ff";
                     } else if (f === 'fase2') {
-                        body.style.backgroundColor = "#1b0502"; // Laranja Quente Clima
+                        body.style.backgroundColor = "#1b0502"; 
                         box.style.background = "linear-gradient(135deg, #2b0803 0%, #5c1105 100%)";
                         box.style.borderColor = "#fe8c00";
                     } else if (f === 'fase3' || f === 'dice') {
-                        body.style.backgroundColor = "#1c010a"; // Vermelho Puro Clima
+                        body.style.backgroundColor = "#1c010a"; 
                         box.style.background = "linear-gradient(135deg, #2d0211 0%, #610324 100%)";
                         box.style.borderColor = "#ff2a6d";
                     }
                 } else {
-                    // Fundo padrão na tela de seleção
                     body.style.backgroundColor = "#0d0105";
                 }
 
-                // Configuração de texto e indicadores de Turno Duplo
-                let sufixo_turno = state.is_double_active ? " [⚡ TURNO DUPLO ACTIVADO]" : "";
+                let sufixo_turno = state.is_double_active ? " [⚡ TURNO DUPLO]" : "";
 
                 if (state.card && state.card.text) {
                     document.getElementById('category-selection-screen').style.display = 'none';
