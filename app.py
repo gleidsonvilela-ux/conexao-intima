@@ -121,7 +121,7 @@ ORIGINAL_CARDS = {
         ],
         "A": [
             "POSIÇÃO: Deitem na posição clássica, mas o homem deve erguer o quadril da mulher com almofadas e dar tapas na bunda dela a cada estocada.",
-            "POSIÇÃO (A Colher): Deitem-se de lado, encaixados de costas (estilo conchinha) para uma penetração lenta and profunda com toques nos seios.",
+            "POSIÇÃO (A Colher): Deitem-se de lado, encaixados de costas (estilo conchinha) para uma penetração lenta e profunda com toques nos seios.",
             "Mudem de posição imediatamente para o lugar mais inusitado do quarto (ex: tapete, contra a parede ou cadeira).",
             "Continuem transando na posição atual, mas ambos estão proibidos de se beijar na boca pelos próximos 2 minutos.",
             "O homem deve segurar a mulher contra a parede e penetrá-la dali mesmo, sustentando o peso dela pelas coxas.",
@@ -139,4 +139,10 @@ ORIGINAL_DICE = {
     }
 }
 
-SESSION
+SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
+SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
+
+game_state = {
+    "players": {}, 
+    "current_player": None,
+    "target_player": None,
