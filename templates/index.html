@@ -38,6 +38,9 @@
         
         .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
         .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
+        
+        /* CORREÇÃO: Layout do Botão Finalizar */
+        .btn-abort { background: #111; border: 1px solid #ff2a6d; font-size: 14px; margin-top: 25px; color: #ff2a6d; box-shadow: 0 0 10px rgba(255, 42, 109, 0.1); }
 
         .turn-indicator { font-size: 19px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
         .score-indicator { font-size: 15px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 12px; border-radius: 8px; border: 1px solid #ff2a6d; text-shadow: 0 0 5px rgba(255,42,109,0.3); }
@@ -109,6 +112,9 @@
                     <button class="btn-f3" onclick="draw('fase3')">👅 Escolher: O Ato</button>
                     <button class="btn-dice" onclick="rollDice()">🎲 ROLAR DADOS ERÓTICOS</button>
                 </div>
+                
+                <!-- CORREÇÃO: Botão Finalizar Jogo visível na tela de categorias -->
+                <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR JOGO E VER VENCEDOR</button>
             </div>
 
             <div id="card-view-screen" style="display: none;">
@@ -125,8 +131,8 @@
 
                 <div id="finish-turn-controls" style="margin-top: 20px;">
                     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                        <button class="btn-success" onclick="finishTurn(true)">Executada ✓</button>
-                        <button class="btn-danger" onclick="finishTurn(false)">Não Executada ✗</button>
+                        <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Executada ✓</button>
+                        <button class="btn-danger" id="btn-noexec" onclick="finishTurn(false)">Não Executada ✗</button>
                     </div>
                 </div>
             </div>
@@ -175,6 +181,7 @@
         function setReady() { socket.emit('player_ready'); }
         function draw(fase) { socket.emit('draw_card', { fase: fase }); }
         function rollDice() { socket.emit('roll_dice'); }
+        function endGame() { if(confirm("Deseja mesmo finalizar o jogo e coroar o vencedor da noite?")) socket.emit('end_game'); }
         function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
 
         function startCountdownFromServer() {
@@ -182,8 +189,7 @@
         }
 
         socket.on('start_roulette_animation', function(data) {
-            isAnimating = true;
-            pendingState = null;
+            isAnimating = true; pendingState = null;
             document.getElementById('lobby-screen').style.display = 'none';
             
             const titleElem = document.getElementById('roulette-title');
@@ -208,10 +214,7 @@
             setTimeout(() => {
                 document.getElementById('roulette-overlay').style.display = 'none';
                 isAnimating = false;
-                if (pendingState) {
-                    renderGameState(pendingState);
-                    pendingState = null;
-                }
+                if (pendingState) { renderGameState(pendingState); pendingState = null; }
             }, 3000);
         });
 
@@ -220,11 +223,7 @@
             document.getElementById('trigger-timer-btn').style.display = 'none';
             let timeLeft = data.duration;
             countdownInterval = setInterval(() => {
-                if (timeLeft <= 0) {
-                    clearInterval(countdownInterval);
-                    document.getElementById('timer-display').innerText = "FIM DO TEMPO! 🔥";
-                    return;
-                }
+                if (timeLeft <= 0) { clearInterval(countdownInterval); document.getElementById('timer-display').innerText = "FIM DO TEMPO! 🔥"; return; }
                 timeLeft--;
                 let mins = Math.floor(timeLeft / 60); let secs = timeLeft % 60;
                 document.getElementById('timer-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
@@ -260,6 +259,11 @@
                         body.style.backgroundColor = "#1c010a"; 
                         box.style.background = "linear-gradient(135deg, #2d0211 0%, #610324 100%)";
                         box.style.borderColor = "#ff2a6d";
+                    } else if (f === 'game_over') {
+                        // 🏆 Estilo Ouro Festivo para o Campeão
+                        body.style.backgroundColor = "#1a1403"; 
+                        box.style.background = "linear-gradient(135deg, #2a1f05 0%, #543f0c 100%)";
+                        box.style.borderColor = "#d4af37";
                     }
                 } else {
                     body.style.backgroundColor = "#0d0105";
@@ -271,7 +275,7 @@
                     document.getElementById('category-selection-screen').style.display = 'none';
                     document.getElementById('card-view-screen').style.display = 'block';
                     
-                    document.getElementById('card-title').innerText = `${state.card.type} (+${state.card.points} PTS)`;
+                    document.getElementById('card-title').innerText = state.card.fase_key === 'game_over' ? state.card.type : `${state.card.type} (+${state.card.points} PTS)`;
                     document.getElementById('card-text').innerText = state.card.text;
 
                     if (state.card.duration && state.card.duration > 0) {
@@ -286,12 +290,17 @@
                         currentCardDuration = 0;
                     }
 
-                    document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
-                    
-                    if (state.mode === 'separated') {
-                        document.getElementById('turn-text').innerText = state.is_my_turn ? `👉 SUA VEZ DE MANDAR!${sufixo_turno}` : `⏳ VEZ DE: ${state.current_player_name}`;
+                    // Se o jogo acabou, remove os botões de ação do visor
+                    if (state.game_over) {
+                        document.getElementById('finish-turn-controls').style.display = 'none';
+                        document.getElementById('turn-text').innerText = "🏁 PARTIDA ENCERRADA";
                     } else {
-                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}${sufixo_turno}`;
+                        document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
+                        if (state.mode === 'separated') {
+                            document.getElementById('turn-text').innerText = state.is_my_turn ? `👉 SUA VEZ DE MANDAR!${sufixo_turno}` : `⏳ VEZ DE: ${state.current_player_name}`;
+                        } else {
+                            document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}${sufixo_turno}`;
+                        }
                     }
                 } else {
                     document.getElementById('card-view-screen').style.display = 'none';
@@ -305,9 +314,11 @@
                         if (state.is_my_turn) {
                             document.getElementById('turn-text').innerText = `👉 SUA VEZ DE MANDAR!${sufixo_turno}`;
                             document.getElementById('action-instruction').innerText = `Selecione a categoria para ditar o próximo desafio para seu par:`;
+                            document.getElementById('end-game-btn').style.display = 'block';
                         } else {
                             document.getElementById('turn-text').innerText = `⏳ VEZ DE: ${state.current_player_name}`;
                             document.getElementById('action-instruction').innerText = `${state.current_player_name} está escolhendo o seu destino...`;
+                            document.getElementById('end-game-btn').style.display = 'none';
                         }
                     }
                 }
