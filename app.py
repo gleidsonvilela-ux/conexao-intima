@@ -66,7 +66,7 @@ ORIGINAL_CARDS = {
             "Pegue o sugador de clitóris (a rosa), coloque na velocidade média e use na intimidade de {alvo} por 2 minutos seguidos. Ela não pode fechar as pernas.",
             "Passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
             "Sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
-            "Deite-se de costas e abra as pernas devagar. {alvo} vai lubrificar os dedos dela e usar as unhas (com muito cuidado e leveza) para arrastar e fazer cócegas eróticas na sua virilha e nos grandes lábios por 1 minuto, sem penetrar.",
+            "Deite-se de costas e abra as pernas devagar. {alvo} vai lubrificar os dedos dela e usar as unhas (com cuidado) para arrastar e fazer cócegas eróticas na sua virilha e nos grandes lábios por 1 minuto, sem penetrar.",
             "Deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto.",
             "{mandante} deve chupar e massagear os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto."
         ],
@@ -98,7 +98,7 @@ ORIGINAL_CARDS = {
             "POSIÇÃO: Pegue {alvo} de surpresa, vire ela de costas na posição de quatro, puxe o cabelo dela com carinho e penetre com força até a próxima carta.",
             "POSIÇÃO: {mandante} deite de costas. {alvo} vai sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
             "Pegue {alvo} no colo, leve até a cama e dê um beijo de tirar o fôlego enquanto prensa ela contra o colchão antes de possuí-la.",
-            "Deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutes; você não pode se mover.",
+            "Deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
             "Diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
             "Prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
             "Pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra brilhosa à mostra enquanto transam de quatro.",
@@ -111,11 +111,11 @@ ORIGINAL_CARDS = {
             "POSIÇÃO: Deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
             "Deite-se de costas e deixe {alvo} sentar no seu rosto. Ele quer sentir a sua língua na intimidade dele ou você quer sugar ele por 1 minuto.",
             "Toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
-            "Sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
+            "Sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assisto.",
             "Abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
             "COWBOY COM SALTO: Sente-se no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: {mandante} deve continuar usando apenas os saltos altos.",
             "Durante a penetração, estique uma das suas pernas e coloque o seu pé no ombro de {alvo}. {alvo} quer olhar para o seu salto alto enquanto sinto o atrito.",
-            "O DILDO DE BORRACHA: Fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
+            "O DILDO DE BORRACHA: Fique de quatro na cama. Pegue o dildo de borracha com a sua mano e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
             "Enquanto {alvo} te penetra no ritmo que você escolher, jogue suas mãos para trás, segure as nádegas dele e crave/arraste suas unhas na bunda dele a cada estocada.",
             "POSIÇÃO: Sente por cima de {alvo} na posição clássica de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move."
         ],
@@ -140,7 +140,6 @@ ORIGINAL_DICE = {
     }
 }
 
-# Cópias mutáveis
 SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
 SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
 
@@ -152,7 +151,10 @@ game_state = {
     "game_started": False,
     "play_mode": "separated", 
     "single_player_names": {"H": "Homem", "M": "Mulher"},
-    "single_turn_gender": "H" 
+    "single_turn_gender": "H",
+    # 📊 Sistema de Placar acumulativo por SID ou Gênero
+    "scores": {},
+    "has_double_turn": False
 }
 
 def discover_time(text):
@@ -186,15 +188,19 @@ def handle_join(data):
         }
         game_state["single_turn_gender"] = gender
         game_state["current_cards"] = {}
+        game_state["scores"] = {"H": 0, "M": 0}
+        game_state["has_double_turn"] = False
         
         socketio.emit('start_roulette_animation', {
             'winner_id': request.sid,
-            'winner_name': game_state["single_player_names"][gender]
+            'winner_name': game_state["single_player_names"][gender],
+            'is_double': False
         })
         update_all_clients()
     else:
         if len(game_state["players"]) < 2:
             game_state["players"][request.sid] = {"name": player_name, "gender": gender, "ready": False}
+            game_state["scores"][request.sid] = 0
             update_all_clients()
         else:
             emit('error', {'msg': 'O casal já está na sala de telas separadas!'})
@@ -212,14 +218,23 @@ def handle_ready():
             game_state["game_started"] = True
             SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
             game_state["current_cards"] = {}
+            game_state["has_double_turn"] = False
+            
+            # Zera placar
+            for uid in p_ids: game_state["scores"][uid] = 0
             
             random.shuffle(p_ids)
             game_state["current_player"] = p_ids[0]
             game_state["target_player"] = p_ids[1]
             
+            # 🚀 CARTA BÔNUS: 15% de chance de ativar Turno Duplo logo de cara
+            is_double = random.random() < 0.15
+            game_state["has_double_turn"] = is_double
+            
             socketio.emit('start_roulette_animation', {
                 'winner_id': game_state["current_player"],
-                'winner_name': game_state["players"][game_state["current_player"]]["name"]
+                'winner_name': game_state["players"][game_state["current_player"]]["name"],
+                'is_double': is_double
             })
             update_all_clients()
             return
@@ -268,10 +283,16 @@ def handle_draw(data):
         text_formatado = text.replace("{mandante}", mandante).replace("{MANDANTE}", mandante.upper())
         text_formatado = text_formatado.replace("{alvo}", alvo).replace("{ALVO}", alvo.upper())
         
+        # Define pesos de pontos baseado no nível do desafio
+        pontos_fase = {"fase1": 1, "fase2": 2, "fase3": 4}[fase]
+        fase_labels = {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}
+        
         game_state["current_cards"] = {
-            "type": {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}[fase], 
+            "fase_key": fase, # Guardado para a folha de estilo de cores
+            "type": fase_labels[fase], 
             "text": text_formatado,
-            "duration": discover_time(text)
+            "duration": discover_time(text),
+            "points": pontos_fase
         }
         update_all_clients()
 
@@ -301,13 +322,14 @@ def handle_roll_dice():
     resultado = f"🎲 {nome_mandante} deve: 👉 {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo}!"
     
     game_state["current_cards"] = {
+        "fase_key": "dice",
         "type": "🎲 DADOS ERÓTICOS",
         "text": resultado,
-        "duration": 60
+        "duration": 60,
+        "points": 2
     }
     update_all_clients()
 
-# CORREÇÃO: Reseta a carta e volta para a tela de escolhas
 @socketio.on('change_category')
 def handle_change_category():
     if not game_state["game_started"]: return
@@ -319,23 +341,42 @@ def handle_change_category():
 def handle_start_timer(data):
     socketio.emit('trigger_visual_timer', {'duration': data.get('duration')})
 
-# CORREÇÃO: Avança de turno carregando se foi executado ou não
 @socketio.on('next_turn')
 def handle_next_turn(data):
     if not game_state["game_started"]: return
-    
-    # Aqui você poderia coletar dados de placar no futuro se quisesse usar data.get('executed')
+    executed = data.get('executed', False)
+    points_to_add = game_state["current_cards"].get('points', 0) if executed else 0
+
+    # 📈 Computa pontuação na carteira certa
     if game_state["play_mode"] == "single":
-        game_state["single_turn_gender"] = "M" if game_state["single_turn_gender"] == "H" else "H"
+        gen_m = game_state["single_turn_gender"]
+        game_state["scores"][gen_m] += points_to_add
+        
+        # Se tiver bônus de turno duplo ativo, pula a inversão de papéis
+        if game_state["has_double_turn"]:
+            game_state["has_double_turn"] = False # Consome o bônus
+        else:
+            game_state["single_turn_gender"] = "M" if gen_m == "H" else "H"
+            
+        # Sorteia nova chance de bônus para a rodada seguinte
+        game_state["has_double_turn"] = random.random() < 0.15
         game_state["current_cards"] = {}
         update_all_clients()
     else:
         if request.sid != game_state["current_player"]: return
-        p_ids = list(game_state["players"].keys())
-        if len(p_ids) == 2:
+        game_state["scores"][request.sid] += points_to_add
+        
+        if game_state["has_double_turn"]:
+            game_state["has_double_turn"] = False # Consome o bônus
+            game_state["current_cards"] = {}
+        else:
+            p_ids = list(game_state["players"].keys())
             game_state["current_player"], game_state["target_player"] = game_state["target_player"], game_state["current_player"]
             game_state["current_cards"] = {}
-            update_all_clients()
+            # Rola bônus para o próximo turno do par
+            game_state["has_double_turn"] = random.random() < 0.15
+            
+        update_all_clients()
 
 @socketio.on('disconnect')
 def handle_disconnect():
@@ -348,23 +389,28 @@ def handle_disconnect():
 def update_all_clients():
     if game_state["play_mode"] == "single":
         turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
+        score_text = f"📊 {game_state['single_player_names']['H']}: {game_state['scores']['H']} pts | {game_state['single_player_names']['M']}: {game_state['scores']['M']} pts"
+        
         socketio.emit('game_update', {
             'is_my_turn': True, 
             'mode': 'single',
             'current_player_name': turn_name,
             'card': game_state["current_cards"],
             'game_started': game_state["game_started"],
-            'players_status': ["Modo Tela Única ✓"]
+            'score_board': score_text,
+            'is_double_active': game_state["has_double_turn"]
         })
     else:
         p_ids = list(game_state["players"].keys())
         current_info = game_state["players"].get(game_state["current_player"], {"name": ""})
         
-        players_status = []
+        # Monta string visual do placar geral de pontos de forma limpa
+        score_parts = []
         for pid in p_ids:
-            p = game_state["players"][pid]
-            r_label = "Pronto ✓" if p["ready"] else "Aguardando..."
-            players_status.append(f"{p['name']}: {r_label}")
+            p_name = game_state["players"][pid]["name"]
+            p_pts = game_state["scores"].get(pid, 0)
+            score_parts.append(f"{p_name}: {p_pts} pts")
+        score_text = "📊 Placar: " + " | ".join(score_parts)
 
         for uid in p_ids:
             emit('game_update', {
@@ -373,8 +419,9 @@ def update_all_clients():
                 'current_player_name': current_info["name"],
                 'card': game_state["current_cards"],
                 'game_started': game_state["game_started"],
-                'players_status': players_status,
-                'am_i_ready': game_state["players"][uid]["ready"]
+                'score_board': score_text,
+                'am_i_ready': game_state["players"][uid]["ready"],
+                'is_double_active': game_state["has_double_turn"]
             }, room=uid)
 
 if __name__ == '__main__':
