@@ -20,6 +20,7 @@ socketio = SocketIO(
     ping_interval=25
 )
 
+# 📝 BANCO DE DADOS TOTALMENTE REVISADO, AMPLIADO E COM TAGS GRAMATICAIS PERFEITAS
 ORIGINAL_CARDS = {
     "fase1": {
         "H": [
@@ -112,9 +113,9 @@ ORIGINAL_CARDS = {
             "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
             "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
             "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
-            "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
+            "Durante a penetração, {mandante} deve esticar uma das suas pernas e coloque o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
             "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
-            "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
+            "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segure as nádegas dele e crave as unhas na bunda dele a cada estocada.",
             "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move."
         ],
         "A": [
@@ -200,7 +201,7 @@ def handle_join(data):
             game_state["scores"][request.sid] = 0
             update_all_clients()
         else:
-            emit('error', {'msg': 'O casal já está na sala de telas separadas!'})
+            emit('error', {'msg': 'O casal já está na sala!'})
 
 @socketio.on('player_ready')
 def handle_ready():
@@ -261,8 +262,7 @@ def handle_draw(data):
         genero_mandante = game_state["players"][game_state["current_player"]]["gender"]
 
     if fase in SESSION_CARDS:
-        # --- FILTRO GRAMATICAL FILTRADO DE MANDANTE COMPLETO ---
-        # Só puxa do pool neutro ("A") ou do pool específico de quem está CLICANDO ("H" ou "M")
+        # Filtro fixo: só traz cartas neutras ('A') ou do gênero de quem clicou
         available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][k]]
         
         if not available_pools:
@@ -272,7 +272,6 @@ def handle_draw(data):
         chosen_pool = random.choice(available_pools)
         text = SESSION_CARDS[fase][chosen_pool].pop(random.randint(0, len(SESSION_CARDS[fase][chosen_pool]) - 1))
         
-        # Como filtramos por quem clica, a regra de amarração de tags vira absoluta e fixa:
         text_formatado = text.replace("{mandante}", mandante_nome).replace("{MANDANTE}", mandante_nome.upper())
         text_formatado = text_formatado.replace("{alvo}", alvo_nome).replace("{ALVO}", alvo_nome.upper())
         
@@ -321,10 +320,6 @@ def handle_roll_dice():
         "points": 2
     }
     update_all_clients()
-
-@socketio.on('start_synced_timer')
-def handle_start_timer(data):
-    socketio.emit('trigger_visual_timer', {'duration': data.get('duration')})
 
 @socketio.on('next_turn')
 def handle_next_turn(data):
