@@ -29,11 +29,16 @@
         .card-text { font-size: 18px; line-height: 1.5; color: #ffe6ee; white-space: pre-line; word-wrap: break-word;}
         .card-text.long { font-size: 15px; }
 
-        .action-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .action-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 15px; }
         .btn-f1 { background: linear-gradient(90deg, #00c6ff, #0072ff); } 
         .btn-f2 { background: linear-gradient(90deg, #fe8c00, #f83600); } 
         .btn-f3 { background: linear-gradient(90deg, #f857a6, #ff5858); }
-        .btn-dice { background: linear-gradient(90deg, #8a2387, #e94057); margin-top: 5px; }
+        .btn-dice { background: linear-gradient(90deg, #8a2387, #e94057); }
+        
+        .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
+        .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
+        .btn-back { background: #111; border: 1px dashed #ff2a6d; color: #aaa; margin-top: 15px; font-size: 14px; padding: 10px; }
+
         .turn-indicator { font-size: 20px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
         .mode-selector, .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
         .selector-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; }
@@ -81,8 +86,6 @@
             </div>
             
             <input type="text" id="username" placeholder="Seu nome...">
-            
-            <!-- CORREÇÃO: Input extra que aparece apenas se escolherem '1 Celular Só' -->
             <input type="text" id="partnername" placeholder="Nome do seu par..." style="display: none;">
             
             <button onclick="joinGame()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Entrar na Sala</button>
@@ -97,26 +100,35 @@
         <div id="game-screen" style="display: none;">
             <div class="turn-indicator" id="turn-text">Carregando...</div>
             
-            <div class="card-box" id="card-display">
-                <div class="card-type" id="card-title">A GARRAFA APONTOU</div>
-                <div class="card-text" id="card-text">O jogo começará agora.</div>
-            </div>
-
-            <div id="timer-container">
-                <div style="font-size:11px; text-transform:uppercase; color:#aaa; letter-spacing:1px; margin-bottom:3px;">⏱️ Tempo Restante</div>
-                <div id="timer-display">00:00</div>
-                <button id="trigger-timer-btn" class="timer-btn" onclick="startCountdownFromServer()" style="display:none;">Iniciar Contagem Regressiva ▶</button>
-            </div>
-
-            <div id="controls" style="display: none;">
-                <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
+            <div id="category-selection-screen" style="display: none;">
+                <p id="action-instruction" style="color: #ccc; font-size: 16px; margin-top:20px;"></p>
                 <div class="action-grid">
-                    <button class="btn-f1" onclick="draw('fase1')">🧊 Sorteia: Aquecimento</button>
-                    <button class="btn-f2" onclick="draw('fase2')">🔥 Sorteia: Preliminar</button>
-                    <button class="btn-f3" onclick="draw('fase3')">👅 Sorteia: O Ato</button>
-                    <button class="btn-dice" onclick="rollDice()">🎲 GIRAR DADOS ERÓTICOS</button>
+                    <button class="btn-f1" onclick="draw('fase1')">🧊 Escolher: Aquecimento</button>
+                    <button class="btn-f2" onclick="draw('fase2')">🔥 Escolher: Preliminar</button>
+                    <button class="btn-f3" onclick="draw('fase3')">👅 Escolher: O Ato</button>
+                    <button class="btn-dice" onclick="rollDice()">🎲 ROLAR DADOS ERÓTICOS</button>
                 </div>
-                <button id="next-btn" style="margin-top: 25px; background: #111; border: 1px solid #ff2a6d; display: none;" onclick="nextTurn()">Ação Realizada ✓ Próxima Rodada</button>
+            </div>
+
+            <div id="card-view-screen" style="display: none;">
+                <div class="card-box" id="card-display">
+                    <div class="card-type" id="card-title">DESAFIO</div>
+                    <div class="card-text" id="card-text">Carregando carta...</div>
+                </div>
+
+                <div id="timer-container">
+                    <div style="font-size:11px; text-transform:uppercase; color:#aaa; letter-spacing:1px; margin-bottom:3px;">⏱️ Tempo Restante</div>
+                    <div id="timer-display">00:00</div>
+                    <button id="trigger-timer-btn" class="timer-btn" onclick="startCountdownFromServer()">Iniciar Contagem Regressiva ▶</button>
+                </div>
+
+                <div id="finish-turn-controls" style="margin-top: 20px;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        <button class="btn-success" onclick="finishTurn(true)">Executada ✓</button>
+                        <button class="btn-danger" onclick="finishTurn(false)">Não Executada ✗</button>
+                    </div>
+                    <button class="btn-back" onclick="changeCategory()">⬅ Voltar / Trocar Categoria</button>
+                </div>
             </div>
         </div>
     </div>
@@ -141,15 +153,7 @@
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
-            
-            // CORREÇÃO: Mostra ou esconde o campo do nome do par dependendo da escolha
-            if (mode === 'single') {
-                document.getElementById('partnername').style.display = 'block';
-                document.getElementById('username').placeholder = "Seu nome...";
-            } else {
-                document.getElementById('partnername').style.display = 'none';
-                document.getElementById('username').placeholder = "Seu nome...";
-            }
+            document.getElementById('partnername').style.display = (mode === 'single') ? 'block' : 'none';
         }
 
         function setGender(gender) {
@@ -164,7 +168,7 @@
             let partnerName = document.getElementById('partnername').value.trim();
             
             if (!myName || !selectedGender) { alert("Escolha o nome e o gênero!"); return; }
-            if (selectedMode === 'single' && !partnerName) { alert("Digite também o nome do seu par!"); return; }
+            if (selectedMode === 'single' && !partnerName) { alert("Digite o nome do seu par!"); return; }
             
             socket.emit('join_game', { 
                 name: myName, 
@@ -178,7 +182,8 @@
         function setReady() { socket.emit('player_ready'); }
         function draw(fase) { socket.emit('draw_card', { fase: fase }); }
         function rollDice() { socket.emit('roll_dice'); }
-        function nextTurn() { socket.emit('next_turn'); }
+        function changeCategory() { socket.emit('change_category'); }
+        function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
 
         function startCountdownFromServer() {
             if (currentCardDuration > 0) {
@@ -195,18 +200,16 @@
             overlay.style.display = 'flex';
             
             document.getElementById('game-screen').style.display = 'block';
-            document.getElementById('card-title').innerText = "🔥 GARRAFA GIROU!";
-            document.getElementById('card-text').innerText = `A garrafa apontou para ${data.winner_name}.\n\nPreparando o tabuleiro...`;
+            document.getElementById('category-selection-screen').style.display = 'none';
+            document.getElementById('card-view-screen').style.display = 'none';
+            document.getElementById('turn-text').innerText = `🔥 GARRAFA GIROU!`;
 
             setTimeout(() => {
                 overlay.style.display = 'none';
                 isAnimating = false;
-                
                 if (pendingState) {
                     renderGameState(pendingState);
                     pendingState = null;
-                } else {
-                    document.getElementById('card-text').innerText = `A garrafa apontou para ${data.winner_name}.\n\nEle(a) comandará este turno!`;
                 }
             }, 3000);
         });
@@ -262,42 +265,29 @@
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
-                if (state.mode === 'single') {
-                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}`;
-                    document.getElementById('action-instruction').innerText = `Passe o celular para ${state.current_player_name} comandar o desafio:`;
-                    document.getElementById('controls').style.display = 'block';
-                } else {
-                    if (state.is_my_turn) {
-                        document.getElementById('turn-text').innerText = `👉 SUA VEZ DE MANDAR!`;
-                        document.getElementById('action-instruction').innerText = `Escolha uma fase ou ative os dados para desafiar seu par:`;
-                        document.getElementById('controls').style.display = 'block';
-                    } else {
-                        document.getElementById('turn-text').innerText = `⏳ VEZ DE: ${state.current_player_name}`;
-                        document.getElementById('controls').style.display = 'none';
-                    }
-                }
-
+                // 🎯 CONTROLE DOS DOIS SUBESTADOS (ESCOLHA OU CARTA)
                 if (state.card && state.card.text) {
-                    document.getElementById('card-title').innerText = state.card.type;
+                    // Estado B: Mostrando desafio fixado
+                    document.getElementById('category-selection-screen').style.display = 'none';
+                    document.getElementById('card-view-screen').style.display = 'block';
                     
-                    const cardTextElement = document.getElementById('card-text');
-                    cardTextElement.innerText = state.card.text;
+                    document.getElementById('card-title').innerText = state.card.type;
+                    document.getElementById('card-text').innerText = state.card.text;
                     
                     if (state.card.text.length > 120) {
-                        cardTextElement.classList.add('long');
+                        document.getElementById('card-text').classList.add('long');
                     } else {
-                        cardTextElement.classList.remove('long');
+                        document.getElementById('card-text').classList.remove('long');
                     }
 
+                    // Gerencia cronômetro
                     if (state.card.duration && state.card.duration > 0) {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
-                        
                         let startMins = Math.floor(currentCardDuration / 60);
                         let startSecs = currentCardDuration % 60;
                         document.getElementById('timer-display').innerText = 
                             `${startMins.toString().padStart(2, '0')}:${startSecs.toString().padStart(2, '0')}`;
-                        
                         document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
                     } else {
                         clearInterval(countdownInterval);
@@ -305,23 +295,39 @@
                         currentCardDuration = 0;
                     }
 
-                    if (state.mode === 'single' || state.is_my_turn) {
-                        document.getElementById('next-btn').style.display = 'block';
+                    // Esconde ou mostra painel de finalização baseado no turno
+                    document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
+                    
+                    if (state.mode === 'separated') {
+                        document.getElementById('turn-text').innerText = state.is_my_turn ? `👉 SUA VEZ DE MANDAR!` : `⏳ VEZ DE: ${state.current_player_name}`;
                     } else {
-                        document.getElementById('next-btn').style.display = 'none';
+                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}`;
                     }
+
                 } else {
-                    if (document.getElementById('card-title').innerText !== "🔥 GARRAFA GIROU!") {
-                        document.getElementById('card-title').innerText = "PRÓXIMA RODADA";
-                        document.getElementById('card-text').innerText = "Escolha um botão abaixo para ditar a próxima ação.";
-                        clearInterval(countdownInterval);
-                        document.getElementById('timer-container').style.display = 'none';
+                    // Estado A: Seleção de Categoria
+                    document.getElementById('card-view-screen').style.display = 'none';
+                    document.getElementById('category-selection-screen').style.display = 'block';
+                    clearInterval(countdownInterval);
+
+                    if (state.mode === 'single') {
+                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}`;
+                        document.getElementById('action-instruction').innerText = `Passe o celular para ${state.current_player_name} escolher a categoria do desafio:`;
+                        document.getElementById('category-selection-screen').style.pointerEvents = 'auto';
+                        document.getElementById('category-selection-screen').style.opacity = '1';
+                    } else {
+                        if (state.is_my_turn) {
+                            document.getElementById('turn-text').innerText = `👉 SUA VEZ DE MANDAR!`;
+                            document.getElementById('action-instruction').innerText = `Selecione a categoria para ditar o próximo desafio para seu par:`;
+                            document.getElementById('category-selection-screen').style.pointerEvents = 'auto';
+                            document.getElementById('category-selection-screen').style.opacity = '1';
+                        } else {
+                            document.getElementById('turn-text').innerText = `⏳ VEZ DE: ${state.current_player_name}`;
+                            document.getElementById('action-instruction').innerText = `${state.current_player_name} está escolhendo o seu destino...`;
+                            document.getElementById('category-selection-screen').style.pointerEvents = 'none';
+                            document.getElementById('category-selection-screen').style.opacity = '0.4';
+                        }
                     }
-                    document.getElementById('next-btn').style.display = 'none';
-                }
-            } else {
-                if (document.getElementById('login-screen').style.display === 'none') {
-                    document.getElementById('lobby-screen').style.display = 'block';
                 }
             }
         }
