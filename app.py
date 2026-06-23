@@ -98,7 +98,7 @@ ORIGINAL_CARDS = {
             "POSIÇÃO: Pegue {alvo} de surpresa, vire ela de costas na posição de quatro, puxe o cabelo dela com carinho e penetre com força até a próxima carta.",
             "POSIÇÃO: {mandante} deite de costas. {alvo} vai sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
             "Pegue {alvo} no colo, leve até a cama e dê um beijo de tirar o fôlego enquanto prensa ela contra o colchão antes de possuí-la.",
-            "Deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
+            "Deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutes; você não pode se mover.",
             "Diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
             "Prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
             "Pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra brilhosa à mostra enquanto transam de quatro.",
@@ -113,7 +113,7 @@ ORIGINAL_CARDS = {
             "Toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
             "Sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
             "Abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
-            "COWBOY COM SALTO: Sente-se no colo de {alvo} e assumu o controle por cima dele. Detalhe obrigatório: {mandante} deve continuar usando apenas os saltos altos.",
+            "COWBOY COM SALTO: Sente-se no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: {mandante} deve continuar usando apenas os saltos altos.",
             "Durante a penetração, estique uma das suas pernas e coloque o seu pé no ombro de {alvo}. {alvo} quer olhar para o seu salto alto enquanto sinto o atrito.",
             "O DILDO DE BORRACHA: Fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
             "Enquanto {alvo} te penetra no ritmo que você escolher, jogue suas mãos para trás, segure as nádegas dele e crave/arraste suas unhas na bunda dele a cada estocada.",
@@ -140,6 +140,7 @@ ORIGINAL_DICE = {
     }
 }
 
+# Cópias mutáveis
 SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
 SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
 
@@ -179,7 +180,6 @@ def handle_join(data):
 
     if mode == "single":
         game_state["game_started"] = True
-        # CORREÇÃO: Aplica os dois nomes reais preenchidos na tela
         game_state["single_player_names"] = {
             "H": player_name if gender == "H" else (partner_name if partner_name else "Homem"),
             "M": player_name if gender == "M" else (partner_name if partner_name else "Mulher")
@@ -307,14 +307,24 @@ def handle_roll_dice():
     }
     update_all_clients()
 
+# CORREÇÃO: Reseta a carta e volta para a tela de escolhas
+@socketio.on('change_category')
+def handle_change_category():
+    if not game_state["game_started"]: return
+    if game_state["play_mode"] != "single" and request.sid != game_state["current_player"]: return
+    game_state["current_cards"] = {}
+    update_all_clients()
+
 @socketio.on('start_synced_timer')
 def handle_start_timer(data):
     socketio.emit('trigger_visual_timer', {'duration': data.get('duration')})
 
+# CORREÇÃO: Avança de turno carregando se foi executado ou não
 @socketio.on('next_turn')
-def handle_next_turn():
+def handle_next_turn(data):
     if not game_state["game_started"]: return
     
+    # Aqui você poderia coletar dados de placar no futuro se quisesse usar data.get('executed')
     if game_state["play_mode"] == "single":
         game_state["single_turn_gender"] = "M" if game_state["single_turn_gender"] == "H" else "H"
         game_state["current_cards"] = {}
@@ -344,7 +354,7 @@ def update_all_clients():
             'current_player_name': turn_name,
             'card': game_state["current_cards"],
             'game_started': game_state["game_started"],
-            'players_status': ["Jogando no modo Tela Única ✓"]
+            'players_status': ["Modo Tela Única ✓"]
         })
     else:
         p_ids = list(game_state["players"].keys())
