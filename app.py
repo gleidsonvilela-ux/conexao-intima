@@ -46,7 +46,7 @@ ORIGINAL_CARDS = {
         ],
         "A": [
             "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
-            "Se você pudesse描述o outro na cama usando apenas três palavras bem obscenas, quais seriam?",
+            "Se você pudesse descrever o outro na cama usando apenas três palavras bem obscenas, quais seriam?",
             "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
             "Tire uma peça da sua própria roupa de forma provocante olhando nos olhos do outro.",
             "Chupe um dos dedos da mão do outro como se estivesse saboreando a coisa mais gostosa do mundo.",
@@ -66,7 +66,7 @@ ORIGINAL_CARDS = {
             "Pegue o sugador de clitóris (a rosa), coloque na velocidade média e use na intimidade de {alvo} por 2 minutos seguidos. Ela não pode fechar as pernas.",
             "Passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
             "Sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
-            "Deite-se de costas e abra as pernas devagar. {alvo} vai lubrificar os dedos dela e usar as unhas (com cuidado) para arrastar e fazer cócegas eróticas na sua virilha e nos grandes lábios por 1 minuto, sem penetrar.",
+            "Deite-se de costas e abra as pernas devagar. {alvo} vai lubrificar os dedos dela e usar as unhas (com muito cuidado e leveza) para arrastar e fazer cócegas eróticas na sua virilha e nos grandes lábios por 1 minuto, sem penetrar.",
             "Deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto.",
             "{mandante} deve chupar e massagear os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto."
         ],
@@ -76,7 +76,7 @@ ORIGINAL_CARDS = {
             "Tire a sua calcinha discretamente por baixo da roupa e jogue ela no rosto de {alvo}.",
             "Abaixe-se e lamba e chupe o membro de {alvo} por cima do tecido da cueca dele por 45 segundos.",
             "Coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
-            "Sente-se de costas no colo de {alvo}, guie a mão dele para dentro da sua roupa e me mostre exatamente onde quer ser toda.",
+            "Sente-se de costas no meu colo, guie a minha mão para dentro da sua roupa e me mostre exatamente onde quer ser toda.",
             "Coloque o seu pé direito na boca de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
             "Deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assisto.",
             "Sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
@@ -113,7 +113,7 @@ ORIGINAL_CARDS = {
             "Toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
             "Sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
             "Abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
-            "COWBOY COM SALTO: Sente-se no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: {mandante} deve continuar usando apenas os saltos altos.",
+            "COWBOY COM SALTO: Sente-se no colo de {alvo} e assumu o controle por cima dele. Detalhe obrigatório: {mandante} deve continuar usando apenas os saltos altos.",
             "Durante a penetração, estique uma das suas pernas e coloque o seu pé no ombro de {alvo}. {alvo} quer olhar para o seu salto alto enquanto sinto o atrito.",
             "O DILDO DE BORRACHA: Fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
             "Enquanto {alvo} te penetra no ritmo que você escolher, jogue suas mãos para trás, segure as nádegas dele e crave/arraste suas unhas na bunda dele a cada estocada.",
@@ -149,9 +149,9 @@ game_state = {
     "target_player": None,
     "current_cards": {},
     "game_started": False,
-    "play_mode": "separated", # "separated" ou "single"
+    "play_mode": "separated", 
     "single_player_names": {"H": "Homem", "M": "Mulher"},
-    "single_turn_gender": "H" # Começa com Homem no modo tela única
+    "single_turn_gender": "H" 
 }
 
 def discover_time(text):
@@ -173,20 +173,20 @@ def handle_join(data):
     player_name = data.get('name')
     gender = data.get('gender')
     mode = data.get('mode', 'separated')
+    partner_name = data.get('partner_name', '').strip()
     
     game_state["play_mode"] = mode
 
     if mode == "single":
         game_state["game_started"] = True
-        # Configura nomes fixos para o casal em um celular só
+        # CORREÇÃO: Aplica os dois nomes reais preenchidos na tela
         game_state["single_player_names"] = {
-            "H": player_name if gender == "H" else "Parceiro",
-            "M": "Parceira" if gender == "H" else player_name
+            "H": player_name if gender == "H" else (partner_name if partner_name else "Homem"),
+            "M": player_name if gender == "M" else (partner_name if partner_name else "Mulher")
         }
         game_state["single_turn_gender"] = gender
         game_state["current_cards"] = {}
         
-        # Dispara animação fictícia para limpar o lobby e ir ao jogo
         socketio.emit('start_roulette_animation', {
             'winner_id': request.sid,
             'winner_name': game_state["single_player_names"][gender]
@@ -231,7 +231,6 @@ def handle_draw(data):
     if not game_state["game_started"]: return
     fase = data.get('fase')
     
-    # Validações de nomes dependendo do modo de jogo
     if game_state["play_mode"] == "single":
         genero_mandante = game_state["single_turn_gender"]
         genero_alvo = "M" if genero_mandante == "H" else "H"
@@ -340,7 +339,7 @@ def update_all_clients():
     if game_state["play_mode"] == "single":
         turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
         socketio.emit('game_update', {
-            'is_my_turn': True, # Na mesma tela os controles ficam sempre abertos
+            'is_my_turn': True, 
             'mode': 'single',
             'current_player_name': turn_name,
             'card': game_state["current_cards"],
