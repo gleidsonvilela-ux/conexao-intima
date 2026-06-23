@@ -20,7 +20,6 @@ socketio = SocketIO(
     ping_interval=25
 )
 
-# 📝 BANCO DE DADOS TOTALMENTE REVISADO, AMPLIADO E COM TAGS GRAMATICAIS PERFEITAS
 ORIGINAL_CARDS = {
     "fase1": {
         "H": [
@@ -58,7 +57,7 @@ ORIGINAL_CARDS = {
     },
     "fase2": {
         "H": [
-            "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutos, parando apenas se ela mandar.",
+            "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutes, parando apenas se ela mandar.",
             "Tire a calça e a cueca agora. {mandante} vai jogar o resto desta rodada completamente nu.",
             "{mandante}, vá até a cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
             "{mandante}, tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
@@ -76,12 +75,12 @@ ORIGINAL_CARDS = {
             "{mandante}, tire a sua calcinha discretamente por baixo da roupa e jogue ela no rosto de {alvo}.",
             "{mandante}, abaixe-se e lamba e chupe o membro de {alvo} por cima do tecido da cueca dele por 45 segundos.",
             "{mandante}, coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
-            "{mandante}, sente-se de costas no colo de {alvo}, guie a mão dele para dentro da sua roupa e mostre exatamente onde quer ser tocada.",
+            "{mandante}, sente-se de costas no colo de {alvo}, guie a mão dele para dentro da sua roupa e mostre exatamente onde quer ser toda.",
             "{mandante}, coloque o seu pé direito na boca de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
             "{mandante}, deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assiste.",
             "{mandante}, sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
             "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
-            "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto."
+            "{mandante} deve prender as manos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto."
         ],
         "A": [
             "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
@@ -103,20 +102,23 @@ ORIGINAL_CARDS = {
             "{mandante}, prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
             "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
             "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
-            "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos."
+            "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
+            "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas."
         ],
         "M": [
             "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
             "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
-            "{mandante}, deite-se de costas e deixe {alvo} sentar no seu rosto. Ele quer sentir a sua língua na intimidade dele ou você quer sugar ele por 1 minuto.",
+            # CORREÇÃO DEFINITIVA: Tati faz você deitar e ela senta no seu rosto para receber o oral no comando dela
+            "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
             "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
             "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
             "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
             "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
-            "Durante a penetração, {mandante} deve esticar uma das suas pernas e coloque o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
+            "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
             "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
-            "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segure as nádegas dele e crave as unhas na bunda dele a cada estocada.",
-            "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move."
+            "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
+            "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
+            "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele."
         ],
         "A": [
             "POSIÇÃO: Deitem na posição clássica, mas o homem deve erguer o quadril da mulher com almofadas e dar tapas na bunda dela a cada estocada.",
@@ -124,7 +126,6 @@ ORIGINAL_CARDS = {
             "Mudem de posição imediatamente para o lugar mais inusitado do quarto (ex: tapete, contra a parede ou cadeira).",
             "Continuem transando na posição atual, mas ambos estão proibidos de se beijar na boca pelos próximos 2 minutos.",
             "O homem deve segurar a mulher contra a parede e penetrá-la dali mesmo, sustentando o peso dela pelas coxas.",
-            "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-lo ou sentar, puxando levemente o cabelo dele enquanto arrasta as unhas pelas costas.",
             "DESEJO FINAL: Esqueçam os celulares. Escolham a posição favorita de vocês agora e terminem o que começaram até os dois gozarem."
         ]
     }
@@ -152,7 +153,8 @@ game_state = {
     "single_player_names": {"H": "Homem", "M": "Mulher"},
     "single_turn_gender": "H",
     "scores": {},
-    "has_double_turn": False
+    "has_double_turn": False,
+    "game_over": False
 }
 
 def discover_time(text):
@@ -180,6 +182,7 @@ def handle_join(data):
 
     if mode == "single":
         game_state["game_started"] = True
+        game_state["game_over"] = False
         game_state["single_player_names"] = {
             "H": player_name if gender == "H" else (partner_name if partner_name else "Homem"),
             "M": player_name if gender == "M" else (partner_name if partner_name else "Mulher")
@@ -214,6 +217,7 @@ def handle_ready():
         
         if len(p_ids) == 2 and all(game_state["players"][uid]["ready"] for uid in p_ids):
             game_state["game_started"] = True
+            game_state["game_over"] = False
             SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
             game_state["current_cards"] = {}
             game_state["has_double_turn"] = False
@@ -239,7 +243,7 @@ def handle_ready():
 
 @socketio.on('draw_card')
 def handle_draw(data):
-    if not game_state["game_started"]: return
+    if not game_state["game_started"] or game_state["game_over"]: return
     fase = data.get('fase')
     
     if game_state["play_mode"] == "single":
@@ -262,7 +266,6 @@ def handle_draw(data):
         genero_mandante = game_state["players"][game_state["current_player"]]["gender"]
 
     if fase in SESSION_CARDS:
-        # Filtro fixo: só traz cartas neutras ('A') ou do gênero de quem clicou
         available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][k]]
         
         if not available_pools:
@@ -289,7 +292,7 @@ def handle_draw(data):
 
 @socketio.on('roll_dice')
 def handle_roll_dice():
-    if not game_state["game_started"]: return
+    if not game_state["game_started"] or game_state["game_over"]: return
     global SESSION_DICE
     if not SESSION_DICE["acoes"]:
          SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
@@ -321,9 +324,45 @@ def handle_roll_dice():
     }
     update_all_clients()
 
+@socketio.on('end_game')
+def handle_end_game():
+    if not game_state["game_started"]: return
+    game_state["game_over"] = True
+    
+    if game_state["play_mode"] == "single":
+        p1_name = game_state["single_player_names"]["H"]
+        p2_name = game_state["single_player_names"]["M"]
+        p1_pts = game_state["scores"]["H"]
+        p2_pts = game_state["scores"]["M"]
+    else:
+        p_ids = list(game_state["players"].keys())
+        p1_name = game_state["players"][p_ids[0]]["name"]
+        p2_name = game_state["players"][p_ids[1]]["name"]
+        p1_pts = game_state["scores"].get(p_ids[0], 0)
+        p2_pts = game_state["scores"].get(p_ids[1], 0)
+        
+    if p1_pts > p2_pts:
+        vencedor = f"🏆 {p1_name.upper()} MANDOU NA NOITE!"
+        sub = f"Com {p1_pts} pontos contra {p2_pts} de {p2_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
+    elif p2_pts > p1_pts:
+        vencedor = f"🏆 {p2_name.upper()} MANDOU NA NOITE!"
+        sub = f"Com {p2_pts} pontos contra {p1_pts} de {p1_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
+    else:
+        vencedor = "⚖️ EMPATE ARDENTE!"
+        sub = f"Ambos terminaram com {p1_pts} pontos! Empate no prazer... Resolvam na cama quem vai pagar o desejo agora! 😉👅"
+        
+    game_state["current_cards"] = {
+        "fase_key": "game_over",
+        "type": "🏁 FIM DE JOGO",
+        "text": f"{vencedor}\n\n{sub}",
+        "duration": 0,
+        "points": 0
+    }
+    update_all_clients()
+
 @socketio.on('next_turn')
 def handle_next_turn(data):
-    if not game_state["game_started"]: return
+    if not game_state["game_started"] or game_state["game_over"]: return
     executed = data.get('executed', False)
     points_to_add = game_state["current_cards"].get('points', 0) if executed else 0
 
@@ -373,6 +412,7 @@ def update_all_clients():
             'current_player_name': turn_name,
             'card': game_state["current_cards"],
             'game_started': game_state["game_started"],
+            'game_over': game_state["game_over"],
             'score_board': score_text,
             'is_double_active': game_state["has_double_turn"]
         })
@@ -394,6 +434,7 @@ def update_all_clients():
                 'current_player_name': current_info["name"],
                 'card': game_state["current_cards"],
                 'game_started': game_state["game_started"],
+                'game_over': game_state["game_over"],
                 'score_board': score_text,
                 'am_i_ready': game_state["players"][uid]["ready"],
                 'is_double_active': game_state["has_double_turn"]
