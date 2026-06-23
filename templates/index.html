@@ -10,6 +10,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #0d0105; color: #fff; text-align: center; padding: 20px; margin: 0;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.8s ease; /* Transição suave de clima */
         }
         .container { max-width: 400px; margin: auto; }
         input, button, select {
@@ -23,9 +24,9 @@
             background: linear-gradient(135deg, #1d020a 0%, #3d0517 100%);
             border: 2px solid #ff2a6d; border-radius: 12px; padding: 25px; margin: 20px 0; min-height: 150px;
             display: flex; flex-direction: column; justify-content: center; box-shadow: 0 0 15px rgba(255, 42, 109, 0.25);
+            transition: all 0.5s ease;
         }
         .card-type { font-weight: bold; color: #ff2a6d; letter-spacing: 3px; margin-bottom: 15px; font-size: 20px; }
-        
         .card-text { font-size: 18px; line-height: 1.5; color: #ffe6ee; white-space: pre-line; word-wrap: break-word;}
         .card-text.long { font-size: 15px; }
 
@@ -39,12 +40,14 @@
         .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
         .btn-back { background: #111; border: 1px dashed #ff2a6d; color: #aaa; margin-top: 15px; font-size: 14px; padding: 10px; }
 
-        .turn-indicator { font-size: 20px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
+        .turn-indicator { font-size: 19px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
+        
+        /* 📊 CSS DO PLACAR DE PONTOS NA BASE DO APP */
+        .score-indicator { font-size: 15px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 12px; border-radius: 8px; border: 1px solid #ff2a6d; text-shadow: 0 0 5px rgba(255,42,109,0.3); }
+        
         .mode-selector, .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
         .selector-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; }
         .selector-btn.active { background: #ff2a6d; border-color: #ff2a6d; font-weight: bold; }
-        .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
-        .status-item { margin: 5px 0; font-weight: bold; }
         
         #timer-container { display: none; margin: 15px 0; background: #1a0209; border-radius: 8px; padding: 10px; border: 1px solid #ff2a6d;}
         #timer-display { font-size: 32px; font-weight: bold; color: #ff2a6d; font-family: monospace; }
@@ -65,8 +68,8 @@
 <body>
     <div id="roulette-overlay">
         <div class="spinner"></div>
-        <h2 style="color:#ff2a6d;">GIRANDO A GARRAFA...</h2>
-        <p style="color:#aaa;">Sorteando quem comandará a primeira rodada!</p>
+        <h2 id="roulette-title" style="color:#ff2a6d; text-align:center; padding: 0 10px;">GIRANDO A GARRAFA...</h2>
+        <p id="roulette-subtitle" style="color:#aaa;">Sorteando quem comandará a próxima ação!</p>
     </div>
 
     <div class="container">
@@ -98,6 +101,8 @@
         </div>
 
         <div id="game-screen" style="display: none;">
+            <div class="score-indicator" id="live-score-board">📊 Placar: Carregando pontos...</div>
+            
             <div class="turn-indicator" id="turn-text">Carregando...</div>
             
             <div id="category-selection-screen" style="display: none;">
@@ -166,16 +171,9 @@
         function joinGame() {
             myName = document.getElementById('username').value.trim();
             let partnerName = document.getElementById('partnername').value.trim();
-            
             if (!myName || !selectedGender) { alert("Escolha o nome e o gênero!"); return; }
             if (selectedMode === 'single' && !partnerName) { alert("Digite o nome do seu par!"); return; }
-            
-            socket.emit('join_game', { 
-                name: myName, 
-                gender: selectedGender, 
-                mode: selectedMode,
-                partner_name: partnerName 
-            });
+            socket.emit('join_game', { name: myName, gender: selectedGender, mode: selectedMode, partner_name: partnerName });
             document.getElementById('login-screen').style.display = 'none';
         }
 
@@ -186,9 +184,7 @@
         function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
 
         function startCountdownFromServer() {
-            if (currentCardDuration > 0) {
-                socket.emit('start_synced_timer', { duration: currentCardDuration });
-            }
+            if (currentCardDuration > 0) socket.emit('start_synced_timer', { duration: currentCardDuration });
         }
 
         socket.on('start_roulette_animation', function(data) {
@@ -196,16 +192,28 @@
             pendingState = null;
             document.getElementById('lobby-screen').style.display = 'none';
             
-            const overlay = document.getElementById('roulette-overlay');
-            overlay.style.display = 'flex';
+            // 🚀 INTERCEPTOR DA CARTA BÔNUS NA TELA DO GIRO
+            const titleElem = document.getElementById('roulette-title');
+            const subElem = document.getElementById('roulette-subtitle');
             
+            if (data.is_double) {
+                titleElem.innerText = "🚀 BÔNUS: TURNO DUPLO!";
+                titleElem.style.color = "#00c6ff";
+                subElem.innerText = `${data.winner_name} ganhou o direito de comandar DUAS rodadas seguidas!`;
+            } else {
+                titleElem.innerText = "GIRANDO A GARRAFA...";
+                titleElem.style.color = "#ff2a6d";
+                subElem.innerText = `Sorteando quem comandará a próxima rodada!`;
+            }
+
+            document.getElementById('roulette-overlay').style.display = 'flex';
             document.getElementById('game-screen').style.display = 'block';
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-view-screen').style.display = 'none';
             document.getElementById('turn-text').innerText = `🔥 GARRAFA GIROU!`;
 
             setTimeout(() => {
-                overlay.style.display = 'none';
+                document.getElementById('roulette-overlay').style.display = 'none';
                 isAnimating = false;
                 if (pendingState) {
                     renderGameState(pendingState);
@@ -218,7 +226,6 @@
             clearInterval(countdownInterval);
             document.getElementById('trigger-timer-btn').style.display = 'none';
             let timeLeft = data.duration;
-            
             countdownInterval = setInterval(() => {
                 if (timeLeft <= 0) {
                     clearInterval(countdownInterval);
@@ -226,68 +233,63 @@
                     return;
                 }
                 timeLeft--;
-                let mins = Math.floor(timeLeft / 60);
-                let secs = timeLeft % 60;
-                document.getElementById('timer-display').innerText = 
-                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                let mins = Math.floor(timeLeft / 60); let secs = timeLeft % 60;
+                document.getElementById('timer-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
             }, 1000);
         });
 
         socket.on('game_update', function(state) {
-            if (isAnimating) {
-                pendingState = state;
-                return;
-            }
+            if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
         });
 
         function renderGameState(state) {
-            const lobbyStatus = document.getElementById('lobby-status-container');
-            if (lobbyStatus) {
-                lobbyStatus.innerHTML = "";
-                state.players_status.forEach(statusText => {
-                    lobbyStatus.innerHTML += `<div class='status-item'>${statusText}</div>`;
-                });
-            }
-
-            const readyBtn = document.getElementById('ready-btn');
-            if (readyBtn) {
-                if (state.am_i_ready) {
-                    readyBtn.disabled = true;
-                    readyBtn.innerText = "Aguardando seu par... ✓";
-                } else {
-                    readyBtn.disabled = false;
-                    readyBtn.innerText = "Marcar como PRONTO ✓";
-                }
-            }
+            // Atualiza o Placar de Pontos Visual
+            document.getElementById('live-score-board').innerText = state.score_board;
 
             if (state.game_started) {
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
-                // 🎯 CONTROLE DOS DOIS SUBESTADOS (ESCOLHA OU CARTA)
+                // 🌈 SISTEMA DE EFEITOS VISUAIS DE CLIMA POR FASE
+                const body = document.body;
+                const box = document.getElementById('card-display');
+                
+                if (state.card && state.card.fase_key) {
+                    let f = state.card.fase_key;
+                    if (f === 'fase1') {
+                        body.style.backgroundColor = "#120216"; // Roxo Escuro Clima
+                        box.style.background = "linear-gradient(135deg, #1c0224 0%, #3a034a 100%)";
+                        box.style.borderColor = "#00c6ff";
+                    } else if (f === 'fase2') {
+                        body.style.backgroundColor = "#1b0502"; // Laranja Quente Clima
+                        box.style.background = "linear-gradient(135deg, #2b0803 0%, #5c1105 100%)";
+                        box.style.borderColor = "#fe8c00";
+                    } else if (f === 'fase3' || f === 'dice') {
+                        body.style.backgroundColor = "#1c010a"; // Vermelho Puro Clima
+                        box.style.background = "linear-gradient(135deg, #2d0211 0%, #610324 100%)";
+                        box.style.borderColor = "#ff2a6d";
+                    }
+                } else {
+                    // Fundo padrão na tela de seleção
+                    body.style.backgroundColor = "#0d0105";
+                }
+
+                // Configuração de texto e indicadores de Turno Duplo
+                let sufixo_turno = state.is_double_active ? " [⚡ TURNO DUPLO ACTIVADO]" : "";
+
                 if (state.card && state.card.text) {
-                    // Estado B: Mostrando desafio fixado
                     document.getElementById('category-selection-screen').style.display = 'none';
                     document.getElementById('card-view-screen').style.display = 'block';
                     
-                    document.getElementById('card-title').innerText = state.card.type;
+                    document.getElementById('card-title').innerText = `${state.card.type} (+${state.card.points} PTS)`;
                     document.getElementById('card-text').innerText = state.card.text;
-                    
-                    if (state.card.text.length > 120) {
-                        document.getElementById('card-text').classList.add('long');
-                    } else {
-                        document.getElementById('card-text').classList.remove('long');
-                    }
 
-                    // Gerencia cronômetro
                     if (state.card.duration && state.card.duration > 0) {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
-                        let startMins = Math.floor(currentCardDuration / 60);
-                        let startSecs = currentCardDuration % 60;
-                        document.getElementById('timer-display').innerText = 
-                            `${startMins.toString().padStart(2, '0')}:${startSecs.toString().padStart(2, '0')}`;
+                        let startMins = Math.floor(currentCardDuration / 60); let startSecs = currentCardDuration % 60;
+                        document.getElementById('timer-display').innerText = `${startMins.toString().padStart(2, '0')}:${startSecs.toString().padStart(2, '0')}`;
                         document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
                     } else {
                         clearInterval(countdownInterval);
@@ -295,43 +297,33 @@
                         currentCardDuration = 0;
                     }
 
-                    // Esconde ou mostra painel de finalização baseado no turno
                     document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
                     
                     if (state.mode === 'separated') {
-                        document.getElementById('turn-text').innerText = state.is_my_turn ? `👉 SUA VEZ DE MANDAR!` : `⏳ VEZ DE: ${state.current_player_name}`;
+                        document.getElementById('turn-text').innerText = state.is_my_turn ? `👉 SUA VEZ DE MANDAR!${sufixo_turno}` : `⏳ VEZ DE: ${state.current_player_name}`;
                     } else {
-                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}`;
+                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}${sufixo_turno}`;
                     }
-
                 } else {
-                    // Estado A: Seleção de Categoria
                     document.getElementById('card-view-screen').style.display = 'none';
                     document.getElementById('category-selection-screen').style.display = 'block';
                     clearInterval(countdownInterval);
 
                     if (state.mode === 'single') {
-                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}`;
+                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}${sufixo_turno}`;
                         document.getElementById('action-instruction').innerText = `Passe o celular para ${state.current_player_name} escolher a categoria do desafio:`;
-                        document.getElementById('category-selection-screen').style.pointerEvents = 'auto';
-                        document.getElementById('category-selection-screen').style.opacity = '1';
                     } else {
                         if (state.is_my_turn) {
-                            document.getElementById('turn-text').innerText = `👉 SUA VEZ DE MANDAR!`;
+                            document.getElementById('turn-text').innerText = `👉 SUA VEZ DE MANDAR!${sufixo_turno}`;
                             document.getElementById('action-instruction').innerText = `Selecione a categoria para ditar o próximo desafio para seu par:`;
-                            document.getElementById('category-selection-screen').style.pointerEvents = 'auto';
-                            document.getElementById('category-selection-screen').style.opacity = '1';
                         } else {
                             document.getElementById('turn-text').innerText = `⏳ VEZ DE: ${state.current_player_name}`;
                             document.getElementById('action-instruction').innerText = `${state.current_player_name} está escolhendo o seu destino...`;
-                            document.getElementById('category-selection-screen').style.pointerEvents = 'none';
-                            document.getElementById('category-selection-screen').style.opacity = '0.4';
                         }
                     }
                 }
             }
         }
-
         socket.on('error', function(data) { alert(data.msg); });
     </script>
 </body>
