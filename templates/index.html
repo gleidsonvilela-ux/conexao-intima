@@ -126,38 +126,17 @@
 
             <div id="deck-editor">
                 <h3 style="margin-top:0; color:#ff2a6d; font-size: 16px;" id="editor-header">Cartas Secretas</h3>
-                <div class="add-box">
-                    <select id="new-card-fase" style="width:130px; margin:0; padding:10px; font-size: 12px;">
-                        <option value="fase1">Aquecimento</option>
-                        <option value="fase2">Preliminar</option>
-                        <option value="fase3">O Ato</option>
-                    </select>
-                    <input type="text" id="new-card-text" placeholder="Criar novo desafio...">
-                    <button onclick="addCard()">+</button>
-                </div>
-
                 <div class="deck-title">Fase 1: Aquecimento</div><div id="list-fase1"></div>
                 <div class="deck-title">Fase 2: Preliminar</div><div id="list-fase2"></div>
                 <div class="deck-title">Fase 3: O Ato</div><div id="list-fase3"></div>
-
-                <h3 style="margin-top:30px; color:#ff2a6d; font-size: 16px; border-top:1px solid #444; padding-top:15px;">🎲 Customizar Dados Eróticos</h3>
-                <div class="add-box">
-                    <select id="new-dice-target" style="width:130px; margin:0; padding:10px; font-size: 12px;">
-                        <option value="acoes">Ação</option>
-                        <option value="corpo">Parte do Corpo</option>
-                    </select>
-                    <input type="text" id="new-dice-text" placeholder="Adicionar ao dado...">
-                    <button onclick="addDiceItem()">+</button>
-                </div>
-
+                <h3 style="margin-top:30px; color:#ff2a6d; font-size: 16px; border-top:1px solid #444; padding-top:15px;">🎲 Lista de Dados Eróticos</h3>
                 <div class="deck-title" style="color: #fe8c00;">Ações do Dado</div><div id="list-dice-acoes"></div>
-                <div class="deck-title" style="color: #fe8c00;">Partes do Corpo do Dado</div><div id="list-dice-corpo"></div>
+                <div class="deck-title" style="color: #fe8c00;">Partes do Corpo</div><div id="list-dice-corpo"></div>
             </div>
         </div>
     </div>
 
     <script>
-        // Inicialização robusta e segura para produção (HTTPS)
         const socket = io({
             transports: ['websocket', 'polling'],
             upgrade: true,
@@ -169,6 +148,8 @@
         let editorOpen = false;
         let countdownInterval = null;
         let currentCardDuration = 0;
+        let isAnimating = false;
+        let pendingState = null;
 
         function setGender(gender) {
             selectedGender = gender;
@@ -202,39 +183,28 @@
             if(editorOpen) socket.emit('request_deck');
         }
 
-        function addCard() {
-            const fase = document.getElementById('new-card-fase').value;
-            const text = document.getElementById('new-card-text').value;
-            if(!text) return;
-            socket.emit('add_card', { fase: fase, text: text });
-            document.getElementById('new-card-text').value = "";
-        }
-
-        function deleteCard(fase, index) {
-            if(confirm("Remover desafio?")) socket.emit('delete_card', { fase: fase, index: index });
-        }
-
-        function addDiceItem() {
-            const target = document.getElementById('new-dice-target').value;
-            const text = document.getElementById('new-dice-text').value;
-            if(!text) return;
-            socket.emit('add_dice_item', { target: target, text: text });
-            document.getElementById('new-dice-text').value = "";
-        }
-
-        function deleteDiceItem(target, index) {
-            if(confirm("Remover este item do dado?")) socket.emit('delete_dice_item', { target: target, index: index });
-        }
-
         socket.on('start_roulette_animation', function(data) {
+            isAnimating = true;
+            pendingState = null;
+            document.getElementById('lobby-screen').style.display = 'none';
+            
             const overlay = document.getElementById('roulette-overlay');
             overlay.style.display = 'flex';
+            
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('card-title').innerText = "🔥 GARRAFA GIROU!";
+            document.getElementById('card-text').innerText = `A garrafa apontou para ${data.winner_name}.\n\nPreparando o tabuleiro...`;
+
             setTimeout(() => {
                 overlay.style.display = 'none';
-                document.getElementById('lobby-screen').style.display = 'none';
-                document.getElementById('game-screen').style.display = 'block';
-                document.getElementById('card-title').innerText = "🔥 GARRAFA GIROU!";
-                document.getElementById('card-text').innerText = `A garrafa apontou para ${data.winner_name}.\n\nEle(a) comandará o primeiro turno!`;
+                isAnimating = false;
+                
+                if (pendingState) {
+                    renderGameState(pendingState);
+                    pendingState = null;
+                } else {
+                    document.getElementById('card-text').innerText = `A garrafa apontou para ${data.winner_name}.\n\nEle(a) comandará este turno!`;
+                }
             }, 3000);
         });
 
@@ -258,43 +228,55 @@
         });
 
         socket.on('load_deck', function(data) {
-            document.getElementById('editor-header').innerText = `✏️ Desafios que você envia para o par`;
+            document.getElementById('editor-header').innerText = `✏️ Desafios Gerais Ativos`;
             ['fase1', 'fase2', 'fase3'].forEach(f => {
                 const container = document.getElementById(`list-${f}`);
                 container.innerHTML = "";
-                data.deck[f].forEach((text, index) => {
-                    container.innerHTML += `<div class="card-item"><span>${text}</span><button class="del-btn" onclick="deleteCard('${f}', ${index})">X</button></div>`;
+                data.deck[f].forEach((text) => {
+                    container.innerHTML += `<div class="card-item"><span>${text}</span></div>`;
                 });
             });
-            ['acoes', 'corpo'].forEach(t => {
-                const container = document.getElementById(`list-dice-${t}`);
-                container.innerHTML = "";
-                data.dice[t].forEach((text, index) => {
-                    container.innerHTML += `<div class="card-item"><span>${text}</span><button class="del-btn" onclick="deleteDiceItem('${t}', ${index})">X</button></div>`;
-                });
+            const contAcoes = document.getElementById('list-dice-acoes');
+            contAcoes.innerHTML = "";
+            data.dice.acoes.forEach(t => contAcoes.innerHTML += `<div class="card-item"><span>${t}</span></div>`);
+            
+            const contCorpo = document.getElementById('list-dice-corpo');
+            contCorpo.innerHTML = "";
+            ['A', 'H', 'M'].forEach(g => {
+                let list = g === 'A' ? data.dice.corpo.A : data.dice.corpo[g];
+                list.forEach(t => contCorpo.innerHTML += `<div class="card-item"><span>${t} (${g})</span></div>`);
             });
         });
 
         socket.on('game_update', function(state) {
-            const lobbyStatus = document.getElementById('lobby-status-container');
-            lobbyStatus.innerHTML = "";
-            state.players_status.forEach(statusText => {
-                lobbyStatus.innerHTML += `<div class='status-item'>${statusText}</div>`;
-            });
+            if (isAnimating) {
+                pendingState = state;
+                return;
+            }
+            renderGameState(state);
+        });
 
+        function renderGameState(state) {
+            const lobbyStatus = document.getElementById('lobby-status-container');
+            if (lobbyStatus) {
+                lobbyStatus.innerHTML = "";
+                state.players_status.forEach(statusText => {
+                    lobbyStatus.innerHTML += `<div class='status-item'>${statusText}</div>`;
+                });
+            }
+
+            const readyBtn = document.getElementById('ready-btn');
             if (state.am_i_ready) {
-                document.getElementById('ready-btn').disabled = true;
-                document.getElementById('ready-btn').innerText = "Aguardando seu par... ✓";
+                readyBtn.disabled = true;
+                readyBtn.innerText = "Aguardando seu par... ✓";
             } else {
-                document.getElementById('ready-btn').disabled = false;
-                document.getElementById('ready-btn').innerText = "Marcar como PRONTO ✓";
+                readyBtn.disabled = false;
+                readyBtn.innerText = "Marcar como PRONTO ✓";
             }
 
             if (state.game_started) {
-                if(document.getElementById('roulette-overlay').style.display !== 'flex') {
-                    document.getElementById('lobby-screen').style.display = 'none';
-                    document.getElementById('game-screen').style.display = 'block';
-                }
+                document.getElementById('lobby-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'block';
 
                 if (state.is_my_turn) {
                     document.getElementById('turn-text').innerText = `👉 SUA VEZ DE MANDAR!`;
@@ -333,7 +315,11 @@
                         currentCardDuration = 0;
                     }
 
-                    if (state.is_my_turn) document.getElementById('next-btn').style.display = 'block';
+                    if (state.is_my_turn) {
+                        document.getElementById('next-btn').style.display = 'block';
+                    } else {
+                        document.getElementById('next-btn').style.display = 'none';
+                    }
                 } else {
                     if (document.getElementById('card-title').innerText !== "🔥 GARRAFA GIROU!") {
                         document.getElementById('card-title').innerText = "PRÓXIMA RODADA";
@@ -352,7 +338,7 @@
                     document.getElementById('lobby-screen').style.display = 'block';
                 }
             }
-        });
+        }
 
         socket.on('error', function(data) { alert(data.msg); });
     </script>
