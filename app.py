@@ -9,37 +9,43 @@ import copy
 import re
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.urandom(24)
+# Chave secreta estável para sessões no Render
+app.config['SECRET_KEY'] = 'conexao_intima_secreta_2026_prod'
 
-# Configuração refinada para garantir o funcionamento do WebSocket no Render
+# Configuração estável e otimizada para o tráfego do Render
 socketio = SocketIO(
     app, 
     cors_allowed_origins="*", 
     async_mode='eventlet', 
+    transports=['websocket', 'polling'],
     ping_timeout=60, 
     ping_interval=25
 )
 
-# Banco de dados original de cartas
+# 📝 BANCO DE DADOS EXPANDIDO COM TAGS DE NOMES E CORREÇÕES GRAMATICAIS
 ORIGINAL_CARDS = {
     "fase1": {
         "H": [
-            "DE 0 A 10, quão tarado você está se sentindo agora e o que te faria chegar ao 10?",
-            "Qual foi o pensamento mais safado que você teve comigo hoje enquanto pensava na vida?",
-            "O que você prefere: me ver totalmente nua ou de salto alto e calcinha fio-dental com fenda?",
-            "Tire a sua camisa de forma bem lenta, fazendo uma pose provocante só para mim.",
-            "Chupe e morda o lóbulo da minha orelha enquanto sussurra a coisa mais suja que quer fazer comigo hoje.",
-            "Venha por trás de mim, puxe meu corpo contra o seu e aperte meus seios por cima da roupa com firmeza."
+            "DE 0 A 10, quão tarado {mandante} está se sentindo agora e o que faria ele chegar ao 10?",
+            "Qual foi o pensamento mais safado que {mandante} teve com {alvo} hoje enquanto pensava na vida?",
+            "O que {mandante} prefere: ver {alvo} totalmente nua ou de salto alto e calcinha fio-dental com fenda?",
+            "Tire a sua camisa de forma bem lenta, fazendo uma pose provocante só para {alvo}.",
+            "Chupe e morda o lóbulo da orelha de {alvo} enquanto sussurra a coisa mais suja que quer fazer com ela hoje.",
+            "Venha por trás de {alvo}, puxe o corpo dela contra o seu e aperte os seios dela por cima da roupa com firmeza.",
+            "{mandante} deve dar 3 beijos demorados na virilha de {alvo} por cima da calcinha/lingerie.",
+            "Olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente."
         ],
         "M": [
-            "O que eu faço na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
-            "Qual é o seu maior fetiche visual? O que eu visto ou faço que liga o seu modo ninfomaníaca na hora?",
-            "Existe algum lugar público ou inusitado onde você ainda tem desejo de transar comigo?",
-            "Prenda o seu cabelo, olhe para mim com o olhar mais safado que tiver e lamba os seus próprios lábios devagar.",
-            "Faça um biquinho sexy e passe a mão pelos seus próprios seios olhando fixamente nos meus olhos.",
-            "Vá até o guarda-roupa e coloque o seu par de saltos mais altos e sexy, mesmo que esteja de lingerie ou sem nada. Dê uma caminhada lenta pelo quarto e pare na minha frente.",
-            "Sentada na minha frente, use o salto alto para acariciar levemente as minhas pernas e a minha intimidade por cima da calça.",
-            "Tire um dos saltos e use a planta do seu pé descalço para massagear o meu membro por cima do tecido da calça/cueca por 1 minuto."
+            "O que {mandante} faz na cama que dá tanto tesão a ponto de fazer {alvo} perder o controle?",
+            "Qual é o maior fetiche visual de {mandante}? O que ela veste ou faz que liga o modo ninfomaníaca na hora?",
+            "Existe algum lugar público ou inusitado onde {mandante} ainda tem desejo de transar com {alvo}?",
+            "Prenda o seu cabelo, olhe para {alvo} com o olhar mais safado que tiver e lamba os seus próprios lábios devagar.",
+            "Faça um biquinho sexy e passe a mão pelos seus próprios seios olhando fixamente nos olhos de {alvo}.",
+            "Vá até o guarda-roupa e coloque o seu par de saltos mais altos e sexy, mesmo que esteja de lingerie ou sem nada. Dê uma caminhada lenta pelo quarto e pare na frente de {alvo}.",
+            "Sentada na frente de {alvo}, use o salto alto para acariciar levemente as pernas e a intimidade dele por cima da calça.",
+            "Tire um dos saltos e use a planta do seu pé descalço para massagear o membro de {alvo} por cima do tecido da calça/cueca por 1 minuto.",
+            "{mandante} deve sentar no colo de {alvo} e dar um beijo de língua ardente sem usar as mãos para se apoiar.",
+            "Sussurre no ouvido de {alvo} o que você faria se estivessem trancados em um motel agora."
         ],
         "A": [
             "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
@@ -47,64 +53,74 @@ ORIGINAL_CARDS = {
             "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
             "Tire uma peça da sua própria roupa de forma provocante olhando nos olhos do outro.",
             "Chupe um dos dedos da mão do outro como se estivesse saboreando a coisa mais gostosa do mundo.",
-            "Quem sorteou deve pegar o óleo corporal, espalhar nas mãos e fazer uma massagem intensamente lenta nas costas e glúteos do outro por 2 minutos."
+            "Quem sorteou deve pegar o óleo corporal, espalhar nas mãos e fazer uma massagem intensamente lenta nas costas e glúteos do outro por 2 minutos.",
+            "Fiquem de pé, bem colados, e dancem uma música lenta colando os quadris por 1 minuto.",
+            "O jogador do turno deve tirar uma peça de roupa do par usando apenas uma das mãos."
         ]
     },
     "fase2": {
         "H": [
-            "Use seus dedos e sua boca para excitar intensamente a minha intimidade por 2 minutos, mas pare imediatamente quando eu mandar.",
-            "Tire a calça e a cueca agora. Você vai jogar o resto desta rodada completamente nu.",
-            "Vá até a cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos meus mamilos e na minha barriga por 1 minuto.",
-            "Tire a minha calcinha usando apenas os seus dentes, sem usar as mãos.",
-            "Sente-se na minha frente e comece a se masturbar olhando nos meus olhos até eu mandar você parar.",
-            "Fique de joelhos e lamba as minhas pernas subindo devagar até a borda da minha calcinha por 1 minuto.",
-            "Pegue o sugador de clitóris (a rosa), coloque na velocidade média e use na intimidade dela por 2 minutos seguidos. Ela não pode fechar as pernas.",
-            "Passe un pouco de gel lubrificante ou de aquecimento na intimidade dela e use o vibrador para massagear toda a região externa por 2 minutos.",
-            "Sente-se aos pés dela. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
-            "Deite-se de costas e abra as pernas devagar. Vou lubrificar meus dedos e usar minhas unhas (com muito cuidado e leveza) para arrastar e fazer cócegas eróticas na sua virilha e nos grandes lábios por 1 minuto, sem penetrar."
+            "Use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutos, mas pare imediatamente quando ela mandar.",
+            "Tire a calça e a cueca agora. {mandante} vai jogar o resto desta rodada completamente nu.",
+            "Vá até a cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
+            "Tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
+            "Sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
+            "Fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
+            "Pegue o sugador de clitóris (a rosa), coloque na velocidade média e use na intimidade de {alvo} por 2 minutos seguidos. Ela não pode fechar as pernas.",
+            "Passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
+            "Sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
+            "Deite-se de costas e abra as pernas devagar. {alvo} vai lubrificar os dedos dela e usar as unhas (com muito cuidado e leveza) para arrastar e fazer cócegas eróticas na sua virilha e nos grandes lábios por 1 minuto, sem penetrar.",
+            "Deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto.",
+            "{mandante} deve chupar e massagear os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto."
         ],
         "M": [
-            "Sente no meu colo de frente para mim, rebole devagar e sussurre no meu ouvido o quão molhada você já está por 1 minuto.",
-            "Tire o seu sutiã (ou blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para mim.",
-            "Tire a sua calcinha discretamente por baixo da roupa e jogue ela no meu rosto.",
-            "Abaixe-se e lamba e chupe o meu membro por cima do tecido da minha cueca por 45 segundos.",
-            "Coloque a mão por dentro da minha calça e segure o meu membro para sentir o quanto eu estou duro por sua causa por 1 minuto.",
-            "Sente-se de costas no meu colo, guie a minha mão para dentro da sua roupa e me mostre exatamente onde quer ser toda.",
-            "Coloque o seu pé direito na minha boca. Eu vou lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
-            "Deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto eu apenas assisto.",
-            "Sente-se na minha frente. Segure o meu membro ereto com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos."
+            "Sente no colo de {alvo} de frente para ele, rebole devagar e sussurre no ouvido dele o quão molhada você já está por 1 minuto.",
+            "Tire o seu sutiã (ou blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para {alvo}.",
+            "Tire a sua calcinha discretamente por baixo da roupa e jogue ela no rosto de {alvo}.",
+            "Abaixe-se e lamba e chupe o membro de {alvo} por cima do tecido da cueca dele por 45 segundos.",
+            "Coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
+            "Sente-se de costas no colo de {alvo}, guie a mão dele para dentro da sua roupa e me mostre exatamente onde quer ser toda.",
+            "Coloque o seu pé direito na boca de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
+            "Deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assisto.",
+            "Sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
+            "Abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, mas pare antes que ele se empolgue.",
+            "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto."
         ],
         "A": [
             "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
             "Faça uma massagem intensamente sensual na parte interna das coxas do outro por 2 minutos, beijando bem perto da intimidade.",
             "Tire uma peça de roupa do outro usando apenas os seus dentes.",
-            "Dê 5 palmadas firmes e estaladas na bunda nua do outro, do jeito que faz o corpo arrepiar.",
-            "Deite de costas e deixe o outro usar a língua para traçar uma linha reta desde o seu umbigo até a sua virilha por 1 minuto."
+            "{mandante} deve dar 5 palmadas firmes e estaladas na bunda nua de {alvo}, do jeito que faz o corpo arrepiar.",
+            "Deite de costas e deixe o outro usar a língua para traçar uma linha reta desde o seu umbigo até a sua virilha por 1 minuto.",
+            "Fiquem nus da cintura para baixo imediatamente para o restante desta fase.",
+            "Quem sorteou deve lamber os mamilos do outro alternando com sopros quentes por 1 minuto."
         ]
     },
     "fase3": {
         "H": [
-            "POSIÇÃO: Me pegue de surpresa, me vire de costas na posição de quatro, puxe meu cabelo com carinho e penetre com força até a próxima carta.",
-            "POSIÇÃO: Deite de costas. Eu vou sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
-            "Me pegue no colo, me leve até a cama e me dê um beijo de tirar o fôlego enquanto me prensa contra o colchão antes de me possuir.",
-            "Deite na cama e feche os olhos. Vou subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
-            "Diga com voz firme e dominante exatamente em qual buraco ou de qual jeito você vai me usar agora.",
-            "Prenda meus dois pulsos acima da minha cabeça com apenas uma das suas mãos e penetre-me olhando no fundo dos meus olhos por 1 minuto.",
-            "Pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o nela. Deixe a pedra brilhosa à mostra enquanto transam de quatro.",
-            "Enquanto penetra nela por trás, segure o dildo de borracha (ou vibrador) com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
-            "Deixe-me assumir o controle total. Vou te penetrar por trás (de quatro) e usar uma das minhas mãos para puxar levemente o seu cabelo, enquanto a outra mão arrasta as unhas pelas suas costas descendo até a sua intimidade."
+            "POSIÇÃO: Pegue {alvo} de surpresa, vire ela de costas na posição de quatro, puxe o cabelo dela com carinho e penetre com força até a próxima carta.",
+            "POSIÇÃO: {mandante} deite de costas. {alvo} vai sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
+            "Pegue {alvo} no colo, leve até a cama e dê um beijo de tirar o fôlego enquanto prensa ela contra o colchão antes de possuí-la.",
+            "Deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
+            "Diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
+            "Prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
+            "Pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra brilhosa à mostra enquanto transam de quatro.",
+            "Enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
+            "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-lo ou sentar, puxando levemente o cabelo dele enquanto arrasta as unhas pelas costas descendo até a intimidade.",
+            "POSIÇÃO: Coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte e constante por 2 minutos."
         ],
         "M": [
-            "POSIÇÃO: Fique de quatro na cama. Eu vou subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
-            "POSIÇÃO: Deite na cama com as pernas jogadas por cima dos meus ombros (Frango Assado) para que eu consiga ir o mais fundo possível.",
-            "Deite-se de costas e deixe-me sentar no seu rosto. Quero sentir a sua língua na minha intimidade enquanto esfrego meu corpo em você por 1 minuto.",
-            "Toque-se na minha frente na cama enquanto eu te penetro. Quero ver seus dedos trabalhando junto com o meu ritmo por 2 minutos.",
-            "Sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade totalmente exposta para eu penetrar enquanto você assiste.",
-            "Abaixe-se e chupe o meu membro intensamente até eu sentir que vou perder o controle, parando apenas no último segundo.",
-            "COWBOY COM SALTO: Sente-se na cama e deixe ela por cima de você. Detalhe obrigatório: ela deve continuar usando apenas os saltos altos.",
-            "Durante a penetração, estique uma das suas pernas e coloque o seu pé no meu ombro. Quero olhar para o seu salto alto enquanto sinto o atrito.",
-            "O DILDO DE BORRACHA: Fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, me mostrando o ritmo por 1 minuto.",
-            "Enquanto eu te penetro no ritmo que você escolher, jogue suas mãos para trás, segure minhas nádegas e crave/arraste suas unhas na minha bunda a cada estocada."
+            "POSIÇÃO: Fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
+            "POSIÇÃO: Deite na cama com as pernas jogadas por cima dos os ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
+            "Deite-se de costas e deixe {alvo} sentar no seu rosto. Ele quer sentir a sua língua na intimidade dele ou você quer sugar ele por 1 minuto.",
+            "Toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
+            "Sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
+            "Abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
+            "COWBOY COM SALTO: Sente-se no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: {mandante} deve continuar usando apenas os saltos altos.",
+            "Durante a penetração, estique uma das suas pernas e coloque o seu pé no ombro de {alvo}. {alvo} quer olhar para o seu salto alto enquanto sinto o atrito.",
+            "O DILDO DE BORRACHA: Fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
+            "Enquanto {alvo} te penetra no ritmo que você escolher, jogue suas mãos para trás, segure as nádegas dele e crave/arraste suas unhas na bunda dele a cada estocada.",
+            "POSIÇÃO: Sente por cima de {alvo} na posição clássica de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move."
         ],
         "A": [
             "POSIÇÃO: Deitem na posição clássica, mas o homem deve erguer o quadril da mulher com almofadas e dar tapas na bunda dela a cada estocada.",
@@ -118,7 +134,8 @@ ORIGINAL_CARDS = {
     }
 }
 
-DICE_DATA = {
+# 🎲 DADOS ERÓTICOS ATUALIZADOS E SEPARADOS POR GÊNERO DO ALVO (ANATOMIA REAL)
+ORIGINAL_DICE = {
     "acoes": [
         "Lamber intensamente", 
         "Chupar e morder de leve", 
@@ -130,23 +147,15 @@ DICE_DATA = {
         "Arrastar as unhas bem levemente por",
         "Estimular com a ponta dos dedos"
     ],
-    "corpo": [
-        "o Pescoço", 
-        "o Pé descalço", 
-        "os Dedos do pé", 
-        "as Costas", 
-        "a Nuca", 
-        "o Abdômen / Barriga", 
-        "a Virilha", 
-        "a Bunda nua", 
-        "os Mamilos", 
-        "a Coxa interna",
-        "a Cabeça do pênis (glande)",
-        "o Clitóris e os grandes lábios"
-    ]
+    "corpo": {
+        "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
+        "M": ["o clitóris e os grandes lábios", "os mamilos"],
+        "A": ["o pescoço", "o pé descalço", "os dedos do pé", "as costas", "a nuca", "o abdômen / barriga", "a virilha", "a bunda nua", "a coxa interna"]
+    }
 }
 
 SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
+SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
 
 game_state = {
     "players": {}, 
@@ -190,15 +199,20 @@ def handle_ready():
         if len(p_ids) == 2 and all(game_state["players"][uid]["ready"] for uid in p_ids):
             game_state["game_started"] = True
             SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
+            game_state["current_cards"] = {}
             
             random.shuffle(p_ids)
             game_state["current_player"] = p_ids[0]
             game_state["target_player"] = p_ids[1]
             
+            # Notifica animação da roleta
             socketio.emit('start_roulette_animation', {
                 'winner_id': game_state["current_player"],
                 'winner_name': game_state["players"][game_state["current_player"]]["name"]
             })
+            
+            # Sincroniza em background imediatamente para carregar os botões no fim da roleta
+            update_all_clients()
             return
             
         update_all_clients()
@@ -209,29 +223,42 @@ def handle_draw(data):
     fase = data.get('fase')
     if request.sid != game_state["current_player"]: return 
     
-    target_sid = game_state["target_player"]
-    target_gender = game_state["players"][target_sid]["gender"]
-    
     if fase in SESSION_CARDS:
-        pool_genero = SESSION_CARDS[fase][target_gender]
-        pool_ambos = SESSION_CARDS[fase]["A"]
+        p_ids = list(game_state["players"].keys())
+        p1_gender = game_state["players"][p_ids[0]]["gender"]
         
-        if not pool_genero and not pool_ambos:
-            SESSION_CARDS[fase][target_gender] = copy.deepcopy(ORIGINAL_CARDS[fase][target_gender])
-            SESSION_CARDS[fase]["A"] = copy.deepcopy(ORIGINAL_CARDS[fase]["A"])
-            pool_genero = SESSION_CARDS[fase][target_gender]
-            pool_ambos = SESSION_CARDS[fase]["A"]
-
-        chosen_pool_key = random.choice([k for k in [target_gender, "A"] if SESSION_CARDS[fase][k]])
-        text = random.choice(SESSION_CARDS[fase][chosen_pool_key])
-        SESSION_CARDS[fase][chosen_pool_key].remove(text)
+        id_homem = p_ids[0] if p1_gender == "H" else p_ids[1]
+        id_mulher = p_ids[1] if p1_gender == "H" else p_ids[0]
+        
+        nome_homem = game_state["players"][id_homem]["name"]
+        nome_mulher = game_state["players"][id_mulher]["name"]
+        
+        available_pools = [k for k, v in SESSION_CARDS[fase].items() if v]
+        
+        if not available_pools:
+            SESSION_CARDS[fase] = copy.deepcopy(ORIGINAL_CARDS[fase])
+            available_pools = [k for k, v in SESSION_CARDS[fase].items() if v]
+            
+        chosen_pool = random.choice(available_pools)
+        text = SESSION_CARDS[fase][chosen_pool].pop(random.randint(0, len(SESSION_CARDS[fase][chosen_pool]) - 1))
+        
+        if chosen_pool == "H":
+            mandante, alvo = nome_homem, nome_mulher
+        elif chosen_pool == "M":
+            mandante, alvo = nome_mulher, nome_homem
+        else:
+            mandante = game_state["players"][game_state["current_player"]]["name"]
+            alvo = game_state["players"][game_state["target_player"]]["name"]
+            
+        text_formatado = text.replace("{mandante}", mandante).replace("{MANDANTE}", mandante.upper())
+        text_formatado = text_formatado.replace("{alvo}", alvo).replace("{ALVO}", alvo.upper())
         
         time_seconds = discover_time(text)
         fase_labels = {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}
         
         game_state["current_cards"] = {
             "type": fase_labels[fase], 
-            "text": text,
+            "text": text_formatado,
             "duration": time_seconds
         }
         update_all_clients()
@@ -241,19 +268,30 @@ def handle_roll_dice():
     if not game_state["game_started"]: return
     if request.sid != game_state["current_player"]: return
     
-    if DICE_DATA["acoes"] and DICE_DATA["corpo"]:
-        acao = random.choice(DICE_DATA["acoes"])
-        corpo = random.choice(DICE_DATA["corpo"])
-        
-        text = f"Sua missão com o parceiro agora é:\n\n👉 {acao} {corpo}."
-        time_seconds = discover_time(text)
-        
-        game_state["current_cards"] = {
-            "type": "🎲 DADOS ERÓTICOS",
-            "text": text,
-            "duration": time_seconds
-        }
-        update_all_clients()
+    global SESSION_DICE
+    if not SESSION_DICE["acoes"]:
+         SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
+         
+    acao = random.choice(SESSION_DICE["acoes"])
+    
+    # Motor Inteligente de Alinhamento Anatômico
+    id_alvo = game_state["target_player"]
+    genero_alvo = game_state["players"][id_alvo]["gender"]
+    
+    opcoes_validas = ORIGINAL_DICE["corpo"]["A"] + ORIGINAL_DICE["corpo"][genero_alvo]
+    corpo = random.choice(opcoes_validas)
+    
+    nome_mandante = game_state["players"][game_state["current_player"]]["name"]
+    nome_alvo = game_state["players"][id_alvo]["name"]
+    
+    resultado = f"🎲 {nome_mandante} deve: 👉 {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo}!"
+    
+    game_state["current_cards"] = {
+        "type": "🎲 DADOS ERÓTICOS",
+        "text": resultado,
+        "duration": 60
+    }
+    update_all_clients()
 
 @socketio.on('start_synced_timer')
 def handle_start_timer(data):
@@ -273,63 +311,12 @@ def handle_next_turn():
 def handle_request_deck():
     player = game_state["players"].get(request.sid)
     if not player: return
-    target_deck = "M" if player["gender"] == "H" else "H"
-    
-    filtered_deck = {
-        "fase1": ORIGINAL_CARDS["fase1"][target_deck],
-        "fase2": ORIGINAL_CARDS["fase2"][target_deck],
-        "fase3": ORIGINAL_CARDS["fase3"][target_deck]
-    }
+    # Simplifica visualização para o editor de deck
     emit('load_deck', {
-        'deck': filtered_deck, 
-        'target_deck_label': "Mulher" if target_deck == "M" else "Homem",
-        'dice': DICE_DATA
+        'deck': {"fase1": ORIGINAL_CARDS["fase1"]["A"], "fase2": ORIGINAL_CARDS["fase2"]["A"], "fase3": ORIGINAL_CARDS["fase3"]["A"]}, 
+        'target_deck_label': "Geral",
+        'dice': ORIGINAL_DICE
     })
-
-@socketio.on('add_card')
-def handle_add_card(data):
-    player = game_state["players"].get(request.sid)
-    if not player: return
-    target_deck = "M" if player["gender"] == "H" else "H"
-    fase = data.get('fase')
-    text = data.get('text').strip()
-    if fase in ORIGINAL_CARDS and text:
-        ORIGINAL_CARDS[fase][target_deck].append(text)
-        SESSION_CARDS[fase][target_deck].append(text)
-        handle_request_deck()
-
-@socketio.on('delete_card')
-def handle_delete_card(data):
-    player = game_state["players"].get(request.sid)
-    if not player: return
-    target_deck = "M" if player["gender"] == "H" else "H"
-    fase = data.get('fase')
-    idx = data.get('index')
-    if fase in ORIGINAL_CARDS:
-        try:
-            text_to_remove = ORIGINAL_CARDS[fase][target_deck].pop(idx)
-            if text_to_remove in SESSION_CARDS[fase][target_deck]:
-                SESSION_CARDS[fase][target_deck].remove(text_to_remove)
-            handle_request_deck()
-        except IndexError: pass
-
-@socketio.on('add_dice_item')
-def handle_add_dice(data):
-    target_list = data.get('target')
-    text = data.get('text').strip()
-    if target_list in DICE_DATA and text:
-        DICE_DATA[target_list].append(text)
-        handle_request_deck()
-
-@socketio.on('delete_dice_item')
-def handle_delete_dice(data):
-    target_list = data.get('target')
-    idx = data.get('index')
-    if target_list in DICE_DATA:
-        try:
-            DICE_DATA[target_list].pop(idx)
-            handle_request_deck()
-        except IndexError: pass
 
 @socketio.on('disconnect')
 def handle_disconnect():
@@ -365,6 +352,5 @@ def update_all_clients():
         }, room=uid)
 
 if __name__ == '__main__':
-    # O Render define a porta automaticamente através dessa variável de ambiente
     port = int(os.environ.get("PORT", 5000))
     socketio.run(app, host='0.0.0.0', port=port)
