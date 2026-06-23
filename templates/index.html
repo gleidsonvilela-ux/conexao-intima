@@ -81,6 +81,10 @@
             </div>
             
             <input type="text" id="username" placeholder="Seu nome...">
+            
+            <!-- CORREÇÃO: Input extra que aparece apenas se escolherem '1 Celular Só' -->
+            <input type="text" id="partnername" placeholder="Nome do seu par..." style="display: none;">
+            
             <button onclick="joinGame()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Entrar na Sala</button>
         </div>
 
@@ -126,7 +130,7 @@
 
         let myName = "";
         let selectedGender = "";
-        let selectedMode = "separated"; // Padrão 2 celulares
+        let selectedMode = "separated"; 
         let countdownInterval = null;
         let currentCardDuration = 0;
         let isAnimating = false;
@@ -137,6 +141,15 @@
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
+            
+            // CORREÇÃO: Mostra ou esconde o campo do nome do par dependendo da escolha
+            if (mode === 'single') {
+                document.getElementById('partnername').style.display = 'block';
+                document.getElementById('username').placeholder = "Seu nome...";
+            } else {
+                document.getElementById('partnername').style.display = 'none';
+                document.getElementById('username').placeholder = "Seu nome...";
+            }
         }
 
         function setGender(gender) {
@@ -148,8 +161,17 @@
 
         function joinGame() {
             myName = document.getElementById('username').value.trim();
+            let partnerName = document.getElementById('partnername').value.trim();
+            
             if (!myName || !selectedGender) { alert("Escolha o nome e o gênero!"); return; }
-            socket.emit('join_game', { name: myName, gender: selectedGender, mode: selectedMode });
+            if (selectedMode === 'single' && !partnerName) { alert("Digite também o nome do seu par!"); return; }
+            
+            socket.emit('join_game', { 
+                name: myName, 
+                gender: selectedGender, 
+                mode: selectedMode,
+                partner_name: partnerName 
+            });
             document.getElementById('login-screen').style.display = 'none';
         }
 
@@ -240,7 +262,6 @@
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
-                // CORREÇÃO: Mostra de quem é a VEZ centralizada por nome em ambos os modos
                 if (state.mode === 'single') {
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}`;
                     document.getElementById('action-instruction').innerText = `Passe o celular para ${state.current_player_name} comandar o desafio:`;
@@ -277,7 +298,6 @@
                         document.getElementById('timer-display').innerText = 
                             `${startMins.toString().padStart(2, '0')}:${startSecs.toString().padStart(2, '0')}`;
                         
-                        // No modo de 1 celular o cronômetro fica visível para quem está segurando
                         document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
                     } else {
                         clearInterval(countdownInterval);
