@@ -57,14 +57,14 @@ ORIGINAL_CARDS = {
     },
     "fase2": {
         "H": [
-            "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutes, parando apenas se ela mandar.",
+            "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutos, parando apenas se ela mandar.",
             "Tire a calça e a cueca agora. {mandante} vai jogar o resto desta rodada completamente nu.",
             "{mandante}, vá até a cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
             "{mandante}, tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
             "{mandante}, sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
             "{mandante}, fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
             "{mandante}, pegue o sugador de clitóris (a rosa), coloque na velocidade média e use na intimidade de {alvo} por 2 minutos seguidos. Ela não pode fechar as pernas.",
-            "{mandante}, passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
+            "{mandante}, passe un pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
             "{mandante}, sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
             "{mandante} deve lamber os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto.",
             "{mandante}, deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto."
@@ -80,7 +80,7 @@ ORIGINAL_CARDS = {
             "{mandante}, deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assiste.",
             "{mandante}, sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
             "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
-            "{mandante} deve prender as manos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto."
+            "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto."
         ],
         "A": [
             "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
@@ -108,9 +108,8 @@ ORIGINAL_CARDS = {
         "M": [
             "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
             "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
-            # CORREÇÃO DEFINITIVA: Tati faz você deitar e ela senta no seu rosto para receber o oral no comando dela
             "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
-            "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
+            "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. He quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
             "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
             "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
             "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
@@ -201,6 +200,7 @@ def handle_join(data):
     else:
         if len(game_state["players"]) < 2:
             game_state["players"][request.sid] = {"name": player_name, "gender": gender, "ready": False}
+            # CORREÇÃO: Inicializa os pontos do jogador na hora do login para evitar tela preta
             game_state["scores"][request.sid] = 0
             update_all_clients()
         else:
@@ -337,9 +337,9 @@ def handle_end_game():
     else:
         p_ids = list(game_state["players"].keys())
         p1_name = game_state["players"][p_ids[0]]["name"]
-        p2_name = game_state["players"][p_ids[1]]["name"]
+        p2_name = game_state["players"][p_ids[1]]["name"] if len(p_ids) > 1 else "Parceiro"
         p1_pts = game_state["scores"].get(p_ids[0], 0)
-        p2_pts = game_state["scores"].get(p_ids[1], 0)
+        p2_pts = game_state["scores"].get(p_ids[1], 0) if len(p_ids) > 1 else 0
         
     if p1_pts > p2_pts:
         vencedor = f"🏆 {p1_name.upper()} MANDOU NA NOITE!"
@@ -418,14 +418,24 @@ def update_all_clients():
         })
     else:
         p_ids = list(game_state["players"].keys())
-        current_info = game_state["players"].get(game_state["current_player"], {"name": ""})
+        current_info = game_state["players"].get(game_state["current_player"], {"name": "Aguardando par..."})
         
         score_parts = []
         for pid in p_ids:
             p_name = game_state["players"][pid]["name"]
-            p_pts = game_state["scores"].get(pid, 0)
+            p_pts = game_state["scores'].get(pid, 0)
             score_parts.append(f"{p_name}: {p_pts} pts")
+            
+        # Garante texto padrão se houver apenas um na sala
+        if not score_parts: score_parts.append("Aguardando conexões...")
         score_text = "📊 Placar: " + " | ".join(score_parts)
+
+        # Atualiza os estados de lobby de prontidão
+        players_status = []
+        for pid in p_ids:
+            p = game_state["players"][pid]
+            r_label = "Pronto ✓" if p["ready"] else "Aguardando..."
+            players_status.append(f"{p['name']}: {r_label}")
 
         for uid in p_ids:
             emit('game_update', {
@@ -436,6 +446,7 @@ def update_all_clients():
                 'game_started': game_state["game_started"],
                 'game_over': game_state["game_over"],
                 'score_board': score_text,
+                'players_status': players_status,
                 'am_i_ready': game_state["players"][uid]["ready"],
                 'is_double_active': game_state["has_double_turn"]
             }, room=uid)
