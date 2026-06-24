@@ -20,7 +20,7 @@ socketio = SocketIO(
     ping_interval=25
 )
 
-# 📝 BANCO DE DADOS EXPANDIDO E COMPLETO COM O NOVO LOTE DE CARTAS
+# 📝 BANCO DE DADOS TOTALMENTE AMPLIADO COM O LOTE DE FETICHES E CONTOS ERÓTICOS
 ORIGINAL_CARDS = {
     "fase1": {
         "H": [
@@ -32,10 +32,12 @@ ORIGINAL_CARDS = {
             "{mandante}, venha por trás de {alvo}, puxe o corpo dela contra o seu e aperte os seios dela por cima da roupa com firmeza.",
             "{mandante} deve dar 3 beijos demorados na virilha de {alvo} por cima da calcinha/lingerie.",
             "{mandante}, olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente.",
-            # --- NOVAS ---
             "{mandante}, puxe {alvo} delicadamente pelo quadril, olhe bem fundo nos olhos dela e sussurre qual lingerie você quer ver ela usando mais tarde.",
             "{mandante} deve dar uma sequência de beijos lentos e molhados descendo pelo pescoço de {alvo} até a linha da clavícula, parando bem na borda do decote.",
-            "{mandante}, use a ponta dos seus dedos para fazer um carinho leve na parte interna das coxas de {alvo} por cima da roupa por 1 minuto."
+            "{mandante}, use a ponta dos seus dedos para fazer um carinho leve na parte interna das coxas de {alvo} por cima da roupa por 1 minuto.",
+            # --- NOVO FETICHE & CONTO ---
+            "{mandante}, escolha agora qual lingerie e par de saltos que {alvo} está usando hoje que te dá mais tesão e descreva em 3 frases o que você quer fazer com ela quando a fase 3 chegar.",
+            "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela."
         ],
         "M": [
             "Diga para {alvo} o que {mandante} faz na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
@@ -48,10 +50,12 @@ ORIGINAL_CARDS = {
             "{mandante}, tire um dos saltos e use a planta do seu pé descalço para massagear o membro de {alvo} por cima do tecido da calça/cueca por 1 minuto.",
             "{mandante} deve sentar no colo de {alvo} e dar um beijo de língua ardente sem usar as mãos para se apoiar.",
             "{mandante}, sussurre no ouvido de {alvo} o que você faria se estivessem trancados em um motel agora.",
-            # --- NOVAS ---
             "{mandante}, sente-se de frente para {alvo}, morda levemente o seu próprio lábio inferior e use o seu olhar mais dominante para mandar ele tirar a camisa.",
             "{mandante} deve passar as unhas suavemente pelos braços e peito de {alvo}, subindo os beijos até a nuca dele.",
-            "{mandante}, sente-se de lado no colo de {alvo} e use os seus lábios para contornar a orelha dele sem morder, apenas soprando de leve."
+            "{mandante}, sente-se de lado no colo de {alvo} e use os seus lábios para contornar a orelha dele sem morder, apenas soprando de leve.",
+            # --- NOVO FETICHE & CONTO ---
+            "{mandante}, ande lentamente de salto alto pelo quarto, pare na frente de {alvo}, puxe levemente a borda da sua lingerie e morda os lábios olhando fixamente para ele por 30 segundos.",
+            "{mandante} deve dar início a um **Conto Erótico**: descreva em voz alta uma fantasia secreta que você tem com {alvo} usando a sua lingerie favorita, detalhando o que você quer que ele faça."
         ],
         "A": [
             "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
@@ -77,10 +81,12 @@ ORIGINAL_CARDS = {
             "{mandante}, sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
             "{mandante} deve lamber os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto.",
             "{mandante}, deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto.",
-            # --- NOVAS ---
             "{mandante}, use a ponta da sua língua para contornar os mamilos de {alvo} por cima do tecido do sutiã ou blusa por 45 segundos, até deixar marcado.",
             "{mandante} deve deitar {alvo} de costas, levantar as pernas dela e dar uma sequência de beijos provocantes na virilha, na borda da calcinha.",
-            "{mandante}, puxe {alvo} para o seu colo de frente para você. Coloque as mãos por dentro da calcinha dela e faça uma massagem firme na bunda nua."
+            "{mandante}, puxe {alvo} para o seu colo de frente para você. Coloque as mãos por dentro da calcinha dela e faça uma massagem firme na bunda nua.",
+            # --- NOVO FETICHE & CONTO ---
+            "{mandante}, ajoelhe-se na frente de {alvo} enquanto ela continua de salto alto. Use suas mãos e sua boca para beijar e contornar os saltos e as pernas dela subindo até a lingerie.",
+            "{mandante} deve deitar-se de costas. {alvo} vai usar **a sola dos pés** por dentro da sua cueca para massagear e provocar o seu membro por 1 minuto enquanto você apenas assiste."
         ],
         "M": [
             "{mandante}, sente no colo de {alvo} de frente para ele, rebole devagar e sussurre no ouvido dele o quão molhada você já está por 1 minuto.",
@@ -94,10 +100,12 @@ ORIGINAL_CARDS = {
             "{mandante}, sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
             "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
             "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto.",
-            # --- NOVAS ---
             "{mandante}, use as unhas com cuidado para arrastar e fazer cócegas eróticas na virilha de {alvo} por cima da cueca, subindo até o abdômen.",
             "{mandante} deve abrir a calça de {alvo} e usar um creme ou hidratante corporal para fazer uma massagem intensamente lenta na base do membro dele.",
-            "{mandante}, fique de pé na frente de {alvo}, tire uma peça da sua própria roupa de forma provocante e jogue em cima dele."
+            "{mandante}, fique de pé na frente de {alvo}, tire uma peça da sua própria roupa de forma provocante e jogue em cima dele.",
+            # --- NOVO FETICHE & CONTO ---
+            "{mandante}, deite {alvo} no chão ou na cama. Fique por cima dele usando apenas os seus saltos altos e sua lingerie, e use **a sola do seu pé** para acariciar o membro dele por cima da cueca com movimentos lentos.",
+            "CONTINUAÇÃO DO CONTO: {mandante} deve sussurrar no ouvido de {alvo} a continuação da história erótica que começaram, descrevendo exatamente como você quer ser despida por ele agora."
         ],
         "A": [
             "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
@@ -121,9 +129,11 @@ ORIGINAL_CARDS = {
             "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
             "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
             "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas.",
-            # --- NOVAS ---
             "POSIÇÃO (O Trigo): {mandante}, deite {alvo} na cama com uma das pernas dobrada para cima. Penetre-a de lado de forma lenta e profunda, mudando o ritmo como ela pedir.",
-            "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada."
+            "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada.",
+            # --- NOVO FETICHE & CONTO ---
+            "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
+            "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuí-la."
         ],
         "M": [
             "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
@@ -138,9 +148,11 @@ ORIGINAL_CARDS = {
             "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
             "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
             "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele.",
-            # --- NOVAS ---
             "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de costas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
-            "{mandante} deve prender os braços de {alvo} contra o colchão e ditar um ritmo acelerado e profundo por 1 minuto, sentando até o fim."
+            "{mandante} deve prender os braços de {alvo} contra o colchão e ditar um ritmo acelerado e profundo por 1 minuto, sentando até o fim.",
+            # --- NOVO FETICHE & CONTO ---
+            "**MASTURBAÇÃO COM OS PÉS**: {alvo} deite de costas. {mandante} deve passar bastante gel ou óleo lubrificante nas **solas dos seus pés** e usá-los para envolver e masturbar o membro ereto dele por 2 minutos. Detalhe: você dita o ritmo usando apenas os pés.",
+            "COWBOY DOMINANTE: {mandante}, sente por cima de {alvo} usando sua lingerie mais sexy e seus saltos. Prenda as mãos dele no colchão e cavalgue com força, assumindo o controle total do prazer dele."
         ],
         "A": [
             "POSIÇÃO: Deitem na posição clássica, mas o homem deve erguer o quadril da mulher com almofadas e dar tapas na bunda dela a cada estocada.",
@@ -153,20 +165,17 @@ ORIGINAL_CARDS = {
     }
 }
 
-# 🎲 BANCO DE DADOS DE DADOS REFORÇADO COM NOVAS INTERAÇÕES ANATÔMICAS
 ORIGINAL_DICE = {
     "acoes": [
         "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", 
         "Soprar suavemente após lamber", "Passar a ponta da língua bem devagar por", 
         "Passar gel / óleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", 
         "Estimular com a ponta dos dedos",
-        # --- NOVAS AÇÕES ---
         "Massagear de forma firme e sensual", "Dar mordidas leves e puxadinhas em", "Fazer um biquinho quente e sugar"
     ],
     "corpo": {
         "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
         "M": ["o clitóris e os grandes lábios", "os mamilos"],
-        # --- CORREÇÃO SOLA DO PÉ ADICIONADA ---
         "A": ["o pescoço", "a sola do pé", "os dedos do pé", "as costas", "a nuca", "o abdômen / barriga", "a virilha", "a bunda nua", "a coxa interna", "as orelhas"]
     }
 }
@@ -201,10 +210,6 @@ def discover_time(text):
 @app.route('/')
 def index():
     return render_template('index.html')
-
-@app.route('/test')
-def test():
-    return "OK"
 
 @socketio.on('join_game')
 def handle_join(data):
@@ -303,8 +308,6 @@ def handle_draw(data):
     if fase in SESSION_CARDS:
         available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][k]]
         
-        # --- MOTOR DE REPETIÇÃO BLINDADO ---
-        # Se a pilha esvaziar, recarrega o banco original para nunca travar
         if not available_pools:
             SESSION_CARDS[fase] = copy.deepcopy(ORIGINAL_CARDS[fase])
             available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][k]]
@@ -507,7 +510,7 @@ def handle_add_dice(data):
     target = data.get('target')
     text = data.get('text', '').strip()
     if target == 'acoes' and text:
-        ORIGINAL_DICE["acoes"].append(text)
+        ORIGICE = ORIGINAL_DICE["acoes"].append(text)
     elif target == 'corpo' and text:
         ORIGINAL_DICE["corpo"]["A"].append(text)
     handle_request_deck()
