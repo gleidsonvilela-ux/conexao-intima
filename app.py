@@ -1,550 +1,452 @@
-import eventlet
-eventlet.monkey_patch()
-
-import os
-from flask import Flask, render_template, request
-from flask_socketio import SocketIO, emit
-import random
-import copy
-import re
-
-app = Flask(__name__)
-app.config['SECRET_KEY'] = 'conexao_intima_secreta_2026_prod'
-
-socketio = SocketIO(
-    app, 
-    cors_allowed_origins="*", 
-    async_mode='eventlet', 
-    transports=['websocket', 'polling'],
-    ping_timeout=60, 
-    ping_interval=25
-)
-
-ORIGINAL_CARDS = {
-    "fase1": {
-        "H": [
-            "DE 0 A 10, quão tarado {mandante} está se sentindo agora e o que faria você chegar ao 10?",
-            "Qual foi o pensamento mais safado que {mandante} teve com {alvo} hoje enquanto pensava na vida?",
-            "Diga para {alvo} o que você prefere: ver ela totalmente nua ou de salto alto e calcinha fio-dental com fenda?",
-            "{mandante}, tire a sua camisa de forma bem lenta, fazendo uma pose provocante só para {alvo}.",
-            "{mandante}, chupe e morda o lóbulo da orelha de {alvo} enquanto sussurra a coisa mais suja que quer fazer com ela hoje.",
-            "{mandante}, venha por trás de {alvo}, puxe o corpo dela contra o seu e aperte os seios dela por cima da roupa com firmeza.",
-            "{mandante} deve dar 3 beijos demorados na virilha de {alvo} por cima da calcinha/lingerie.",
-            "{mandante}, olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente."
-        ],
-        "M": [
-            "Diga para {alvo} o que {mandante} faz na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
-            "Qual é o seu maior fetiche visual? Diga para {alvo} o que ele veste ou faz que liga o seu modo ninfomaníaca na hora.",
-            "Diga para {alvo} se existe algum lugar público ou inusitado onde você ainda tem desejo de transar com ele.",
-            "{mandante}, prenda o seu cabelo, olhe para {alvo} com o olhar mais safado que tiver e lamba os seus próprios lábios devagar.",
-            "{mandante}, faça um biquinho sexy e passe a mão pelos seus próprios seios olhando fixamente nos olhos de {alvo}.",
-            "{mandante}, vá até o guarda-roupa e coloque o seu par de saltos mais altos e sexy, mesmo que esteja de lingerie ou sem nada. Dê uma caminhada lenta pelo quarto e pare na frente de {alvo}.",
-            "{mandante}, sente-se na frente de {alvo}, use o seu salto alto para acariciar levemente as pernas e a intimidade dele por cima da calça.",
-            "{mandante}, tire um dos saltos e use a planta do seu pé descalço para massagear o membro de {alvo} por cima do tecido da calça/cueca por 1 minuto.",
-            "{mandante} deve sentar no colo de {alvo} e dar um beijo de língua ardente sem usar as mãos para se apoiar.",
-            "{mandante}, sussurre no ouvido de {alvo} o que você faria se estivessem trancados em um motel agora."
-        ],
-        "A": [
-            "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
-            "Se você pudesse descrever o outro na cama usando apenas três palavras bem obscenas, quais seriam?",
-            "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
-            "Tire uma peça da sua própria roupa de forma provocante olhando nos olhos do outro.",
-            "Chupe um dos dedos da mão do outro como se estivesse saboreando a coisa mais gostosa do mundo.",
-            "Quem sorteou deve pegar o óleo corporal, espalhar nas mãos e fazer uma massagem intensamente lenta nas costas e glúteos do outro por 2 minutos.",
-            "Fiquem de pé, bem colados, e dancem uma música lenta colando os quadris por 1 minuto.",
-            "O jogador do turno deve tirar uma peça de roupa do par usando apenas uma das mãos."
-        ]
-    },
-    "fase2": {
-        "H": [
-            "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutos, parando apenas se ela mandar.",
-            "Tire a calça e a cueca agora. {mandante} vai jogar o resto desta rodada completamente nu.",
-            "{mandante}, vá até a cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
-            "{mandante}, tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
-            "{mandante}, sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
-            "{mandante}, fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
-            "{mandante}, pegue o sugador de clitóris (a rosa), coloque na velocidade média e use na intimidade de {alvo} por 2 minutos seguidos. Ela não pode fechar as pernas.",
-            "{mandante}, passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
-            "{mandante}, sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
-            "{mandante} deve lamber os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto.",
-            "{mandante}, deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto."
-        ],
-        "M": [
-            "{mandante}, sente no colo de {alvo} de frente para ele, rebole devagar e sussurre no ouvido dele o quão molhada você já está por 1 minuto.",
-            "{mandante}, tire o seu sutiã (ou blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para {alvo}.",
-            "{mandante}, tire a sua calcinha discretamente por baixo da roupa e jogue ela no rosto de {alvo}.",
-            "{mandante}, abaixe-se e lamba e chupe o membro de {alvo} por cima do tecido da cueca dele por 45 segundos.",
-            "{mandante}, coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
-            "{mandante}, sente-se de costas no colo de {alvo}, guie a mão dele para dentro da sua roupa e mostre exatamente onde quer ser toda.",
-            "{mandante}, coloque o seu pé direito na boca de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
-            "{mandante}, deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assiste.",
-            "{mandante}, sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
-            "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
-            "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto."
-        ],
-        "A": [
-            "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
-            "Faça uma massagem intensamente sensual na parte interna das coxas do outro por 2 minutos, beijando bem perto da intimidade.",
-            "Tire uma peça de roupa do outro usando apenas os seus dentes.",
-            "{mandante} deve dar 5 palmadas firmes e estaladas na bunda nua de {alvo}, do jeito que faz o corpo arrepiar.",
-            "Deite de costas e deixe o outro usar a língua para traçar uma linha reta desde o seu umbigo até a sua virilha por 1 minuto.",
-            "Fiquem nus da cintura para baixo imediatamente para o restante desta fase.",
-            "Quem sorteou deve lamber os mamilos do outro alternando com sopros quentes por 1 minuto."
-        ]
-    },
-    "fase3": {
-        "H": [
-            "POSIÇÃO: {mandante}, pegue {alvo} de surpresa, vire ela de costas na posição de quatro, puxe o cabelo dela com carinho e penetre com força até a próxima carta.",
-            "POSIÇÃO: {mandante} deite de costas. {alvo} vai sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
-            "{mandante}, pegue {alvo} no colo, leve até a cama e dê um beijo de tirar o fôlego enquanto prensa ela contra o colchão antes de possuí-la.",
-            "{mandante}, deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
-            "{mandante}, diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
-            "{mandante}, prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
-            "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
-            "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
-            "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
-            "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas."
-        ],
-        "M": [
-            "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
-            "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
-            "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
-            "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
-            "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assistir.",
-            "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
-            "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
-            "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
-            "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o Dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
-            "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
-            "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
-            "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele."
-        ],
-        "A": [
-            "POSIÇÃO: Deitem na posição clássica, mas o homem deve erguer o quadril da mulher com almofadas e dar tapas na bunda dela a cada estocada.",
-            "POSIÇÃO (A Colher): Deitem-se de lado, encaixados de costas (estilo conchinha) para uma penetração lenta e profunda com toques nos seios.",
-            "Mudem de posição imediatamente para o lugar mais inusitado do quarto (ex: tapete, contra a parede ou cadeira).",
-            "Continuem transando na posição atual, mas ambos estão proibidos de se beijar na boca pelos próximos 2 minutos.",
-            "O homem deve segurar a mulher contra a parede e penetrá-la dali mesmo, sustentando o peso dela pelas coxas.",
-            "DESEJO FINAL: Esqueçam os celulares. Escolham a posição favorita de vocês agora e terminem o que começaram até os dois gozarem."
-        ]
-    }
-}
-
-ORIGINAL_DICE = {
-    "acoes": ["Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", "Soprar suavemente após lamber", "Passar a ponta da língua bem devagar por", "Passar gel / óleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", "Estimular com a ponta dos dedos"],
-    "corpo": {
-        "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
-        "M": ["o clitóris e os grandes lábios", "os mamilos"],
-        "A": ["o pescoço", "o pé descalço", "os dedos do pé", "as costas", "a nuca", "o abdômen / barriga", "a virilha", "a bunda nua", "a coxa interna"]
-    }
-}
-
-SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
-SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-
-game_state = {
-    "players": {}, 
-    "current_player": None,
-    "target_player": None,
-    "current_cards": {},
-    "game_started": False,
-    "play_mode": "separated", 
-    "single_player_names": {"H": "Homem", "M": "Mulher"},
-    "single_turn_gender": "H",
-    "scores": {},
-    "has_double_turn": False,
-    "game_over": False
-}
-
-def discover_time(text):
-    text_lower = text.lower()
-    min_match = re.search(r'(\d+)\s*minuto', text_lower)
-    if min_match:
-        return int(min_match.group(1)) * 60
-    sec_match = re.search(r'(\d+)\s*segundo', text_lower)
-    if sec_match:
-        return int(sec_match.group(1))
-    return 0
-
-@app.route('/')
-def index():
-    return render_template('index.html')
-
-@socketio.on('join_game')
-def handle_join(data):
-    player_name = data.get('name')
-    gender = data.get('gender')
-    mode = data.get('mode', 'separated')
-    partner_name = data.get('partner_name', '').strip()
-    
-    game_state["play_mode"] = mode
-
-    if mode == "single":
-        game_state["game_started"] = True
-        game_state["game_over"] = False
-        game_state["single_player_names"] = {
-            "H": player_name if gender == "H" else (partner_name if partner_name else "Homem"),
-            "M": player_name if gender == "M" else (partner_name if partner_name else "Mulher")
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conexão Íntima 🔥</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0d0105; color: #fff; text-align: center; padding: 20px; margin: 0;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.8s ease;
         }
-        game_state["single_turn_gender"] = gender
-        game_state["current_cards"] = {}
-        game_state["scores"] = {"H": 0, "M": 0}
-        game_state["has_double_turn"] = False
-        
-        socketio.emit('start_roulette_animation', {
-            'winner_id': request.sid,
-            'winner_name': game_state["single_player_names"][gender],
-            'is_double': False
-        })
-        update_all_clients()
-    else:
-        if len(game_state["players"]) < 2:
-            game_state["players"][request.sid] = {"name": player_name, "gender": gender, "ready": False}
-            game_state["scores"][request.sid] = 0
-            update_all_clients()
-        else:
-            emit('error', {'msg': 'O casal já está na sala!'})
-
-@socketio.on('player_ready')
-def handle_ready():
-    global SESSION_CARDS
-    if game_state["play_mode"] == "single": return
-    
-    if request.sid in game_state["players"]:
-        game_state["players"][request.sid]["ready"] = True
-        p_ids = list(game_state["players"].keys())
-        
-        if len(p_ids) == 2 and all(game_state["players"][uid]["ready"] for uid in p_ids):
-            game_state["game_started"] = True
-            game_state["game_over"] = False
-            SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
-            game_state["current_cards"] = {}
-            game_state["has_double_turn"] = False
-            
-            for uid in p_ids: game_state["scores"][uid] = 0
-            
-            random.shuffle(p_ids)
-            game_state["current_player"] = p_ids[0]
-            game_state["target_player"] = p_ids[1]
-            
-            is_double = random.random() < 0.15
-            game_state["has_double_turn"] = is_double
-            
-            socketio.emit('start_roulette_animation', {
-                'winner_id': game_state["current_player"],
-                'winner_name': game_state["players"][game_state["current_player"]]["name"],
-                'is_double': is_double
-            })
-            update_all_clients()
-            return
-            
-        update_all_clients()
-
-@socketio.on('draw_card')
-def handle_draw(data):
-    if not game_state["game_started"] or game_state["game_over"]: return
-    fase = data.get('fase')
-    
-    if game_state["play_mode"] == "single":
-        genero_mandante = game_state["single_turn_gender"]
-        genero_alvo = "M" if genero_mandante == "H" else "H"
-        nome_homem = game_state["single_player_names"]["H"]
-        nome_mulher = game_state["single_player_names"]["M"]
-        mandante_nome = game_state["single_player_names"][genero_mandante]
-        alvo_nome = game_state["single_player_names"][genero_alvo]
-    else:
-        if request.sid != game_state["current_player"]: return 
-        p_ids = list(game_state["players"].keys())
-        p1_gender = game_state["players"][p_ids[0]]["gender"]
-        id_homem = p_ids[0] if p1_gender == "H" else p_ids[1]
-        id_mulher = p_ids[1] if p1_gender == "H" else p_ids[0]
-        nome_homem = game_state["players"][id_homem]["name"]
-        nome_mulher = game_state["players"][id_mulher]["name"]
-        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
-        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
-        genero_mandante = game_state["players"][game_state["current_player"]]["gender"]
-
-    if fase in SESSION_CARDS:
-        available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][k]]
-        
-        if not available_pools:
-            SESSION_CARDS[fase] = copy.deepcopy(ORIGINAL_CARDS[fase])
-            available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][k]]
-            
-        chosen_pool = random.choice(available_pools)
-        text = SESSION_CARDS[fase][chosen_pool].pop(random.randint(0, len(SESSION_CARDS[fase][chosen_pool]) - 1))
-        
-        text_formatado = text.replace("{mandante}", mandante_nome).replace("{MANDANTE}", mandante_nome.upper())
-        text_formatado = text_formatado.replace("{alvo}", alvo_nome).replace("{ALVO}", alvo_nome.upper())
-        
-        pontos_fase = {"fase1": 1, "fase2": 2, "fase3": 4}[fase]
-        fase_labels = {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}
-        
-        game_state["current_cards"] = {
-            "fase_key": fase, 
-            "type": fase_labels[fase], 
-            "text": text_formatado,
-            "duration": discover_time(text),
-            "points": pontos_fase
+        .container { max-width: 400px; margin: auto; }
+        input, button, select {
+            width: 100%; padding: 14px; margin: 10px 0; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box;
         }
-        update_all_clients()
-
-@socketio.on('roll_dice')
-def handle_roll_dice():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_DICE
-    if not SESSION_DICE["acoes"]:
-         SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-         
-    acao = random.choice(SESSION_DICE["acoes"])
-    
-    if game_state["play_mode"] == "single":
-        genero_mandante = game_state["single_turn_gender"]
-        genero_alvo = "M" if genero_mandante == "H" else "H"
-        nome_mandante = game_state["single_player_names"][genero_mandante]
-        nome_alvo = game_state["single_player_names"][genero_alvo]
-    else:
-        if request.sid != game_state["current_player"]: return
-        genero_alvo = game_state["players"][game_state["target_player"]]["gender"]
-        nome_mandante = game_state["players"][game_state["current_player"]]["name"]
-        nome_alvo = game_state["players"][game_state["target_player"]]["name"]
-    
-    opcoes_validas = ORIGINAL_DICE["corpo"]["A"] + ORIGINAL_DICE["corpo"][genero_alvo]
-    corpo = random.choice(opcoes_validas)
-    
-    resultado = f"🎲 {nome_mandante} deve: 👉 {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo}!"
-    
-    game_state["current_cards"] = {
-        "fase_key": "dice",
-        "type": "🎲 DADOS ERÓTICOS",
-        "text": resultado,
-        "duration": 60,
-        "points": 2
-    }
-    update_all_clients()
-
-@socketio.on('end_game')
-def handle_end_game():
-    if not game_state["game_started"]: return
-    game_state["game_over"] = True
-    
-    if game_state["play_mode"] == "single":
-        p1_name = game_state["single_player_names"]["H"]
-        p2_name = game_state["single_player_names"]["M"]
-        p1_pts = game_state["scores"]["H"]
-        p2_pts = game_state["scores"]["M"]
-    else:
-        p_ids = list(game_state["players"].keys())
-        p1_name = game_state["players"][p_ids[0]]["name"]
-        p2_name = game_state["players"][p_ids[1]]["name"] if len(p_ids) > 1 else "Parceiro"
-        p1_pts = game_state["scores"].get(p_ids[0], 0)
-        p2_pts = game_state["scores"].get(p_ids[1], 0) if len(p_ids) > 1 else 0
+        input, select { background: #20040d; color: white; border: 1px solid #ff2a6d; }
+        button { background: #ff2a6d; color: white; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        button:disabled { background: #333; color: #777; border: 1px solid #444; cursor: not-allowed; }
         
-    if p1_pts > p2_pts:
-        vencedor = f"🏆 {p1_name.upper()} MANDOU NA NOITE!"
-        sub = f"Com {p1_pts} pontos contra {p2_pts} de {p2_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
-    elif p2_pts > p1_pts:
-        vencedor = f"🏆 {p2_name.upper()} MANDOU NA NOITE!"
-        sub = f"Com {p2_pts} pontos contra {p1_pts} de {p1_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
-    else:
-        vencedor = "⚖️ EMPATE ARDENTE!"
-        sub = f"Ambos terminaram com {p1_pts} pontos! Empate no prazer... Resolvam na cama quem vai pagar o desejo agora! 😉👅"
+        .card-box {
+            background: linear-gradient(135deg, #1d020a 0%, #3d0517 100%);
+            border: 2px solid #ff2a6d; border-radius: 12px; padding: 25px; margin: 20px 0; min-height: 150px;
+            display: flex; flex-direction: column; justify-content: center; box-shadow: 0 0 15px rgba(255, 42, 109, 0.25);
+            transition: all 0.5s ease;
+        }
+        .card-type { font-weight: bold; color: #ff2a6d; letter-spacing: 3px; margin-bottom: 15px; font-size: 20px; }
+        .card-text { font-size: 18px; line-height: 1.5; color: #ffe6ee; white-space: pre-line; word-wrap: break-word;}
+        .card-text.long { font-size: 15px; }
+
+        .action-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 15px; }
+        .btn-f1 { background: linear-gradient(90deg, #00c6ff, #0072ff); } 
+        .btn-f2 { background: linear-gradient(90deg, #fe8c00, #f83600); } 
+        .btn-f3 { background: linear-gradient(90deg, #f857a6, #ff5858); }
+        .btn-dice { background: linear-gradient(90deg, #8a2387, #e94057); }
         
-    game_state["current_cards"] = {
-        "fase_key": "game_over",
-        "type": "🏁 FIM DE JOGO",
-        "text": f"{vencedor}\n\n{sub}",
-        "duration": 0,
-        "points": 0
-    }
-    update_all_clients()
+        .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
+        .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
+        .btn-abort { background: #111; border: 1px solid #ff2a6d; font-size: 14px; margin-top: 25px; color: #ff2a6d; }
 
-@socketio.on('change_category')
-def handle_change_category():
-    if not game_state["game_started"]: return
-    if game_state["play_mode"] != "single" and request.sid != game_state["current_player"]: return
-    game_state["current_cards"] = {}
-    update_all_clients()
-
-@socketio.on('start_synced_timer')
-def handle_start_timer(data):
-    socketio.emit('trigger_visual_timer', {'duration': data.get('duration')})
-
-@socketio.on('next_turn')
-def handle_next_turn(data):
-    if not game_state["game_started"] or game_state["game_over"]: return
-    executed = data.get('executed', False)
-    points_to_add = game_state["current_cards"].get('points', 0) if executed else 0
-
-    if game_state["play_mode"] == "single":
-        gen_m = game_state["single_turn_gender"]
-        game_state["scores"][gen_m] += points_to_add
+        .turn-indicator { font-size: 19px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
+        .score-indicator { font-size: 15px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 12px; border-radius: 8px; border: 1px solid #ff2a6d; }
         
-        if game_state["has_double_turn"]:
-            game_state["has_double_turn"] = False 
-        else:
-            game_state["single_turn_gender"] = "M" if gen_m == "H" else "H"
+        .mode-selector, .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
+        .selector-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; }
+        .selector-btn.active { background: #ff2a6d; border-color: #ff2a6d; font-weight: bold; }
+        .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
+        .status-item { margin: 5px 0; font-weight: bold; }
+        
+        #timer-container { display: none; margin: 15px 0; background: #1a0209; border-radius: 8px; padding: 10px; border: 1px solid #ff2a6d;}
+        #timer-display { font-size: 32px; font-weight: bold; color: #ff2a6d; font-family: monospace; }
+        .timer-btn { background: #27ae60; margin-top: 5px; font-size: 14px; padding: 8px; }
+        
+        /* ⚙️ ESTILO DO EDITOR RECONSTRUÍDO */
+        #deck-editor {
+            background: #150208; border-top: 2px solid #ff2a6d; padding: 20px;
+            margin-top: 30px; text-align: left; border-radius: 12px; display: none;
+        }
+        .deck-title { font-weight: bold; color: #ffb7b2; border-bottom: 1px solid #3d0b1d; padding-bottom: 5px; margin-top: 15px; text-transform: uppercase; font-size: 13px;}
+        .card-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #23040f; padding: 8px 12px; margin: 5px 0; border-radius: 6px; font-size: 13px;
+        }
+        .del-btn { background: #c0392b; width: auto; padding: 4px 10px; margin: 0; font-size: 12px; border-radius: 4px;}
+        .add-box { display: flex; gap: 5px; }
+        .add-box input { margin: 0; padding: 10px; }
+        .add-box button { margin: 0; width: 60px; padding: 10px; background: #27ae60; }
+
+        #roulette-overlay {
+            position: fixed; top:0; left:0; width:100vw; height:100vh;
+            background: rgba(13,1,5,0.95); display:flex; flex-direction:column;
+            justify-content:center; align-items:center; z-index:9999; display:none;
+        }
+        .spinner {
+            width: 80px; height: 80px; border: 8px solid #222; border-top: 8px solid #ff2a6d; border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="roulette-overlay">
+        <div class="spinner"></div>
+        <h2 id="roulette-title" style="color:#ff2a6d; text-align:center; padding: 0 10px;">GIRANDO A GARRAFA...</h2>
+        <p id="roulette-subtitle" style="color:#aaa;">Sorteando quem comandará a próxima ação!</p>
+    </div>
+
+    <div class="container">
+        <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
+        
+        <div id="login-screen">
+            <p style="margin-bottom:2px;">Como vão jogar hoje?</p>
+            <div class="mode-selector">
+                <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
+                <button type="button" class="selector-btn" id="mode-single" onclick="setMode('single')">📺 1 Celular Só</button>
+            </div>
+
+            <p style="margin-top:15px; margin-bottom:2px;">Seu Gênero:</p>
+            <div class="gender-selector">
+                <button type="button" class="selector-btn" id="btn-H" onclick="setGender('H')">Homem</button>
+                <button type="button" class="selector-btn" id="btn-M" onclick="setGender('M')">Mulher</button>
+            </div>
             
-        game_state["has_double_turn"] = random.random() < 0.15
-        game_state["current_cards"] = {}
-        update_all_clients()
-    else:
-        if request.sid != game_state["current_player"]: return
-        game_state["scores"][request.sid] += points_to_add
-        
-        if game_state["has_double_turn"]:
-            game_state["has_double_turn"] = False 
-            game_state["current_cards"] = {}
-        else:
-            p_ids = list(game_state["players"].keys())
-            game_state["current_player"], game_state["target_player"] = game_state["target_player"], game_state["current_player"]
-            game_state["current_cards"] = {}
-            game_state["has_double_turn"] = random.random() < 0.15
+            <input type="text" id="username" placeholder="Seu nome...">
+            <input type="text" id="partnername" placeholder="Nome do seu par..." style="display: none;">
             
-        update_all_clients()
+            <button onclick="joinGame()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Entrar na Sala</button>
+        </div>
 
-# --- ⚙️ VOLTA DO MOTOR DE CUSTOMIZAÇÃO DE CARTAS ---
-@socketio.on('request_deck')
-def handle_request_deck():
-    # Identifica o gênero de quem está solicitando para mostrar o baralho certo
-    if game_state["play_mode"] == "single":
-        g = game_state["single_turn_gender"]
-    else:
-        p = game_state["players"].get(request.sid)
-        if not p: return
-        g = p["gender"]
-        
-    # Quem abre o editor edita o deck específico do par para manter o segredo erótico!
-    alvo_deck = "M" if g == "H" else "H"
-    
-    emit('load_deck', {
-        'deck': {
-            "fase1": ORIGINAL_CARDS["fase1"][alvo_deck],
-            "fase2": ORIGINAL_CARDS["fase2"][alvo_deck],
-            "fase3": ORIGINAL_CARDS["fase3"][alvo_deck]
-        }, 
-        'target_label': "Mulher" if alvo_deck == "M" else "Homem",
-        'dice': ORIGINAL_DICE
-    })
+        <div id="lobby-screen" style="display: none;">
+            <p style="color: #ffb7b2;">Aguardando os dois confirmarem prontidão:</p>
+            <div class="status-box" id="lobby-status-container"></div>
+            <button id="ready-btn" onclick="setReady()" style="background: linear-gradient(90deg, #27ae60, #2ecc71)">Marcar como PRONTO ✓</button>
+        </div>
 
-@socketio.on('add_card')
-def handle_add_card(data):
-    if game_state["play_mode"] == "single":
-        g = game_state["single_turn_gender"]
-    else:
-        p = game_state["players"].get(request.sid)
-        if not p: return
-        g = p["gender"]
-        
-    alvo_deck = "M" if g == "H" else "H"
-    fase = data.get('fase')
-    text = data.get('text', '').strip()
-    
-    if fase in ORIGINAL_CARDS and text:
-        ORIGINAL_CARDS[fase][alvo_deck].append(text)
-        if alvo_deck in SESSION_CARDS[fase]:
-            SESSION_CARDS[fase][alvo_deck].append(text)
-        handle_request_deck()
-
-@socketio.on('delete_card')
-def handle_delete_card(data):
-    if game_state["play_mode"] == "single":
-        g = game_state["single_turn_gender"]
-    else:
-        p = game_state["players"].get(request.sid)
-        if not p: return
-        g = p["gender"]
-        
-    alvo_deck = "M" if g == "H" else "H"
-    fase = data.get('fase')
-    idx = data.get('index')
-    
-    if fase in ORIGINAL_CARDS:
-        try:
-            removed = ORIGINAL_CARDS[fase][alvo_deck].pop(idx)
-            if removed in SESSION_CARDS[fase][alvo_deck]:
-                SESSION_CARDS[fase][alvo_deck].remove(removed)
-            handle_request_deck()
-        except IndexError: pass
-
-@socketio.on('add_dice_item')
-def handle_add_dice(data):
-    target = data.get('target')
-    text = data.get('text', '').strip()
-    if target == 'acoes' and text:
-        ORIGINAL_DICE["acoes"].append(text)
-    elif target == 'corpo' and text:
-        ORIGINAL_DICE["corpo"]["A"].append(text) # Adiciona na lista geral compartilhada
-    handle_request_deck()
-
-@socketio.on('delete_dice_item')
-def handle_delete_dice(data):
-    target = data.get('target')
-    idx = data.get('index')
-    try:
-        if target == 'acoes':
-            ORIGINAL_DICE["acoes"].pop(idx)
-        elif target == 'corpo':
-            ORIGINAL_DICE["corpo"]["A"].pop(idx)
-        handle_request_deck()
-    except IndexError: pass
-
-@socketio.on('disconnect')
-def handle_disconnect():
-    if request.sid in game_state["players"]:
-        del game_state["players"][request.sid]
-        game_state["current_cards"] = {}
-        game_state["game_started"] = False
-        update_all_clients()
-
-def update_all_clients():
-    if game_state["play_mode"] == "single":
-        turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
-        score_text = f"📊 {game_state['single_player_names']['H']}: {game_state['scores']['H']} pts | {game_state['single_player_names']['M']}: {game_state['scores']['M']} pts"
-        
-        socketio.emit('game_update', {
-            'is_my_turn': True, 
-            'mode': 'single',
-            'current_player_name': turn_name,
-            'card': game_state["current_cards"],
-            'game_started': game_state["game_started"],
-            'game_over': game_state["game_over"],
-            'score_board': score_text,
-            'is_double_active': game_state["has_double_turn"]
-        })
-    else:
-        p_ids = list(game_state["players"].keys())
-        current_info = game_state["players"].get(game_state["current_player"], {"name": "Aguardando par..."})
-        
-        score_parts = []
-        for pid in p_ids:
-            p_name = game_state["players"][pid]["name"]
-            p_pts = game_state["scores"].get(pid, 0)
-            score_parts.append(f"{p_name}: {p_pts} pts")
+        <div id="game-screen" style="display: none;">
+            <div class="score-indicator" id="live-score-board">📊 Placar: Carregando pontos...</div>
+            <div class="turn-indicator" id="turn-text">Carregando...</div>
             
-        if not score_parts: score_parts.append("Aguardando conexões...")
-        score_text = "📊 Placar: " + " | ".join(score_parts)
+            <div id="category-selection-screen" style="display: none;">
+                <p id="action-instruction" style="color: #ccc; font-size: 16px; margin-top:20px;"></p>
+                <div class="action-grid">
+                    <button class="btn-f1" onclick="draw('fase1')">🧊 Escolher: Aquecimento</button>
+                    <button class="btn-f2" onclick="draw('fase2')">🔥 Escolher: Preliminar</button>
+                    <button class="btn-f3" onclick="draw('fase3')">👅 Escolher: O Ato</button>
+                    <button class="btn-dice" onclick="rollDice()">🎲 ROLAR DADOS ERÓTICOS</button>
+                </div>
+                <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR JOGO E VER VENCEDOR</button>
+            </div>
 
-        players_status = []
-        for pid in p_ids:
-            p = game_state["players"][pid]
-            r_label = "Pronto ✓" if p["ready"] else "Aguardando..."
-            players_status.append(f"{p['name']}: {r_label}")
+            <div id="card-view-screen" style="display: none;">
+                <div class="card-box" id="card-display">
+                    <div class="card-type" id="card-title">DESAFIO</div>
+                    <div class="card-text" id="card-text">Carregando carta...</div>
+                </div>
 
-        for uid in p_ids:
-            emit('game_update', {
-                'is_my_turn': (uid == game_state["current_player"]),
-                'mode': 'separated',
-                'current_player_name': current_info["name"],
-                'card': game_state["current_cards"],
-                'game_started': game_state["game_started"],
-                'game_over': game_state["game_over"],
-                'score_board': score_text,
-                'players_status': players_status,
-                'am_i_ready': game_state["players"][uid]["ready"],
-                'is_double_active': game_state["has_double_turn"]
-            }, room=uid)
+                <div id="timer-container">
+                    <div style="font-size:11px; text-transform:uppercase; color:#aaa; letter-spacing:1px; margin-bottom:3px;">⏱️ Tempo Restante</div>
+                    <div id="timer-display">00:00</div>
+                    <button id="trigger-timer-btn" class="timer-btn" onclick="startCountdownFromServer()">Iniciar Contagem Regressiva ▶</button>
+                </div>
 
-if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
-    socketio.run(app, host='0.0.0.0', port=port)
+                <div id="finish-turn-controls" style="margin-top: 20px;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Executada ✓</button>
+                        <button class="btn-danger" id="btn-noexec" onclick="finishTurn(false)">Não Executada ✗</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ⚙️ BOTÃO E BLOCO DO EDITOR DE CARTAS DE VOLTA -->
+            <button onclick="toggleDeckEditor()" style="background: #111; border: 1px dashed #555; margin-top: 40px; font-size: 13px; color: #aaa;">⚙️ Customizar Cartas do Seu Par</button>
+
+            <div id="deck-editor">
+                <h3 style="margin-top:0; color:#ff2a6d; font-size: 16px;" id="editor-header">Cartas Secretas</h3>
+                <div class="add-box">
+                    <select id="new-card-fase" style="width:130px; margin:0; padding:10px; font-size: 12px;">
+                        <option value="fase1">Aquecimento</option>
+                        <option value="fase2">Preliminar</option>
+                        <option value="fase3">O Ato</option>
+                    </select>
+                    <input type="text" id="new-card-text" placeholder="Escreva o desafio secreto para o par...">
+                    <button onclick="addCard()">+</button>
+                </div>
+
+                <div class="deck-title">Fase 1: Aquecimento</div><div id="list-fase1"></div>
+                <div class="deck-title">Fase 2: Preliminar</div><div id="list-fase2"></div>
+                <div class="deck-title">Fase 3: O Ato</div><div id="list-fase3"></div>
+
+                <h3 style="margin-top:30px; color:#ff2a6d; font-size: 16px; border-top:1px solid #444; padding-top:15px;">🎲 Customizar Dados Eróticos</h3>
+                <div class="add-box">
+                    <select id="new-dice-target" style="width:130px; margin:0; padding:10px; font-size: 12px;">
+                        <option value="acoes">Ação</option>
+                        <option value="corpo">Parte do Corpo</option>
+                    </select>
+                    <input type="text" id="new-dice-text" placeholder="Adicionar ao dado...">
+                    <button onclick="addDiceItem()">+</button>
+                </div>
+
+                <div class="deck-title" style="color: #fe8c00;">Ações do Dado</div><div id="list-dice-acoes"></div>
+                <div class="deck-title" style="color: #fe8c00;">Partes do Corpo</div><div id="list-dice-corpo"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io({
+            transports: ['websocket', 'polling'],
+            upgrade: true,
+            secure: true
+        });
+
+        let myName = "";
+        let selectedGender = "";
+        let selectedMode = "separated"; 
+        let countdownInterval = null;
+        let currentCardDuration = 0;
+        let isAnimating = false;
+        let pendingState = null;
+        let editorOpen = false;
+
+        function setMode(mode) {
+            selectedMode = mode;
+            document.getElementById('mode-separated').classList.remove('active');
+            document.getElementById('mode-single').classList.remove('active');
+            document.getElementById(`mode-${mode}`).classList.add('active');
+            document.getElementById('partnername').style.display = (mode === 'single') ? 'block' : 'none';
+        }
+
+        function setGender(gender) {
+            selectedGender = gender;
+            document.getElementById('btn-H').classList.remove('active');
+            document.getElementById('btn-M').classList.remove('active');
+            document.getElementById(`btn-${gender}`).classList.add('active');
+        }
+
+        function joinGame() {
+            myName = document.getElementById('username').value.trim();
+            let partnerName = document.getElementById('partnername').value.trim();
+            if (!myName || !selectedGender) { alert("Escolha o nome e o gênero!"); return; }
+            if (selectedMode === 'single' && !partnerName) { alert("Digite o nome do seu par!"); return; }
+            socket.emit('join_game', { name: myName, gender: selectedGender, mode: selectedMode, partner_name: partnerName });
+            document.getElementById('login-screen').style.display = 'none';
+        }
+
+        function setReady() { socket.emit('player_ready'); }
+        function draw(fase) { socket.emit('draw_card', { fase: fase }); }
+        function rollDice() { socket.emit('roll_dice'); }
+        function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
+        function endGame() { if(confirm("Deseja mesmo finalizar o jogo e coroar o vencedor da noite?")) socket.emit('end_game'); }
+
+        function toggleDeckEditor() {
+            editorOpen = !editorOpen;
+            document.getElementById('deck-editor').style.display = editorOpen ? 'block' : 'none';
+            if(editorOpen) socket.emit('request_deck');
+        }
+
+        function addCard() {
+            const fase = document.getElementById('new-card-fase').value;
+            const text = document.getElementById('new-card-text').value.trim();
+            if(!text) return;
+            socket.emit('add_card', { fase: fase, text: text });
+            document.getElementById('new-card-text').value = "";
+        }
+
+        function deleteCard(fase, index) {
+            if(confirm("Remover esse desafio?")) socket.emit('delete_card', { fase: fase, index: index });
+        }
+
+        function addDiceItem() {
+            const target = document.getElementById('new-dice-target').value;
+            const text = document.getElementById('new-dice-text').value.trim();
+            if(!text) return;
+            socket.emit('add_dice_item', { target: target, text: text });
+            document.getElementById('new-dice-text').value = "";
+        }
+
+        function deleteDiceItem(target, index) {
+            if(confirm("Remover item do dado?")) socket.emit('delete_dice_item', { target: target, index: index });
+        }
+
+        function startCountdownFromServer() {
+            if (currentCardDuration > 0) socket.emit('start_synced_timer', { duration: currentCardDuration });
+        }
+
+        socket.on('start_roulette_animation', function(data) {
+            isAnimating = true; pendingState = null;
+            document.getElementById('lobby-screen').style.display = 'none';
+            
+            const titleElem = document.getElementById('roulette-title');
+            const subElem = document.getElementById('roulette-subtitle');
+            
+            if (data.is_double) {
+                titleElem.innerText = "🚀 BÔNUS: TURNO DUPLO!";
+                titleElem.style.color = "#00c6ff";
+                subElem.innerText = `${data.winner_name} ganhou o direito de comandar DUAS rodadas seguidas!`;
+            } else {
+                titleElem.innerText = "GIRANDO A GARRAFA...";
+                titleElem.style.color = "#ff2a6d";
+                subElem.innerText = `Sorteando quem comandará a próxima rodada!`;
+            }
+
+            document.getElementById('roulette-overlay').style.display = 'flex';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('category-selection-screen').style.display = 'none';
+            document.getElementById('card-view-screen').style.display = 'none';
+            document.getElementById('turn-text').innerText = `🔥 GARRAFA GIROU!`;
+
+            setTimeout(() => {
+                document.getElementById('roulette-overlay').style.display = 'none';
+                isAnimating = false;
+                if (pendingState) { renderGameState(pendingState); pendingState = null; }
+            }, 3000);
+        });
+
+        socket.on('trigger_visual_timer', function(data) {
+            clearInterval(countdownInterval);
+            document.getElementById('trigger-timer-btn').style.display = 'none';
+            let timeLeft = data.duration;
+            countdownInterval = setInterval(() => {
+                if (timeLeft <= 0) { clearInterval(countdownInterval); document.getElementById('timer-display').innerText = "FIM DO TEMPO! 🔥"; return; }
+                timeLeft--;
+                let mins = Math.floor(timeLeft / 60); let secs = timeLeft % 60;
+                document.getElementById('timer-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        });
+
+        socket.on('load_deck', function(data) {
+            document.getElementById('editor-header').innerText = `✏️ Desafios Secretos que você envia para: ${data.target_label}`;
+            ['fase1', 'fase2', 'fase3'].forEach(f => {
+                const container = document.getElementById(`list-${f}`);
+                container.innerHTML = "";
+                data.deck[f].forEach((text, index) => {
+                    container.innerHTML += `<div class="card-item"><span>${text}</span><button class="del-btn" onclick="deleteCard('${f}', ${index})">X</button></div>`;
+                });
+            });
+            const contAcoes = document.getElementById('list-dice-acoes');
+            contAcoes.innerHTML = "";
+            data.dice.acoes.forEach((text, index) => {
+                contAcoes.innerHTML += `<div class="card-item"><span>${text}</span><button class="del-btn" onclick="deleteDiceItem('acoes', ${index})">X</button></div>`;
+            });
+            
+            const contCorpo = document.getElementById('list-dice-corpo');
+            contCorpo.innerHTML = "";
+            data.dice.corpo.A.forEach((text, index) => {
+                contCorpo.innerHTML += `<div class="card-item"><span>${text}</span><button class="del-btn" onclick="deleteDiceItem('corpo', ${index})">X</button></div>`;
+            });
+        });
+
+        socket.on('game_update', function(state) {
+            if (isAnimating) { pendingState = state; return; }
+            renderGameState(state);
+        });
+
+        function renderGameState(state) {
+            document.getElementById('live-score-board').innerText = state.score_board;
+
+            const lobbyStatus = document.getElementById('lobby-status-container');
+            if (lobbyStatus && state.players_status) {
+                lobbyStatus.innerHTML = "";
+                state.players_status.forEach(statusText => {
+                    lobbyStatus.innerHTML += `<div class='status-item'>${statusText}</div>`;
+                });
+            }
+
+            const readyBtn = document.getElementById('ready-btn');
+            if (readyBtn) {
+                if (state.am_i_ready) {
+                    readyBtn.disabled = true;
+                    readyBtn.innerText = "Aguardando seu par... ✓";
+                } else {
+                    readyBtn.disabled = false;
+                    readyBtn.innerText = "Marcar como PRONTO ✓";
+                }
+            }
+
+            if (state.game_started) {
+                document.getElementById('lobby-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'block';
+
+                const body = document.body;
+                const box = document.getElementById('card-display');
+                
+                if (state.card && state.card.fase_key) {
+                    let f = state.card.fase_key;
+                    if (f === 'fase1') {
+                        body.style.backgroundColor = "#120216"; 
+                        box.style.background = "linear-gradient(135deg, #1c0224 0%, #3a034a 100%)";
+                        box.style.borderColor = "#00c6ff";
+                    } else if (f === 'fase2') {
+                        body.style.backgroundColor = "#1b0502"; 
+                        box.style.background = "linear-gradient(135deg, #2b0803 0%, #5c1105 100%)";
+                        box.style.borderColor = "#fe8c00";
+                    } else if (f === 'fase3' || f === 'dice') {
+                        body.style.backgroundColor = "#1c010a"; 
+                        box.style.background = "linear-gradient(135deg, #2d0211 0%, #610324 100%)";
+                        box.style.borderColor = "#ff2a6d";
+                    } else if (f === 'game_over') {
+                        body.style.backgroundColor = "#1a1403"; 
+                        box.style.background = "linear-gradient(135deg, #2a1f05 0%, #543f0c 100%)";
+                        box.style.borderColor = "#d4af37";
+                    }
+                } else {
+                    body.style.backgroundColor = "#0d0105";
+                }
+
+                let sufixo_turno = state.is_double_active ? " [⚡ TURNO DUPLO]" : "";
+
+                if (state.card && state.card.text) {
+                    document.getElementById('category-selection-screen').style.display = 'none';
+                    document.getElementById('card-view-screen').style.display = 'block';
+                    
+                    document.getElementById('card-title').innerText = state.card.fase_key === 'game_over' ? state.card.type : `${state.card.type} (+${state.card.points} PTS)`;
+                    document.getElementById('card-text').innerText = state.card.text;
+
+                    if (state.card.duration && state.card.duration > 0) {
+                        currentCardDuration = state.card.duration;
+                        document.getElementById('timer-container').style.display = 'block';
+                        let startMins = Math.floor(currentCardDuration / 60); let startSecs = currentCardDuration % 60;
+                        document.getElementById('timer-display').innerText = `${startMins.toString().padStart(2, '0')}:${startSecs.toString().padStart(2, '0')}`;
+                        document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
+                    } else {
+                        clearInterval(countdownInterval);
+                        document.getElementById('timer-container').style.display = 'none';
+                        currentCardDuration = 0;
+                    }
+
+                    if (state.game_over) {
+                        document.getElementById('finish-turn-controls').style.display = 'none';
+                        document.getElementById('turn-text').innerText = "🏁 PARTIDA ENCERRADA";
+                    } else {
+                        document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
+                        if (state.mode === 'separated') {
+                            document.getElementById('turn-text').innerText = state.is_my_turn ? `👉 SUA VEZ DE MANDAR!${sufixo_turno}` : `⏳ VEZ DE: ${state.current_player_name}`;
+                        } else {
+                            document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}${sufixo_turno}`;
+                        }
+                    }
+                } else {
+                    document.getElementById('card-view-screen').style.display = 'none';
+                    document.getElementById('category-selection-screen').style.display = 'block';
+                    clearInterval(countdownInterval);
+
+                    if (state.mode === 'single') {
+                        document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name}${sufixo_turno}`;
+                        document.getElementById('action-instruction').innerText = `Passe o celular para ${state.current_player_name} escolher a categoria do desafio:`;
+                    } else {
+                        if (state.is_my_turn) {
+                            document.getElementById('turn-text').innerText = `👉 SUA VEZ DE MANDAR!${sufixo_turno}`;
+                            document.getElementById('action-instruction').innerText = `Selecione a categoria para ditar o próximo desafio para seu par:`;
+                            document.getElementById('end-game-btn').style.display = 'block';
+                        } else {
+                            document.getElementById('turn-text').innerText = `⏳ VEZ DE: ${state.current_player_name}`;
+                            document.getElementById('action-instruction').innerText = `${state.current_player_name} está escolhendo o seu destino...`;
+                            document.getElementById('end-game-btn').style.display = 'none';
+                        }
+                    }
+                }
+                if(editorOpen) socket.emit('request_deck');
+            } else {
+                if (document.getElementById('login-screen').style.display === 'none' && !state.am_i_ready) {
+                    document.getElementById('game-screen').style.display = 'none';
+                    document.getElementById('lobby-screen').style.display = 'block';
+                }
+            }
+        }
+        socket.on('error', function(data) { alert(data.msg); });
+    </script>
+</body>
+</html>
