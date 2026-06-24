@@ -97,7 +97,7 @@ ORIGINAL_CARDS = {
             "POSIÇÃO: {mandante}, pegue {alvo} de surpresa, vire ela de costas na posição de quatro, puxe o cabelo dela com carinho e penetre com força até a próxima carta.",
             "POSIÇÃO: {mandante} deite de costas. {alvo} vai sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
             "{mandante}, pegue {alvo} no colo, leve até a cama e dê um beijo de tirar o fôlego enquanto prensa ela contra o colchão antes de possuí-la.",
-            "{mandante}, deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutes; você não pode se mover.",
+            "{mandante}, deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
             "{mandante}, diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
             "{mandante}, prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
             "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
@@ -110,11 +110,11 @@ ORIGINAL_CARDS = {
             "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
             "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
             "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
-            "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
+            "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assistir.",
             "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai perder o controle, parando apenas no último segundo.",
             "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
             "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
-            "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
+            "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o Dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
             "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
             "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
             "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele."
@@ -402,6 +402,92 @@ def handle_next_turn(data):
             game_state["has_double_turn"] = random.random() < 0.15
             
         update_all_clients()
+
+# --- ⚙️ VOLTA DO MOTOR DE CUSTOMIZAÇÃO DE CARTAS ---
+@socketio.on('request_deck')
+def handle_request_deck():
+    # Identifica o gênero de quem está solicitando para mostrar o baralho certo
+    if game_state["play_mode"] == "single":
+        g = game_state["single_turn_gender"]
+    else:
+        p = game_state["players"].get(request.sid)
+        if not p: return
+        g = p["gender"]
+        
+    # Quem abre o editor edita o deck específico do par para manter o segredo erótico!
+    alvo_deck = "M" if g == "H" else "H"
+    
+    emit('load_deck', {
+        'deck': {
+            "fase1": ORIGINAL_CARDS["fase1"][alvo_deck],
+            "fase2": ORIGINAL_CARDS["fase2"][alvo_deck],
+            "fase3": ORIGINAL_CARDS["fase3"][alvo_deck]
+        }, 
+        'target_label': "Mulher" if alvo_deck == "M" else "Homem",
+        'dice': ORIGINAL_DICE
+    })
+
+@socketio.on('add_card')
+def handle_add_card(data):
+    if game_state["play_mode"] == "single":
+        g = game_state["single_turn_gender"]
+    else:
+        p = game_state["players"].get(request.sid)
+        if not p: return
+        g = p["gender"]
+        
+    alvo_deck = "M" if g == "H" else "H"
+    fase = data.get('fase')
+    text = data.get('text', '').strip()
+    
+    if fase in ORIGINAL_CARDS and text:
+        ORIGINAL_CARDS[fase][alvo_deck].append(text)
+        if alvo_deck in SESSION_CARDS[fase]:
+            SESSION_CARDS[fase][alvo_deck].append(text)
+        handle_request_deck()
+
+@socketio.on('delete_card')
+def handle_delete_card(data):
+    if game_state["play_mode"] == "single":
+        g = game_state["single_turn_gender"]
+    else:
+        p = game_state["players"].get(request.sid)
+        if not p: return
+        g = p["gender"]
+        
+    alvo_deck = "M" if g == "H" else "H"
+    fase = data.get('fase')
+    idx = data.get('index')
+    
+    if fase in ORIGINAL_CARDS:
+        try:
+            removed = ORIGINAL_CARDS[fase][alvo_deck].pop(idx)
+            if removed in SESSION_CARDS[fase][alvo_deck]:
+                SESSION_CARDS[fase][alvo_deck].remove(removed)
+            handle_request_deck()
+        except IndexError: pass
+
+@socketio.on('add_dice_item')
+def handle_add_dice(data):
+    target = data.get('target')
+    text = data.get('text', '').strip()
+    if target == 'acoes' and text:
+        ORIGINAL_DICE["acoes"].append(text)
+    elif target == 'corpo' and text:
+        ORIGINAL_DICE["corpo"]["A"].append(text) # Adiciona na lista geral compartilhada
+    handle_request_deck()
+
+@socketio.on('delete_dice_item')
+def handle_delete_dice(data):
+    target = data.get('target')
+    idx = data.get('index')
+    try:
+        if target == 'acoes':
+            ORIGINAL_DICE["acoes"].pop(idx)
+        elif target == 'corpo':
+            ORIGINAL_DICE["corpo"]["A"].pop(idx)
+        handle_request_deck()
+    except IndexError: pass
 
 @socketio.on('disconnect')
 def handle_disconnect():
