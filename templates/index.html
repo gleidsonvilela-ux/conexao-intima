@@ -38,16 +38,16 @@
         
         .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
         .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
-        
-        /* CORREÇÃO: Layout do Botão Finalizar */
-        .btn-abort { background: #111; border: 1px solid #ff2a6d; font-size: 14px; margin-top: 25px; color: #ff2a6d; box-shadow: 0 0 10px rgba(255, 42, 109, 0.1); }
+        .btn-abort { background: #111; border: 1px solid #ff2a6d; font-size: 14px; margin-top: 25px; color: #ff2a6d; }
 
         .turn-indicator { font-size: 19px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
-        .score-indicator { font-size: 15px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 12px; border-radius: 8px; border: 1px solid #ff2a6d; text-shadow: 0 0 5px rgba(255,42,109,0.3); }
+        .score-indicator { font-size: 15px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 12px; border-radius: 8px; border: 1px solid #ff2a6d; }
         
         .mode-selector, .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
         .selector-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; }
         .selector-btn.active { background: #ff2a6d; border-color: #ff2a6d; font-weight: bold; }
+        .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
+        .status-item { margin: 5px 0; font-weight: bold; }
         
         #timer-container { display: none; margin: 15px 0; background: #1a0209; border-radius: 8px; padding: 10px; border: 1px solid #ff2a6d;}
         #timer-display { font-size: 32px; font-weight: bold; color: #ff2a6d; font-family: monospace; }
@@ -112,8 +112,6 @@
                     <button class="btn-f3" onclick="draw('fase3')">👅 Escolher: O Ato</button>
                     <button class="btn-dice" onclick="rollDice()">🎲 ROLAR DADOS ERÓTICOS</button>
                 </div>
-                
-                <!-- CORREÇÃO: Botão Finalizar Jogo visível na tela de categorias -->
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR JOGO E VER VENCEDOR</button>
             </div>
 
@@ -181,7 +179,9 @@
         function setReady() { socket.emit('player_ready'); }
         function draw(fase) { socket.emit('draw_card', { fase: fase }); }
         function rollDice() { socket.emit('roll_dice'); }
-        function endGame() { if(confirm("Deseja mesmo finalizar o jogo e coroar o vencedor da noite?")) socket.emit('end_game'); }
+        if(typeof endGame === 'undefined') {
+            function endGame() { if(confirm("Deseja mesmo finalizar o jogo e coroar o vencedor da noite?")) socket.emit('end_game'); }
+        }
         function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
 
         function startCountdownFromServer() {
@@ -236,7 +236,28 @@
         });
 
         function renderGameState(state) {
-            document.getElementById('live-score-board').innerText = state.score_board;
+            if(state.score_board) {
+                document.getElementById('live-score-board').innerText = state.score_board;
+            }
+
+            const lobbyStatus = document.getElementById('lobby-status-container');
+            if (lobbyStatus && state.players_status) {
+                lobbyStatus.innerHTML = "";
+                state.players_status.forEach(statusText => {
+                    lobbyStatus.innerHTML += `<div class='status-item'>${statusText}</div>`;
+                });
+            }
+
+            const readyBtn = document.getElementById('ready-btn');
+            if (readyBtn) {
+                if (state.am_i_ready) {
+                    readyBtn.disabled = true;
+                    readyBtn.innerText = "Aguardando seu par... ✓";
+                } else {
+                    readyBtn.disabled = false;
+                    readyBtn.innerText = "Marcar como PRONTO ✓";
+                }
+            }
 
             if (state.game_started) {
                 document.getElementById('lobby-screen').style.display = 'none';
@@ -260,7 +281,6 @@
                         box.style.background = "linear-gradient(135deg, #2d0211 0%, #610324 100%)";
                         box.style.borderColor = "#ff2a6d";
                     } else if (f === 'game_over') {
-                        // 🏆 Estilo Ouro Festivo para o Campeão
                         body.style.backgroundColor = "#1a1403"; 
                         box.style.background = "linear-gradient(135deg, #2a1f05 0%, #543f0c 100%)";
                         box.style.borderColor = "#d4af37";
@@ -290,7 +310,6 @@
                         currentCardDuration = 0;
                     }
 
-                    // Se o jogo acabou, remove os botões de ação do visor
                     if (state.game_over) {
                         document.getElementById('finish-turn-controls').style.display = 'none';
                         document.getElementById('turn-text').innerText = "🏁 PARTIDA ENCERRADA";
@@ -321,6 +340,11 @@
                             document.getElementById('end-game-btn').style.display = 'none';
                         }
                     }
+                }
+            } else {
+                if (document.getElementById('login-screen').style.display === 'none' && !state.am_i_ready) {
+                    document.getElementById('game-screen').style.display = 'none';
+                    document.getElementById('lobby-screen').style.display = 'block';
                 }
             }
         }
