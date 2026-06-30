@@ -488,7 +488,7 @@ def handle_punishment():
     }
     update_all_clients()
 
-# 🛠️ COMANDOS DE SINCRONIZAÇÃO DO EDITOR DE CARTAS VISUAL REAL:
+# 🛠️ COMANDOS DE SINCRONIZAÇÃO DO EDITOR DE CARTAS COM FILTRO DE GÊNERO:
 @socketio.on('request_cards_dataset')
 def handle_request_dataset():
     emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
@@ -497,30 +497,30 @@ def handle_request_dataset():
 def handle_add_custom(data):
     fase = data.get('phase')
     tipo = data.get('type')
+    executor = data.get('executor') # Recabe 'H', 'M' ou 'A'
     text = data.get('text', '').strip()
     
-    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and text:
-        # Pelo modo de um celular só, injetamos em "A" (Ambos) para que qualquer um possa sortear
-        ORIGINAL_CARDS[fase][tipo]["A"].append(text)
+    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and executor in ['H', 'M', 'A'] and text:
+        ORIGINAL_CARDS[fase][tipo][executor].append(text)
         if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
-            SESSION_CARDS[fase][tipo]["A"].append(text)
+            SESSION_CARDS[fase][tipo][executor].append(text)
         handle_request_dataset()
 
 @socketio.on('delete_custom_card')
 def handle_delete_custom(data):
     fase = data.get('phase')
     tipo = data.get('type')
-    origin = data.get('origin')
+    origin = data.get('origin') # 'H', 'M' ou 'A'
     idx = data.get('index')
     
-    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase]:
+    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and origin in ['H', 'M', 'A']:
         try:
             removed = ORIGINAL_CARDS[fase][tipo][origin].pop(idx)
-            if removed in SESSION_CARDS[fase][tipo][origin]:
+            if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase] and removed in SESSION_CARDS[fase][tipo][origin]:
                 SESSION_CARDS[fase][tipo][origin].remove(removed)
             handle_request_dataset()
         except IndexError: pass
-
+            
 @socketio.on('end_game')
 def handle_end_game():
     if not game_state["game_started"]: return
