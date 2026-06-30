@@ -20,7 +20,7 @@ socketio = SocketIO(
     ping_interval=25
 )
 
-# 📝 BANCO DE DADOS INTEGRALMENTE RECHEADO COM NOVAS CARTAS DE VERDADE
+# 📝 BANCO DE DADOS ATUALIZADO COM VERDADES, DESAFIOS E CASTIGOS
 ORIGINAL_CARDS = {
     "fase1": {
         "verdade": {
@@ -31,7 +31,6 @@ ORIGINAL_CARDS = {
                 "Olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente.",
                 "Se você pudesse ver {alvo} usando qualquer lingerie ou fantasia nova hoje, qual seria?",
                 "Qual foi a última fantasia que passou pela sua cabeça enquanto me via trocando de roupa?",
-                # --- NOVAS VERDADES FASE 1 (H) ---
                 "Se você pudesse escolher apenas um lugar do corpo de {alvo} para beijar o resto da noite, qual seria?",
                 "Qual é a primeira coisa que você repara no visual de {alvo} quando ela se arruma para uma noite especial?",
                 "Se voltássemos no tempo, qual foi o momento exato em que você sentiu o maior tesão inicial por {alvo}?",
@@ -43,7 +42,6 @@ ORIGINAL_CARDS = {
                 "Diga para {alvo} se existe algum lugar público ou inusitado onde você ainda tem desejo de transar com ele.",
                 "Se você pudesse fazer um pedido proibido para {alvo} agora, sem julgamentos, qual seria?",
                 "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?",
-                # --- NOVAS VERDADES FASE 1 (M) ---
                 "Qual das roupas ou estilos de {alvo} deixa você com mais pensamentos pecaminosos quando o olha?",
                 "Se você pudesse mandar {alvo} usar apenas uma peça de roupa específica agora, o que seria?",
                 "Qual carinho ou toque sutil que eu te faço no dia a dia que mais te deixa com segundas intenções?",
@@ -52,7 +50,6 @@ ORIGINAL_CARDS = {
             "A": [
                 "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
                 "Se você pudesse descrever o outro na cama usando apenas três palavras bem obscenas, quais seriam?",
-                # --- NOVAS VERDADES FASE 1 (A) ---
                 "Qual música ou ritmo combina perfeitamente com o clima que vocês querem criar na Fase 3 hoje?",
                 "Qual foi o sonho erótico mais marcante ou bizarro que você já teve envolvendo o outro?",
                 "Diga uma coisa que o outro faz com os lábios ou com a língua que te desmonta por inteiro."
@@ -102,7 +99,6 @@ ORIGINAL_CARDS = {
                 "Se você pudesse me ver fazendo um strip-tease completo agora, qual música deveria tocar?",
                 "Qual toque meu na fase preliminar te faz arrepiar de um jeito que você perde a concentração?",
                 "Qual das cartas focadas em me dar prazer você está mais ansioso para cumprir hoje?",
-                # --- NOVAS VERDADES FASE 2 (H) ---
                 "Confesse: qual a maior loucura erótica que você já teve vontade de fazer com {alvo} usando um de nossos brinquedos?",
                 "O que dá mais tesão na hora das preliminares: ouvir meus gemidos baixos ou ver a minha expressão facial?",
                 "Se eu deixasse você passar óleo ou gel em absolutamente qualquer parte do meu corpo agora, onde você começaria?",
@@ -112,15 +108,13 @@ ORIGINAL_CARDS = {
                 "Qual foi a última vez que você se masturbou pensando em mim e qual foi a cena exata que imaginou?",
                 "Olhando para mim agora, qual o nível de desejo que você está sentindo de me ver totalmente nu?",
                 "Se eu te prometesse realizar qualquer desejo seu na cama hoje após o vinho, qual você escolheria?",
-                # --- NOVAS VERDADES FASE 2 (M) ---
-                "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mim?",
+                "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mi?",
                 "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se eu focasse mais hoje?",
                 "Quando eu uso a boca ou os dedos nas suas preliminares, qual a velocidade ou ritmo que te faz chegar mais perto do limite?",
                 "Qual o maior tesão de me ver de joelhos ou focado inteiramente em adorar o seu corpo?"
             ],
             "A": [
                 "Qual é a parte oculta do corpo do outro que você sente um tesão secreto em olhar ou tocar?",
-                # --- NOVAS VERDADES FASE 2 (A) ---
                 "Se vocês tivessem que escolher um brinquedo erótico do estoque para usar obrigatoriamente até o fim da noite, qual seria?",
                 "Qual de vocês fica mais ousado e sem limites quando o clima das preliminares começa a esquentar de verdade?",
                 "Vocês preferem o toque suave com as pontas dos dedos ou uma pegada muito mais firme e dominante nessa fase?"
@@ -183,7 +177,6 @@ ORIGINAL_CARDS = {
                 "De todas as posições que já fizemos, qual é a que você sente que consegue ir mais fundo e te dá mais prazer?",
                 "Se eu mandasse você gozar agora, você conseguiria apenas com o estímulo mental ou precisaria dos brinquedos?",
                 "O que passa na sua cabeça quando você está cavalgando em mim e me vê olhando fixo para você?",
-                # --- NOVAS VERDADES FASE 3 (H) ---
                 "Qual a maior fantasia de dominação ou submissão que você quer realizar comigo exatamente nesta posição?",
                 "Se você tivesse que escolher entre eu gozar na sua boca, nos seus seios ou na sua bunda hoje, o que você escolhe?",
                 "O quão excitante é para você sentir o meu corpo totalmente sem fôlego e entregue ao seu ritmo?",
@@ -193,7 +186,6 @@ ORIGINAL_CARDS = {
                 "Qual palavra ou sussurro dominante meu na hora do sexo desarmaria você totalmente hoje?",
                 "Se você pudesse congelar o tempo em uma posição exata para durar uma hora, qual seria?",
                 "Quão intenso está o desejo de gozar hoje comparado com outras noites?",
-                # --- NOVAS VERDADES FASE 3 (M) ---
                 "Qual a sensação na sua intimidade quando mudo o ângulo da penetração e foco inteiramente no seu clitóris?",
                 "O fetiche de continuar de salto alto durante a penetração real aumenta o seu nível de excitação corporal?",
                 "Você prefere chegar ao orgasmo antes com os brinquedos/preliminares ou quer tentar gozar junto comigo na penetração?",
@@ -201,7 +193,6 @@ ORIGINAL_CARDS = {
             ],
             "A": [
                 "Qual é a sensação física ou fetiche do sexo que te faz perder completamente a cabeça?",
-                # --- NOVAS VERDADES FASE 3 (A) ---
                 "Diga, sem rodeios: qual posição do kama sutra deixa os dois mais conectados visualmente e fisicamente?",
                 "Qual foi a noite mais inesquecível e exaustiva de sexo que vocês já tiveram e o que a tornou tão perfeita?",
                 "Se a noite terminasse agora com um desejo totalmente livre e sem regras, o que vocês fariam na cama?"
@@ -216,22 +207,22 @@ ORIGINAL_CARDS = {
                 "{mandante}, diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
                 "{mandante}, prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
                 "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
-                "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
+                "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das manos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
                 "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
                 "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas.",
                 "POSIÇÃO (O Trigo): {mandante}, deite {alvo} na cama com uma das pernas dobrada para cima. Penetre-a de lado de forma lenta e profunda, mudando o ritmo como ela pedir.",
                 "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada.",
                 "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
-                "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuí-la.",
+                "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuíla.",
                 "ESTÍMULO DUPLO (Foco Nela): Na posição de missionário ou de lado, enquanto penetra {alvo}, {mandante} deve usar os dedos ou o sugador/vibrador diretamente no clitóris dela durante todo o ato pelas próximas duas rodadas para garantir que ela atinja o ápice.",
                 "MÁXIMO PRAZER DELA: {mandante}, coloque {alvo} deitada de costas na beira da cama e apoie as pernas dela nos seus ombros. Penetre-a de forma profunda e contínua, mantendo contato visual fixo e dizendo o quanto ama ver a carinha de prazer que ela faz."
             ],
             "M": [
                 "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
-                "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o o mais fundo possível.",
+                "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
                 "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
                 "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. He quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
-                "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
+                "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assistir.",
                 "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai receber o controle, parando apenas no último segundo.",
                 "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
                 "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
@@ -255,6 +246,7 @@ ORIGINAL_CARDS = {
         }
     }
 }
+
 ORIGINAL_DICE = {
     "acoes": [
         "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", 
@@ -270,8 +262,20 @@ ORIGINAL_DICE = {
     }
 }
 
+# 🛑 BANCO DE CASTIGOS ERÓTICOS (PAGO SE PULAR UMA CARTA)
+ORIGINAL_PUNISHMENTS = [
+    "Tomar um gole do vinho ou bebida mais forte de joelhos na frente de {alvo}.",
+    "{mandante} deve levar 3 palmadas estaladas na bunda dadas por {alvo} agora mesmo.",
+    "Ficar sem falar absolutamente nenhuma palavra até a sua próxima rodada acabar.",
+    "Deixar {alvo} morder levemente o seu mamilo esquerdo ou pescoço como punição.",
+    "Tirar mais uma peça de roupa imediatamente (ou ficar de olhos vendados na próxima rodada).",
+    "Fazer uma massagem rápida de 1 minuto nos pés de {alvo} sem reclamar.",
+    "Lamber lentamente o pescoço de {alvo} de baixo para cima como um pedido de desculpas."
+]
+
 SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
 SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
+SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
 
 game_state = {
     "players": {}, 
@@ -285,7 +289,6 @@ game_state = {
     "scores": {},
     "has_double_turn": False,
     "game_over": False,
-    # --- RASTREADOR INDIVIDUAL DE PROGRESSÃO DE RODADAS ---
     "rounds_played": {}  
 }
 
@@ -384,7 +387,7 @@ def handle_ready():
 def handle_draw(data):
     if not game_state["game_started"] or game_state["game_over"]: return
     fase = data.get('fase')
-    tipo = data.get('type') # 'verdade' ou 'desafio'
+    tipo = data.get('type') 
     
     if game_state["play_mode"] == "single":
         genero_mandante = game_state["single_turn_gender"]
@@ -454,6 +457,36 @@ def handle_roll_dice():
         "text": resultado,
         "duration": 60,
         "points": 2
+    }
+    update_all_clients()
+
+# 🛑 NOVO ACIONAMENTO: TRANSFORMA O PULO EM UM CASTIGO ERÓTICO SORTEADO
+@socketio.on('trigger_punishment')
+def handle_punishment():
+    if not game_state["game_started"] or game_state["game_over"]: return
+    global SESSION_PUNISHMENTS
+    
+    if not SESSION_PUNISHMENTS:
+        SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
+        
+    if game_state["play_mode"] == "single":
+        genero_mandante = game_state["single_turn_gender"]
+        genero_alvo = "M" if genero_mandante == "H" else "H"
+        mandante_nome = game_state["single_player_names"][genero_mandante]
+        alvo_nome = game_state["single_player_names"][genero_alvo]
+    else:
+        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
+
+    punish_text = SESSION_PUNISHMENTS.pop(random.randint(0, len(SESSION_PUNISHMENTS) - 1))
+    formatted_punish = punish_text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
+    
+    game_state["current_cards"] = {
+        "fase_key": "punishment",
+        "type": "🛑 CASTIGO COMPULSÓRIO",
+        "text": f"Você arregou e pulou a rodada!\nPara passar o turno, cumpra o seguinte castigo:\n\n{formatted_punish}",
+        "duration": 45,
+        "points": 0 # Castigo não soma pontuação
     }
     update_all_clients()
 
