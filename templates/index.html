@@ -161,7 +161,6 @@
                 </div>
 
                 <div id="finish-turn-controls" style="margin-top: 20px;">
-                    <!-- GRID DE CONTROLE SE ADAPTA SE FOR CARD DE CASTIGO -->
                     <div id="control-buttons-layout">
                         <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
                         <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
@@ -300,7 +299,6 @@
                     document.getElementById('card-title').innerText = state.card.type;
                     document.getElementById('card-text').innerText = state.card.text;
 
-                    // Ajusta botões do layout caso seja um Castigo Ativo
                     let layout = document.getElementById('control-buttons-layout');
                     if (state.card.fase_key === 'punishment') {
                         layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
@@ -313,30 +311,34 @@
                         `;
                     }
 
+                    // CORREÇÃO DO CRONÔMETRO: Oculta se o tempo for zero (como em dados)
                     if (state.card.duration && state.card.duration > 0) {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
+                        document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
                         let m = Math.floor(currentCardDuration / 60); let s = currentCardDuration % 60;
                         document.getElementById('timer-display').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-                        document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
                     } else {
                         clearInterval(countdownInterval);
                         document.getElementById('timer-container').style.display = 'none';
                     }
 
                     document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
-                    document.getElementById('turn-text').innerText = state.is_my_turn ? "👉 SUA VEZ DE EXECUTAR!" : `⏳ VEZ DE: ${state.current_player_name}`;
+                    
+                    // CORREÇÃO DO NOME ATIVO: Força a colocação correta do nome do jogador ativo no topo
+                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                 } else {
                     document.getElementById('card-view-screen').style.display = 'none';
                     document.getElementById('category-selection-screen').style.display = 'block';
                     clearInterval(countdownInterval);
 
+                    // CORREÇÃO DO NOME ATIVO NO PAINEL PRINCIPAL
+                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
+                    
                     if (state.is_my_turn || state.mode === 'single') {
-                        document.getElementById('turn-text').innerText = `👉 SUA VEZ DE JOGAR!`;
                         document.getElementById('action-instruction').innerText = `Escolha Verdade ou Desafio na fase liberada desejada:`;
                         document.getElementById('end-game-btn').style.display = 'block';
                     } else {
-                        document.getElementById('turn-text').innerText = `⏳ VEZ DE: ${state.current_player_name}`;
                         document.getElementById('action-instruction').innerText = `${state.current_player_name} está decidindo seu destino...`;
                         document.getElementById('end-game-btn').style.display = 'none';
                     }
