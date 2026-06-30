@@ -20,7 +20,7 @@ socketio = SocketIO(
     ping_interval=25
 )
 
-# 📝 BANCO DE DADOS INTEGRALMENTE REESTRUTURADO EM VERDADE E DESAFIO
+# 📝 BANCO DE DADOS INTEGRALMENTE RECHEADO COM NOVAS CARTAS DE VERDADE
 ORIGINAL_CARDS = {
     "fase1": {
         "verdade": {
@@ -29,19 +29,33 @@ ORIGINAL_CARDS = {
                 "Qual foi o pensamento mais safado que {mandante} teve com {alvo} hoje enquanto pensava na vida?",
                 "Diga para {alvo} o que você prefere: ver ela totalmente nua ou de salto alto e calcinha fio-dental com fenda?",
                 "Olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente.",
-                "Se você pudesse ver {alvo} usando qualquer fantasia nova hoje, qual seria?",
-                "Qual foi a última fantasia que passou pela sua cabeça enquanto me via trocando de roupa?"
+                "Se você pudesse ver {alvo} usando qualquer lingerie ou fantasia nova hoje, qual seria?",
+                "Qual foi a última fantasia que passou pela sua cabeça enquanto me via trocando de roupa?",
+                # --- NOVAS VERDADES FASE 1 (H) ---
+                "Se você pudesse escolher apenas um lugar do corpo de {alvo} para beijar o resto da noite, qual seria?",
+                "Qual é a primeira coisa que você repara no visual de {alvo} quando ela se arruma para uma noite especial?",
+                "Se voltássemos no tempo, qual foi o momento exato em que você sentiu o maior tesão inicial por {alvo}?",
+                "Qual o elogio mais safado que você queria me fazer hoje, mas estava guardando para a hora do jogo?"
             ],
             "M": [
                 "Diga para {alvo} o que {mandante} faz na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
                 "Qual é o seu maior fetiche visual? Diga para {alvo} o que ele veste ou faz que liga o seu modo ninfomaníaca na hora.",
                 "Diga para {alvo} se existe algum lugar público ou inusitado onde você ainda tem desejo de transar com ele.",
                 "Se você pudesse fazer um pedido proibido para {alvo} agora, sem julgamentos, qual seria?",
-                "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?"
+                "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?",
+                # --- NOVAS VERDADES FASE 1 (M) ---
+                "Qual das roupas ou estilos de {alvo} deixa você com mais pensamentos pecaminosos quando o olha?",
+                "Se você pudesse mandar {alvo} usar apenas uma peça de roupa específica agora, o que seria?",
+                "Qual carinho ou toque sutil que eu te faço no dia a dia que mais te deixa com segundas intenções?",
+                "Se eu te desse o controle para escolher a lingerie da nossa próxima noite, qual modelo ou cor você pediria?"
             ],
             "A": [
                 "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
-                "Se você pudesse descrever o outro na cama usando apenas três palavras bem obscenas, quais seriam?"
+                "Se você pudesse descrever o outro na cama usando apenas três palavras bem obscenas, quais seriam?",
+                # --- NOVAS VERDADES FASE 1 (A) ---
+                "Qual música ou ritmo combina perfeitamente com o clima que vocês querem criar na Fase 3 hoje?",
+                "Qual foi o sonho erótico mais marcante ou bizarro que você já teve envolvendo o outro?",
+                "Diga uma coisa que o outro faz com os lábios ou com a língua que te desmonta por inteiro."
             ]
         },
         "desafio": {
@@ -86,16 +100,30 @@ ORIGINAL_CARDS = {
         "verdade": {
             "H": [
                 "Se você pudesse me ver fazendo um strip-tease completo agora, qual música deveria tocar?",
-                "Qual toque meu na fase preliminar te faz arrepia de um jeito que você perde a concentração?",
-                "Qual das novas cartas focadas em me dar prazer você está mais ansioso para cumprir hoje?"
+                "Qual toque meu na fase preliminar te faz arrepiar de um jeito que você perde a concentração?",
+                "Qual das cartas focadas em me dar prazer você está mais ansioso para cumprir hoje?",
+                # --- NOVAS VERDADES FASE 2 (H) ---
+                "Confesse: qual a maior loucura erótica que você já teve vontade de fazer com {alvo} usando um de nossos brinquedos?",
+                "O que dá mais tesão na hora das preliminares: ouvir meus gemidos baixos ou ver a minha expressão facial?",
+                "Se eu deixasse você passar óleo ou gel em absolutamente qualquer parte do meu corpo agora, onde você começaria?",
+                "Olhando para mim de calcinha/lingerie e salto alto, qual a primeira coisa proibida que passa na sua mente?"
             ],
             "M": [
                 "Qual foi a última vez que você se masturbou pensando em mim e qual foi a cena exata que imaginou?",
                 "Olhando para mim agora, qual o nível de desejo que você está sentindo de me ver totalmente nu?",
-                "Se eu te prometesse realizar qualquer desejo seu na cama hoje após o vinho, qual você escolheria?"
+                "Se eu te prometesse realizar qualquer desejo seu na cama hoje após o vinho, qual você escolheria?",
+                # --- NOVAS VERDADES FASE 2 (M) ---
+                "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mim?",
+                "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se eu focasse mais hoje?",
+                "Quando eu uso a boca ou os dedos nas suas preliminares, qual a velocidade ou ritmo que te faz chegar mais perto do limite?",
+                "Qual o maior tesão de me ver de joelhos ou focado inteiramente em adorar o seu corpo?"
             ],
             "A": [
-                "Qual é a parte oculta do corpo do outro que você sente um tesão secreto em olhar ou tocar?"
+                "Qual é a parte oculta do corpo do outro que você sente um tesão secreto em olhar ou tocar?",
+                # --- NOVAS VERDADES FASE 2 (A) ---
+                "Se vocês tivessem que escolher um brinquedo erótico do estoque para usar obrigatoriamente até o fim da noite, qual seria?",
+                "Qual de vocês fica mais ousado e sem limites quando o clima das preliminares começa a esquentar de verdade?",
+                "Vocês preferem o toque suave com as pontas dos dedos ou uma pegada muito mais firme e dominante nessa fase?"
             ]
         },
         "desafio": {
@@ -127,7 +155,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, abaixe-se e lamba e chupe o membro de {alvo} por cima do tecido da cueca dele por 45 segundos.",
                 "{mandante}, coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
                 "{mandante}, sente-se de costas no colo de {alvo}, guie a mão dele para dentro da sua roupa e mostre exatamente onde quer ser toda.",
-                "{mandante}, coloque o seu pé direito na boca de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
+                "{mandante}, coloque o seu pé direito na mouth de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
                 "{mandante}, deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assiste.",
                 "{mandante}, sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
                 "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
@@ -154,21 +182,35 @@ ORIGINAL_CARDS = {
             "H": [
                 "De todas as posições que já fizemos, qual é a que você sente que consegue ir mais fundo e te dá mais prazer?",
                 "Se eu mandasse você gozar agora, você conseguiria apenas com o estímulo mental ou precisaria dos brinquedos?",
-                "O que passa na sua cabeça quando você está cavalgando em mim e me vê olhando fixo para você?"
+                "O que passa na sua cabeça quando você está cavalgando em mim e me vê olhando fixo para você?",
+                # --- NOVAS VERDADES FASE 3 (H) ---
+                "Qual a maior fantasia de dominação ou submissão que você quer realizar comigo exatamente nesta posição?",
+                "Se você tivesse que escolher entre eu gozar na sua boca, nos seus seios ou na sua bunda hoje, o que você escolhe?",
+                "O quão excitante é para você sentir o meu corpo totalmente sem fôlego e entregue ao seu ritmo?",
+                "Você prefere quando eu penetro de forma lenta e profunda até o fim ou estocadas rápidas e firmes?"
             ],
             "M": [
                 "Qual palavra ou sussurro dominante meu na hora do sexo desarmaria você totalmente hoje?",
                 "Se você pudesse congelar o tempo em uma posição exata para durar uma hora, qual seria?",
-                "Quão intenso está o desejo de gozar hoje comparado com outras noites?"
+                "Quão intenso está o desejo de gozar hoje comparado com outras noites?",
+                # --- NOVAS VERDADES FASE 3 (M) ---
+                "Qual a sensação na sua intimidade quando mudo o ângulo da penetração e foco inteiramente no seu clitóris?",
+                "O fetiche de continuar de salto alto durante a penetração real aumenta o seu nível de excitação corporal?",
+                "Você prefere chegar ao orgasmo antes com os brinquedos/preliminares ou quer tentar gozar junto comigo na penetração?",
+                "Se eu segurar seus pulsos ou puxar levemente o seu cabelo agora, isso acelera o seu clímax?"
             ],
             "A": [
-                "Qual é a sensação física ou fetiche do sexo que te faz perder completamente a cabeça?"
+                "Qual é a sensação física ou fetiche do sexo que te faz perder completamente a cabeça?",
+                # --- NOVAS VERDADES FASE 3 (A) ---
+                "Diga, sem rodeios: qual posição do kama sutra deixa os dois mais conectados visualmente e fisicamente?",
+                "Qual foi a noite mais inesquecível e exaustiva de sexo que vocês já tiveram e o que a tornou tão perfeita?",
+                "Se a noite terminasse agora com um desejo totalmente livre e sem regras, o que vocês fariam na cama?"
             ]
         },
         "desafio": {
             "H": [
                 "POSIÇÃO: {mandante}, pegue {alvo} de surpresa, vire ela de costas na posição de quatro, puxe o cabelo dela com carinho e penetre com força até a próxima carta.",
-                "POSIÇÃO: {mandante} deite de costas. {alvo} vai sentar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
+                "POSIÇÃO: {mandante} deite de costas. {alvo} vai jogar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
                 "{mandante}, pegue {alvo} no colo, leve até a cama e dê um beijo de tirar o fôlego enquanto prensa ela contra o colchão antes de possuí-la.",
                 "{mandante}, deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
                 "{mandante}, diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
@@ -180,13 +222,13 @@ ORIGINAL_CARDS = {
                 "POSIÇÃO (O Trigo): {mandante}, deite {alvo} na cama com uma das pernas dobrada para cima. Penetre-a de lado de forma lenta e profunda, mudando o ritmo como ela pedir.",
                 "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada.",
                 "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
-                "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuíla.",
+                "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuí-la.",
                 "ESTÍMULO DUPLO (Foco Nela): Na posição de missionário ou de lado, enquanto penetra {alvo}, {mandante} deve usar os dedos ou o sugador/vibrador diretamente no clitóris dela durante todo o ato pelas próximas duas rodadas para garantir que ela atinja o ápice.",
                 "MÁXIMO PRAZER DELA: {mandante}, coloque {alvo} deitada de costas na beira da cama e apoie as pernas dela nos seus ombros. Penetre-a de forma profunda e contínua, mantendo contato visual fixo e dizendo o quanto ama ver a carinha de prazer que ela faz."
             ],
             "M": [
                 "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
-                "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
+                "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o o mais fundo possível.",
                 "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
                 "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. He quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
                 "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
@@ -213,7 +255,6 @@ ORIGINAL_CARDS = {
         }
     }
 }
-
 ORIGINAL_DICE = {
     "acoes": [
         "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", 
