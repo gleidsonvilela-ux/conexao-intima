@@ -24,6 +24,13 @@
             background: #1a0210; border: 2px dashed #8a2387; border-radius: 12px; padding: 15px; margin-bottom: 20px;
         }
         
+        /* Estilo da caixa de instruções */
+        .instruction-box {
+            background: #160209; border: 1px solid #ff2a6d; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;
+        }
+        .instruction-box h3 { color: #ff2a6d; margin-top: 0; font-size: 18px; text-transform: uppercase; border-bottom: 1px solid #3d0519; padding-bottom: 8px;}
+        .instruction-box ul { padding-left: 20px; margin: 10px 0; color: #ffe6ee; font-size: 15px; line-height: 1.6; }
+        
         .card-box {
             background: linear-gradient(135deg, #1d020a 0%, #3d0517 100%);
             border: 2px solid #ff2a6d; border-radius: 12px; padding: 25px; margin: 20px 0; min-height: 150px;
@@ -46,6 +53,7 @@
         .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
         .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
         .btn-abort { background: #111; border: 1px solid #ff2a6d; font-size: 14px; margin-top: 25px; color: #ff2a6d; }
+        .btn-edit { background: #222; border: 1px dashed #ff2a6d; color: #ff2a6d; font-size: 13px; padding: 8px; margin-top: 15px; }
 
         .turn-indicator { font-size: 18px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
         .score-indicator { font-size: 14px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 10px; border-radius: 8px; border: 1px solid #ff2a6d; }
@@ -81,6 +89,7 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
+        <!-- PANTALA 1: LOGIN -->
         <div id="login-screen">
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
@@ -92,7 +101,32 @@
             </div>
             <input type="text" id="username" placeholder="Seu nome...">
             <input type="text" id="partnername" placeholder="Nome do seu par..." style="display: none;">
-            <button onclick="joinGame()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Entrar na Sala</button>
+            <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
+        </div>
+
+        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO (NOVA!) -->
+        <div id="instruction-screen" style="display: none;">
+            <div class="instruction-box">
+                <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
+                <ul>
+                    <li>Deixe o <strong>vinho 🍷 ou bebida forte 🥃</strong> servida.</li>
+                    <li>Coloque o estoque de <strong>brinquedos (a rosa, vibrador, dildo) e géis/óleos 🧴</strong> ao alcance das mãos ao lado da cama.</li>
+                    <li>Deixe o quarto com uma iluminação bem baixa e aconchegante. 💡</li>
+                </ul>
+
+                <h3>👙 REGRAS DE VESTUÁRIO</h3>
+                <ul>
+                    <li><strong>Mulher 👑:</strong> Deve vestir sua lingerie favorita e o par de saltos mais altos e sexy, colocando uma roupa comum por cima para o início (Fase 1).</li>
+                    <li><strong>Homem 🧠:</strong> Deve vestir calça/bermuda e camisa comum por cima da cueca.</li>
+                </ul>
+
+                <h3>🎲 DINÂMICA DO JOGO</h3>
+                <ul>
+                    <li>O jogo é em turnos. Cada fase exige no mínimo <strong>5 rodadas individuais cumpridas</strong> para liberar a próxima etapa.</li>
+                    <li>Se "Pular" uma rodada, um <strong>Castigo 🛑</strong> aleatório será aplicado!</li>
+                </ul>
+            </div>
+            <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
         <div id="lobby-screen" style="display: none;">
@@ -146,6 +180,9 @@
                     </div>
                 </div>
 
+                <!-- 🛠️ BOTÃO DE EDITAR CARTAS EXTRAÍDO E COLOCADO DE VOLTA NA TELA -->
+                <button class="btn-edit" id="btn-edit-cards" onclick="alert('Função de edição: Abra o arquivo app.py no GitHub para editar, adicionar ou remover as cartas direto no código fonte!')">📝 EDITAR BARALHO / CARTAS</button>
+
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
@@ -191,12 +228,17 @@
             document.getElementById(`btn-${gender}`).classList.add('active');
         }
 
-        function joinGame() {
+        function showInstructions() {
             myName = document.getElementById('username').value.trim();
-            let partnerName = document.getElementById('partnername').value.trim();
             if (!myName || !selectedGender) { alert("Configure seu nome e gênero!"); return; }
-            socket.emit('join_game', { name: myName, gender: selectedGender, mode: selectedMode, partner_name: partnerName });
             document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('instruction-screen').style.display = 'block';
+        }
+
+        function joinGame() {
+            let partnerName = document.getElementById('partnername').value.trim();
+            document.getElementById('instruction-screen').style.display = 'none';
+            socket.emit('join_game', { name: myName, gender: selectedGender, mode: selectedMode, partner_name: partnerName });
         }
 
         function setReady() { socket.emit('player_ready'); }
@@ -311,7 +353,6 @@
                         `;
                     }
 
-                    // 🔥 COORDENAÇÃO DE VISIBILIDADE DO CRONÔMETRO BLINDADA AQUI:
                     if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment') {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
@@ -341,7 +382,7 @@
                     }
                 }
             } else {
-                if (document.getElementById('login-screen').style.display === 'none') {
+                if (document.getElementById('login-screen').style.display === 'none' && document.getElementById('instruction-screen').style.display === 'none') {
                     document.getElementById('game-screen').style.display = 'none';
                     document.getElementById('lobby-screen').style.display = 'block';
                     
