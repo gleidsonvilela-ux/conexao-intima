@@ -455,12 +455,11 @@ def handle_roll_dice():
         "fase_key": "dice",
         "type": "🎲 DADOS ERÓTICOS",
         "text": resultado,
-        "duration": 60,
+        "duration": 0,  # 🔥 Zerado para não forçar o cronômetro
         "points": 2
     }
     update_all_clients()
 
-# 🛑 NOVO ACIONAMENTO: TRANSFORMA O PULO EM UM CASTIGO ERÓTICO SORTEADO
 @socketio.on('trigger_punishment')
 def handle_punishment():
     if not game_state["game_started"] or game_state["game_over"]: return
@@ -485,8 +484,8 @@ def handle_punishment():
         "fase_key": "punishment",
         "type": "🛑 CASTIGO COMPULSÓRIO",
         "text": f"Você arregou e pulou a rodada!\nPara passar o turno, cumpra o seguinte castigo:\n\n{formatted_punish}",
-        "duration": 45,
-        "points": 0 # Castigo não soma pontuação
+        "duration": 0,  # 🔥 Zerado para não forçar o cronômetro
+        "points": 0
     }
     update_all_clients()
 
