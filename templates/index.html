@@ -13,10 +13,11 @@
             transition: background-color 0.8s ease;
         }
         .container { max-width: 400px; margin: auto; }
-        input, button, select {
+        input, button, select, textarea {
             width: 100%; padding: 14px; margin: 10px 0; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box;
         }
-        input, select { background: #20040d; color: white; border: 1px solid #ff2a6d; }
+        input, select, textarea { background: #20040d; color: white; border: 1px solid #ff2a6d; }
+        textarea { resize: vertical; min-height: 80px; font-family: inherit; }
         button { background: #ff2a6d; color: white; font-weight: bold; cursor: pointer; touch-action: manipulation; }
         button:disabled { background: #222 !important; color: #555 !important; border: 1px solid #333 !important; cursor: not-allowed; opacity: 0.6; }
         
@@ -24,7 +25,6 @@
             background: #1a0210; border: 2px dashed #8a2387; border-radius: 12px; padding: 15px; margin-bottom: 20px;
         }
         
-        /* Estilo da caixa de instruções */
         .instruction-box {
             background: #160209; border: 1px solid #ff2a6d; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;
         }
@@ -53,7 +53,16 @@
         .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
         .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
         .btn-abort { background: #111; border: 1px solid #ff2a6d; font-size: 14px; margin-top: 25px; color: #ff2a6d; }
-        .btn-edit { background: #222; border: 1px dashed #ff2a6d; color: #ff2a6d; font-size: 13px; padding: 8px; margin-top: 15px; }
+        .btn-edit { background: #1f030e; border: 1px solid #ff2a6d; color: #ff2a6d; font-size: 14px; padding: 12px; margin-top: 15px; border-radius: 8px;}
+
+        /* Estilos do Editor de Cartas integrado */
+        .editor-container {
+            background: #130107; border: 2px solid #9b00e8; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;
+        }
+        .editor-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3d0519; padding-bottom: 10px; margin-bottom: 15px; }
+        .editor-title { font-weight: bold; color: #9b00e8; text-transform: uppercase; font-size: 16px; margin: 0;}
+        .card-list-item { background: #20040d; padding: 10px; border-radius: 6px; margin: 8px 0; font-size: 13px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid #ff2a6d; }
+        .btn-delete-card { background: #c0392b; color: white; width: auto; padding: 4px 8px; margin: 0; font-size: 11px; border-radius: 4px; }
 
         .turn-indicator { font-size: 18px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
         .score-indicator { font-size: 14px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 10px; border-radius: 8px; border: 1px solid #ff2a6d; }
@@ -89,7 +98,6 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
-        <!-- PANTALA 1: LOGIN -->
         <div id="login-screen">
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
@@ -104,7 +112,6 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
-        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO (NOVA!) -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -180,10 +187,39 @@
                     </div>
                 </div>
 
-                <!-- 🛠️ BOTÃO DE EDITAR CARTAS EXTRAÍDO E COLOCADO DE VOLTA NA TELA -->
-                <button class="btn-edit" id="btn-edit-cards" onclick="alert('Função de edição: Abra o arquivo app.py no GitHub para editar, adicionar ou remover as cartas direto no código fonte!')">📝 EDITAR BARALHO / CARTAS</button>
+                <button class="btn-edit" id="btn-open-editor" onclick="openCardEditor()">📝 GERENCIAR BARALHO / CARTAS</button>
 
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
+            </div>
+
+            <div id="card-editor-screen" class="editor-container" style="display: none;">
+                <div class="editor-header">
+                    <h4 class="editor-title">🛠️ Editor de Baralho</h4>
+                    <button onclick="closeCardEditor()" style="width:auto; padding:5px 10px; margin:0; background:#333; font-size:12px;">Voltar ↩</button>
+                </div>
+                
+                <label style="font-size:12px; color:#aaa;">Filtrar Baralho:</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:15px;">
+                    <select id="editor-phase" onchange="refreshEditorList()">
+                        <option value="fase1">Fase 1 (Aquecimento)</option>
+                        <option value="fase2">Fase 2 (Preliminar)</option>
+                        <option value="fase3">Fase 3 (O Ato)</option>
+                    </select>
+                    <select id="editor-type" onchange="refreshEditorList()">
+                        <option value="verdade">Verdades</option>
+                        <option value="desafio">Desafios</option>
+                    </select>
+                </div>
+
+                <div style="background:#1a0209; padding:10px; border-radius:6px; margin-bottom:15px; border:1px dashed #ff2a6d;">
+                    <div style="font-size:12px; font-weight:bold; color:#ff2a6d; margin-bottom:5px;">+ ADICIONAR NOVA CARTA:</div>
+                    <textarea id="new-card-text" placeholder="Digite o texto da carta aqui... use {mandante} e {alvo} para os nomes automaticamente."></textarea>
+                    <button onclick="addNewCardToArray()" style="background:linear-gradient(90deg, #9b00e8, #ff2a6d); margin-top:5px; padding:10px;">Salvar no Servidor</button>
+                </div>
+
+                <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Cadastradas:</div>
+                <div id="editor-cards-list" style="max-height:200px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;">
+                    </div>
             </div>
 
             <div id="card-view-screen" style="display: none;">
@@ -212,6 +248,7 @@
 
         let myName = "", selectedGender = "", selectedMode = "separated"; 
         let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
+        let serverCardsBackup = {}; // Guarda a lista completa vinda do servidor
 
         function setMode(mode) {
             selectedMode = mode;
@@ -247,6 +284,69 @@
         function triggerPunishment() { socket.emit('trigger_punishment'); }
         function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
         function endGame() { if(confirm("Deseja ver o resultado da noite?")) socket.emit('end_game'); }
+
+        // Chamadas do editor visual real
+        function openCardEditor() {
+            document.getElementById('category-selection-screen').style.display = 'none';
+            document.getElementById('card-editor-screen').style.display = 'block';
+            socket.emit('request_cards_dataset'); // Pede o banco de dados pro back-end
+        }
+
+        function closeCardEditor() {
+            document.getElementById('card-editor-screen').style.display = 'none';
+            document.getElementById('category-selection-screen').style.display = 'block';
+        }
+
+        socket.on('receive_cards_dataset', function(data) {
+            serverCardsBackup = data.deck;
+            refreshEditorList();
+        });
+
+        function refreshEditorList() {
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            let listContainer = document.getElementById('editor-cards-list');
+            listContainer.innerHTML = "";
+
+            if (serverCardsBackup && serverCardsBackup[phase] && serverCardsBackup[phase][type]) {
+                // Junta H e M para listar de forma unificada
+                let poolH = serverCardsBackup[phase][type]["H"] || [];
+                let poolM = serverCardsBackup[phase][type]["M"] || [];
+                let totalPool = [...poolH, ...poolM];
+
+                if(totalPool.length === 0) {
+                    listContainer.innerHTML = `<div style='color:#666; font-size:12px; padding:10px;'>Nenhuma carta cadastrada neste filtro.</div>`;
+                    return;
+                }
+
+                totalPool.forEach((txt, idx) => {
+                    let origin = poolH.includes(txt) ? "H" : "M";
+                    listContainer.innerHTML += `
+                        <div class="card-list-item">
+                            <span style="max-width:80%; text-align:left;">${txt}</span>
+                            <button class="btn-delete-card" onclick="deleteCardFromServer('${phase}', '${type}', '${origin}', ${idx})">Excluir</button>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function addNewCardToArray() {
+            let txt = document.getElementById('new-card-text').value.trim();
+            if(!txt) { alert("Escreva o texto do desafio/verdade!"); return; }
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            
+            // Manda pro back-end injetar dinamicamente
+            socket.emit('add_custom_card', { phase: phase, type: type, text: txt });
+            document.getElementById('new-card-text').value = "";
+        }
+
+        function deleteCardFromServer(phase, type, origin, index) {
+            if(confirm("Tem certeza que deseja apagar essa carta permanente do jogo?")) {
+                socket.emit('delete_custom_card', { phase: phase, type: type, origin: origin, index: index });
+            }
+        }
 
         function startCountdownFromServer() {
             if (currentCardDuration > 0) socket.emit('start_synced_timer', { duration: currentCardDuration });
@@ -336,6 +436,7 @@
 
                 if (state.card && state.card.text) {
                     document.getElementById('category-selection-screen').style.display = 'none';
+                    document.getElementById('card-editor-screen').style.display = 'none';
                     document.getElementById('card-view-screen').style.display = 'block';
                     
                     document.getElementById('card-title').innerText = state.card.type;
@@ -367,8 +468,11 @@
                     document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                 } else {
+                    // Mantém a tela correta dependendo se o editor está aberto ou não
+                    if(document.getElementById('card-editor-screen').style.display !== 'block') {
+                        document.getElementById('category-selection-screen').style.display = 'block';
+                    }
                     document.getElementById('card-view-screen').style.display = 'none';
-                    document.getElementById('category-selection-screen').style.display = 'block';
                     clearInterval(countdownInterval);
 
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
