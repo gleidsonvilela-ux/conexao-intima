@@ -102,7 +102,6 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
-        <!-- TELA 1: LOGIN -->
         <div id="login-screen">
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
@@ -117,7 +116,6 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
-        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -142,14 +140,12 @@
             <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
-        <!-- TELA DE LOBBY -->
         <div id="lobby-screen" style="display: none;">
             <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
             <div class="status-box" id="lobby-status-container"></div>
             <button id="ready-btn" onclick="setReady()" style="background: linear-gradient(90deg, #27ae60, #2ecc71)">Estou Pronto ✓</button>
         </div>
 
-        <!-- TELA DO JOGO PRINCIPAL -->
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
@@ -159,7 +155,6 @@
                 <button class="btn-dice" id="global-dice-btn" onclick="rollDice()">🎲 ROLAR DADOS ERÓTICOS</button>
             </div>
 
-            <!-- PAINEL DE SELEÇÃO DE CARTAS -->
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
@@ -201,14 +196,21 @@
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
-            <!-- TELA DO EDITOR REAL DE CARTAS COM FILTRO POR MANDANTE/EXECUTOR -->
             <div id="card-editor-screen" class="editor-container" style="display: none;">
                 <div class="editor-header">
                     <h4 class="editor-title">🛠️ Editor de Baralho</h4>
                     <button onclick="closeCardEditor()" style="width:auto; padding:5px 10px; margin:0; background:#333; font-size:12px;">Voltar ↩</button>
                 </div>
+
+                <div id="editor-identity-panel" style="margin-bottom:15px; display:none;">
+                    <label style="font-size:11px; color:#aaa; display:block; margin-bottom:5px;">Quem está inserindo cartas agora?</label>
+                    <div style="display:flex; gap:10px;">
+                        <button type="button" class="selector-btn" id="editor-user-H" onclick="changeSingleEditorView('H')">Homem 🧠</button>
+                        <button type="button" class="selector-btn" id="editor-user-M" onclick="changeSingleEditorView('M')">Mulher 👑</button>
+                    </div>
+                </div>
                 
-                <label style="font-size:12px; color:#aaa;">Filtro de Visualização:</label>
+                <label style="font-size:11px; color:#aaa;">Filtro de Visualização:</label>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:12px;">
                     <select id="editor-phase" onchange="refreshEditorList()">
                         <option value="fase1">Fase 1 (Aquecimento)</option>
@@ -221,28 +223,22 @@
                     </select>
                 </div>
 
-                <!-- FORMULÁRIO DE CADASTRO COM DESIGNAÇÃO DE MANDANTE -->
                 <div style="background:#1a0209; padding:12px; border-radius:6px; margin-bottom:15px; border:1px dashed #ff2a6d;">
                     <div style="font-size:12px; font-weight:bold; color:#ff2a6d; margin-bottom:5px;">+ ADICIONAR NOVA CARTA:</div>
                     
                     <label style="font-size:11px; color:#bbb;">Quem deve executar esse desafio/responder?</label>
                     <select id="new-card-executor" style="padding: 10px; margin: 5px 0 10px 0;">
-                        <option value="H">O Homem executa</option>
-                        <option value="M">A Mulher executa</option>
-                        <option value="A">Ambos podem executar</option>
-                    </select>
+                        </select>
 
                     <textarea id="new-card-text" placeholder="Digite o texto. Use {mandante} para quem executa e {alvo} para o par."></textarea>
                     <button onclick="addNewCardToArray()" style="background:linear-gradient(90deg, #9b00e8, #ff2a6d); margin-top:5px; padding:10px;">Salvar Carta</button>
                 </div>
 
-                <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Cadastradas:</div>
+                <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Visíveis no seu Painel:</div>
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;">
-                    <!-- Preenchido via Socket/JS -->
-                </div>
+                    </div>
             </div>
 
-            <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
             <div id="card-view-screen" style="display: none;">
                 <div class="card-box" id="card-display">
                     <div class="card-type" id="card-title">DESAFIO</div>
@@ -270,6 +266,7 @@
         let myName = "", selectedGender = "", selectedMode = "separated"; 
         let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
         let serverCardsBackup = {}; 
+        let currentSingleEditorActive = "H"; // Controle interno pro modo de um celular só
 
         function setMode(mode) {
             selectedMode = mode;
@@ -309,7 +306,51 @@
         function openCardEditor() {
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-editor-screen').style.display = 'block';
+            
+            // 🔥 CONFIGURAÇÃO E TRAVA AUTOMÁTICA DE VISÃO DO EDITOR:
+            let dropdown = document.getElementById('new-card-executor');
+            if (selectedMode === "single") {
+                document.getElementById('editor-identity-panel').style.display = "block";
+                changeSingleEditorView(currentSingleEditorActive);
+            } else {
+                document.getElementById('editor-identity-panel').style.display = "none";
+                // Modo 2 Celulares: Trava automática baseado no gênero logado
+                if (selectedGender === "H") {
+                    // Homem criando cartas: ele cria surpresas para ela (M) ou cartas para Ambos (A)
+                    dropdown.innerHTML = `
+                        <option value="M">A Mulher executa</option>
+                        <option value="A">Ambos podem executar</option>
+                    `;
+                } else {
+                    // Mulher criando cartas: ela cria surpresas para ele (H) ou cartas para Ambos (A)
+                    dropdown.innerHTML = `
+                        <option value="H">O Homem executa</option>
+                        <option value="A">Ambos podem executar</option>
+                    `;
+                }
+            }
             socket.emit('request_cards_dataset'); 
+        }
+
+        function changeSingleEditorView(gender) {
+            currentSingleEditorActive = gender;
+            document.getElementById('editor-user-H').classList.remove('active');
+            document.getElementById('editor-user-M').classList.remove('active');
+            document.getElementById(`editor-user-${gender}`).classList.add('active');
+
+            let dropdown = document.getElementById('new-card-executor');
+            if(gender === "H") {
+                dropdown.innerHTML = `
+                    <option value="M">A Mulher executa</option>
+                    <option value="A">Ambos podem executar</option>
+                `;
+            } else {
+                dropdown.innerHTML = `
+                    <option value="H">O Homem executa</option>
+                    <option value="A">Ambos podem executar</option>
+                `;
+            }
+            refreshEditorList();
         }
 
         function closeCardEditor() {
@@ -322,7 +363,7 @@
             refreshEditorList();
         });
 
-        // RECONSTRUÇÃO DA LISTAGEM COM IDENTIFICAÇÃO DE GÊNERO/MANDANTE
+        // RECONSTRUÇÃO DA LISTAGEM TRAVADA COM FILTRO ANTI-SPOILER
         function refreshEditorList() {
             let phase = document.getElementById('editor-phase').value;
             let type = document.getElementById('editor-type').value;
@@ -334,25 +375,22 @@
                 let poolM = serverCardsBackup[phase][type]["M"] || [];
                 let poolA = serverCardsBackup[phase][type]["A"] || [];
 
-                if(poolH.length === 0 && poolM.length === 0 && poolA.length === 0) {
-                    listContainer.innerHTML = `<div style='color:#666; font-size:12px; padding:10px;'>Nenhuma carta cadastrada neste filtro.</div>`;
-                    return;
+                // Determina quem está olhando a tela agora para filtrar e travar as cartas
+                let viewerGender = (selectedMode === "single") ? currentSingleEditorActive : selectedGender;
+
+                if (viewerGender === "H") {
+                    // Se o Homem estiver olhando, ele SÓ pode ver as cartas que a Mulher (M) e Ambos (A) executam
+                    poolM.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "M", phase, type, idx));
+                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
+                } else {
+                    // Se a Mulher estiver olhando, ela SÓ pode ver as cartas que o Homem (H) e Ambos (A) executam
+                    poolH.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "H", phase, type, idx));
+                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
                 }
 
-                // Renderiza cartas do Homem
-                poolH.forEach((txt, idx) => {
-                    renderItemMarkup(listContainer, txt, "H", phase, type, idx);
-                });
-
-                // Renderiza cartas da Mulher
-                poolM.forEach((txt, idx) => {
-                    renderItemMarkup(listContainer, txt, "M", phase, type, idx);
-                });
-
-                // Renderiza cartas Gerais (Ambos)
-                poolA.forEach((txt, idx) => {
-                    renderItemMarkup(listContainer, txt, "A", phase, type, idx);
-                });
+                if(listContainer.innerHTML === "") {
+                    listContainer.innerHTML = `<div style='color:#666; font-size:12px; padding:10px;'>Nenhuma carta visível cadastrada neste filtro.</div>`;
+                }
             }
         }
 
@@ -374,7 +412,7 @@
             if(!txt) { alert("Escreva o texto do desafio/verdade!"); return; }
             let phase = document.getElementById('editor-phase').value;
             let type = document.getElementById('editor-type').value;
-            let exec = document.getElementById('new-card-executor').value; // 'H', 'M' ou 'A'
+            let exec = document.getElementById('new-card-executor').value; 
             
             socket.emit('add_custom_card', { phase: phase, type: type, executor: exec, text: txt });
             document.getElementById('new-card-text').value = "";
