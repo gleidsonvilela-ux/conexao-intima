@@ -311,8 +311,8 @@
                         `;
                     }
 
-                    // CORREÇÃO DO CRONÔMETRO: Oculta se o tempo for zero (como em dados)
-                    if (state.card.duration && state.card.duration > 0) {
+                    // 🔥 COORDENAÇÃO DE VISIBILIDADE DO CRONÔMETRO BLINDADA AQUI:
+                    if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment') {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
                         document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
@@ -324,15 +324,12 @@
                     }
 
                     document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
-                    
-                    // CORREÇÃO DO NOME ATIVO: Força a colocação correta do nome do jogador ativo no topo
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                 } else {
                     document.getElementById('card-view-screen').style.display = 'none';
                     document.getElementById('category-selection-screen').style.display = 'block';
                     clearInterval(countdownInterval);
 
-                    // CORREÇÃO DO NOME ATIVO NO PAINEL PRINCIPAL
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                     
                     if (state.is_my_turn || state.mode === 'single') {
