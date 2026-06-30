@@ -64,7 +64,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, puxe {alvo} delicadamente pelo quadril, olhe bem fundo nos olhos dela e sussurre qual lingerie você quer ver ela usando mais tarde.",
                 "{mandante} deve dar uma sequência de beijos lentos e molhados descendo pelo pescoço de {alvo} até a linha da clavícula, parando bem na borda do decote.",
                 "{mandante}, use a ponta dos seus dedos para fazer um carinho leve na parte interna das coxas de {alvo} por cima da roupa por 1 minuto.",
-                "{mandante}, escolha agora qual lingerie e par de saltos que {alvo} está usando hoje que te dá mais tesão e descreva em 3 frases o que você quer fazer com ela quando a fase 3 chegar.",
+                "{mandante}, observe bem a lingerie e o salto que {alvo} está usando agora e descreva em 3 frases bem safadas o que você quer fazer com ela quando a fase 3 chegar.",
                 "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela.",
                 "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as mãos dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
                 "ADORADOR DE LINGERIE: {mandante} deve fazer {alvo} dar uma volta lenta na sua frente mostrando o visual. Em seguida, dê um beijo cinematográfico nela, aperte a bunda dela com vontade por cima da lingerie e diga o quanto ela está gostosa.",
