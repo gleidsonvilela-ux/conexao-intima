@@ -20,7 +20,7 @@ socketio = SocketIO(
     ping_interval=25
 )
 
-# 📝 BANCO DE DADOS ATUALIZADO COM VERDADES, DESAFIOS E CASTIGOS
+# 📝 BANCO DE DADOS INTEGRALMENTE RECHEADO COM TODAS AS CARTAS E FETICHES
 ORIGINAL_CARDS = {
     "fase1": {
         "verdade": {
@@ -108,7 +108,7 @@ ORIGINAL_CARDS = {
                 "Qual foi a última vez que você se masturbou pensando em mim e qual foi a cena exata que imaginou?",
                 "Olhando para mim agora, qual o nível de desejo que você está sentindo de me ver totalmente nu?",
                 "Se eu te prometesse realizar qualquer desejo seu na cama hoje após o vinho, qual você escolheria?",
-                "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mi?",
+                "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mim?",
                 "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se eu focasse mais hoje?",
                 "Quando eu uso a boca ou os dedos nas suas preliminares, qual a velocidade ou ritmo que te faz chegar mais perto do limite?",
                 "Qual o maior tesão de me ver de joelhos ou focado inteiramente em adorar o seu corpo?"
@@ -175,7 +175,7 @@ ORIGINAL_CARDS = {
         "verdade": {
             "H": [
                 "De todas as posições que já fizemos, qual é a que você sente que consegue ir mais fundo e te dá mais prazer?",
-                "Se eu mandasse você gozar agora, você conseguiria apenas com o estímulo mental ou precisaria dos brinquedos?",
+                "Se eu mandasse você gozar agora, você conseguiria apenas com o equilíbrio mental ou precisaria dos brinquedos?",
                 "O que passa na sua cabeça quando você está cavalgando em mim e me vê olhando fixo para você?",
                 "Qual a maior fantasia de dominação ou submissão que você quer realizar comigo exatamente nesta posição?",
                 "Se você tivesse que escolher entre eu gozar na sua boca, nos seus seios ou na sua bunda hoje, o que você escolhe?",
@@ -207,13 +207,13 @@ ORIGINAL_CARDS = {
                 "{mandante}, diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
                 "{mandante}, prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
                 "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
-                "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das manos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
+                "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
                 "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
                 "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas.",
                 "POSIÇÃO (O Trigo): {mandante}, deite {alvo} na cama com uma das pernas dobrada para cima. Penetre-a de lado de forma lenta e profunda, mudando o ritmo como ela pedir.",
                 "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada.",
                 "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
-                "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuíla.",
+                "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuí-la.",
                 "ESTÍMULO DUPLO (Foco Nela): Na posição de missionário ou de lado, enquanto penetra {alvo}, {mandante} deve usar os dedos ou o sugador/vibrador diretamente no clitóris dela durante todo o ato pelas próximas duas rodadas para garantir que ela atinja o ápice.",
                 "MÁXIMO PRAZER DELA: {mandante}, coloque {alvo} deitada de costas na beira da cama e apoie as pernas dela nos seus ombros. Penetre-a de forma profunda e contínua, mantendo contato visual fixo e dizendo o quanto ama ver a carinha de prazer que ela faz."
             ],
@@ -221,8 +221,8 @@ ORIGINAL_CARDS = {
                 "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
                 "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
                 "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
-                "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. He quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
-                "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assistir.",
+                "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
+                "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
                 "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai receber o controle, parando apenas no último segundo.",
                 "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
                 "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
@@ -262,13 +262,12 @@ ORIGINAL_DICE = {
     }
 }
 
-# 🛑 BANCO DE CASTIGOS ERÓTICOS (PAGO SE PULAR UMA CARTA)
 ORIGINAL_PUNISHMENTS = [
     "Tomar um gole do vinho ou bebida mais forte de joelhos na frente de {alvo}.",
     "{mandante} deve levar 3 palmadas estaladas na bunda dadas por {alvo} agora mesmo.",
     "Ficar sem falar absolutamente nenhuma palavra até a sua próxima rodada acabar.",
     "Deixar {alvo} morder levemente o seu mamilo esquerdo ou pescoço como punição.",
-    "Tirar mais uma peça de roupa imediatamente (ou ficar de olhos vendados na próxima rodada).",
+    "Tirar mais uma peça de roupa imediatamente.",
     "Fazer uma massagem rápida de 1 minuto nos pés de {alvo} sem reclamar.",
     "Lamber lentamente o pescoço de {alvo} de baixo para cima como um pedido de desculpas."
 ]
@@ -455,7 +454,7 @@ def handle_roll_dice():
         "fase_key": "dice",
         "type": "🎲 DADOS ERÓTICOS",
         "text": resultado,
-        "duration": 0,  # 🔥 Zerado para não forçar o cronômetro
+        "duration": 0,  
         "points": 2
     }
     update_all_clients()
@@ -484,10 +483,43 @@ def handle_punishment():
         "fase_key": "punishment",
         "type": "🛑 CASTIGO COMPULSÓRIO",
         "text": f"Você arregou e pulou a rodada!\nPara passar o turno, cumpra o seguinte castigo:\n\n{formatted_punish}",
-        "duration": 0,  # 🔥 Zerado para não forçar o cronômetro
+        "duration": 0,  
         "points": 0
     }
     update_all_clients()
+
+# 🛠️ COMANDOS DE SINCRONIZAÇÃO DO EDITOR DE CARTAS VISUAL REAL:
+@socketio.on('request_cards_dataset')
+def handle_request_dataset():
+    emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
+
+@socketio.on('add_custom_card')
+def handle_add_custom(data):
+    fase = data.get('phase')
+    tipo = data.get('type')
+    text = data.get('text', '').strip()
+    
+    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and text:
+        # Pelo modo de um celular só, injetamos em "A" (Ambos) para que qualquer um possa sortear
+        ORIGINAL_CARDS[fase][tipo]["A"].append(text)
+        if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
+            SESSION_CARDS[fase][tipo]["A"].append(text)
+        handle_request_dataset()
+
+@socketio.on('delete_custom_card')
+def handle_delete_custom(data):
+    fase = data.get('phase')
+    tipo = data.get('type')
+    origin = data.get('origin')
+    idx = data.get('index')
+    
+    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase]:
+        try:
+            removed = ORIGINAL_CARDS[fase][tipo][origin].pop(idx)
+            if removed in SESSION_CARDS[fase][tipo][origin]:
+                SESSION_CARDS[fase][tipo][origin].remove(removed)
+            handle_request_dataset()
+        except IndexError: pass
 
 @socketio.on('end_game')
 def handle_end_game():
