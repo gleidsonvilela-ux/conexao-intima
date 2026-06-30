@@ -105,7 +105,6 @@
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
             
-            <!-- 🎲 PAINEL ISOLADO DOS DADOS ERÓTICOS (SEMPRE DISPONÍVEL) -->
             <div class="dice-panel" id="independent-dice-area" style="display: none;">
                 <div style="font-size: 11px; color:#aaa; margin-bottom:8px; text-transform:uppercase; letter-spacing:1px;">Módulo Independente</div>
                 <button class="btn-dice" id="global-dice-btn" onclick="rollDice()">🎲 ROLAR DADOS ERÓTICOS</button>
@@ -114,7 +113,6 @@
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
-                <!-- FASE 1 -->
                 <div class="phase-block">
                     <div class="phase-title">
                         <span>🧊 FASE 1: AQUECIMENTO</span>
@@ -126,7 +124,6 @@
                     </div>
                 </div>
 
-                <!-- FASE 2 -->
                 <div class="phase-block">
                     <div class="phase-title">
                         <span>🔥 FASE 2: PRELIMINAR</span>
@@ -138,7 +135,6 @@
                     </div>
                 </div>
 
-                <!-- FASE 3 -->
                 <div class="phase-block">
                     <div class="phase-title">
                         <span>👅 FASE 3: O ATO</span>
@@ -165,9 +161,10 @@
                 </div>
 
                 <div id="finish-turn-controls" style="margin-top: 20px;">
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <!-- GRID DE CONTROLE SE ADAPTA SE FOR CARD DE CASTIGO -->
+                    <div id="control-buttons-layout">
                         <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
-                        <button class="btn-danger" id="btn-noexec" onclick="finishTurn(false)">Pular Rodada ✗</button>
+                        <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
                     </div>
                 </div>
             </div>
@@ -206,6 +203,7 @@
         function setReady() { socket.emit('player_ready'); }
         function draw(fase, tipo) { socket.emit('draw_card', { fase: fase, type: tipo }); }
         function rollDice() { socket.emit('roll_dice'); }
+        function triggerPunishment() { socket.emit('trigger_punishment'); }
         function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
         function endGame() { if(confirm("Deseja ver o resultado da noite?")) socket.emit('end_game'); }
 
@@ -251,23 +249,17 @@
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
-                // Determina progresso do jogador ativo para aplicar travas visuais
                 let rounds = state.rounds_played;
                 let activeGender = (state.mode === 'single') ? (state.current_player_name === state.score_board.split('|')[0].replace('📊','').split(':')[0].trim() ? 'H' : 'M') : selectedGender;
                 
-                // Se for modo separado, precisamos pegar o ID correto do client. Como simplificação no front, o backend envia as chaves estruturadas.
-                // Para blindar a contagem, extraímos o progresso do jogador do turno atual:
                 let f1 = 0, f2 = 0;
                 if(rounds){
-                    // Busca dinâmica baseada em quem está jogando
                     let pKeys = Object.keys(rounds);
                     pKeys.forEach(k => {
                         if(state.mode === 'single'){
-                           // No single player as chaves são 'H' e 'M'
                            f1 = rounds[activeGender]["fase1"];
                            f2 = rounds[activeGender]["fase2"];
                         } else {
-                           // No multimobile, as chaves são sids. O is_my_turn ajuda a validar se o progresso exibido é o seu.
                            if(state.is_my_turn) {
                                f1 = rounds[k]["fase1"];
                                f2 = rounds[k]["fase2"];
@@ -276,7 +268,6 @@
                     });
                 }
 
-                // Atualiza Labels de progresso
                 document.getElementById('label-f1-count').innerText = `Seu progresso: ${f1}/5 cumpridas`;
                 
                 if(f1 >= 5) {
@@ -299,7 +290,6 @@
                     document.getElementById('btn-f3-d').disabled = true;
                 }
 
-                // Controle do painel de dados independente
                 document.getElementById('independent-dice-area').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
                 document.getElementById('global-dice-btn').disabled = (state.card && state.card.text);
 
@@ -309,6 +299,19 @@
                     
                     document.getElementById('card-title').innerText = state.card.type;
                     document.getElementById('card-text').innerText = state.card.text;
+
+                    // Ajusta botões do layout caso seja um Castigo Ativo
+                    let layout = document.getElementById('control-buttons-layout');
+                    if (state.card.fase_key === 'punishment') {
+                        layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
+                    } else {
+                        layout.innerHTML = `
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                                <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
+                                <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
+                            </div>
+                        `;
+                    }
 
                     if (state.card.duration && state.card.duration > 0) {
                         currentCardDuration = state.card.duration;
