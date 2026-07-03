@@ -102,6 +102,7 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
+        <!-- TELA 1: LOGIN -->
         <div id="login-screen">
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
@@ -116,6 +117,7 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
+        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO DE AMBIENTE E VESTUÁRIO ATUALIZADA -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -127,8 +129,8 @@
 
                 <h3>👙 REGRAS DE VESTUÁRIO</h3>
                 <ul>
-                    <li><strong>Mulher 👑:</strong> Deve vestir sua lingerie favorita e o par de saltos mais altos e sexy, colocando uma roupa comum por cima para o início (Fase 1).</li>
-                    <li><strong>Homem 🧠:</strong> Deve vestir calça/bermuda e camisa comum por cima da cueca.</li>
+                    <li><strong>Se vistam um para o outro:</strong> Escolham uma produção do jeito que acham que o parceiro gostaria de ver, ou como se estivessem se arrumando para uma ocasião muito importante. ✨</li>
+                    <li><strong>Liberdade total:</strong> O estilo é livre, mas se quiserem abusar de peças provocantes e ousar no visual, o espaço está completamente liberado! 😈🔞</li>
                 </ul>
 
                 <h3>🎲 DINÂMICA DO JOGO</h3>
@@ -140,12 +142,14 @@
             <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
+        <!-- TELA DE LOBBY -->
         <div id="lobby-screen" style="display: none;">
             <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
             <div class="status-box" id="lobby-status-container"></div>
             <button id="ready-btn" onclick="setReady()" style="background: linear-gradient(90deg, #27ae60, #2ecc71)">Estou Pronto ✓</button>
         </div>
 
+        <!-- TELA DO JOGO PRINCIPAL -->
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
@@ -155,6 +159,7 @@
                 <button class="btn-dice" id="global-dice-btn" onclick="rollDice()">🎲 ROLAR DADOS ERÓTICOS</button>
             </div>
 
+            <!-- PAINEL DE SELEÇÃO DE CARTAS -->
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
@@ -196,6 +201,7 @@
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
+            <!-- TELA DO EDITOR REAL DE CARTAS COM FILTRO E TRAVAS DE GÊNERO -->
             <div id="card-editor-screen" class="editor-container" style="display: none;">
                 <div class="editor-header">
                     <h4 class="editor-title">🛠️ Editor de Baralho</h4>
@@ -228,7 +234,8 @@
                     
                     <label style="font-size:11px; color:#bbb;">Quem deve executar esse desafio/responder?</label>
                     <select id="new-card-executor" style="padding: 10px; margin: 5px 0 10px 0;">
-                        </select>
+                        <!-- Opções coordenadas dinamicamente via JS -->
+                    </select>
 
                     <textarea id="new-card-text" placeholder="Digite o texto. Use {mandante} para quem executa e {alvo} para o par."></textarea>
                     <button onclick="addNewCardToArray()" style="background:linear-gradient(90deg, #9b00e8, #ff2a6d); margin-top:5px; padding:10px;">Salvar Carta</button>
@@ -236,9 +243,11 @@
 
                 <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Visíveis no seu Painel:</div>
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;">
-                    </div>
+                    <!-- Preenchido via Socket/JS -->
+                </div>
             </div>
 
+            <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
             <div id="card-view-screen" style="display: none;">
                 <div class="card-box" id="card-display">
                     <div class="card-type" id="card-title">DESAFIO</div>
@@ -266,7 +275,7 @@
         let myName = "", selectedGender = "", selectedMode = "separated"; 
         let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
         let serverCardsBackup = {}; 
-        let currentSingleEditorActive = "H"; // Controle interno pro modo de um celular só
+        let currentSingleEditorActive = "H"; 
 
         function setMode(mode) {
             selectedMode = mode;
@@ -283,6 +292,7 @@
             document.getElementById(`btn-${gender}`).classList.add('active');
         }
 
+        // Fluxo que ativa o novo texto da tela de instruções
         function showInstructions() {
             myName = document.getElementById('username').value.trim();
             if (!myName || !selectedGender) { alert("Configure seu nome e gênero!"); return; }
@@ -307,22 +317,18 @@
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-editor-screen').style.display = 'block';
             
-            // 🔥 CONFIGURAÇÃO E TRAVA AUTOMÁTICA DE VISÃO DO EDITOR:
             let dropdown = document.getElementById('new-card-executor');
             if (selectedMode === "single") {
                 document.getElementById('editor-identity-panel').style.display = "block";
                 changeSingleEditorView(currentSingleEditorActive);
             } else {
                 document.getElementById('editor-identity-panel').style.display = "none";
-                // Modo 2 Celulares: Trava automática baseado no gênero logado
                 if (selectedGender === "H") {
-                    // Homem criando cartas: ele cria surpresas para ela (M) ou cartas para Ambos (A)
                     dropdown.innerHTML = `
                         <option value="M">A Mulher executa</option>
                         <option value="A">Ambos podem executar</option>
                     `;
                 } else {
-                    // Mulher criando cartas: ela cria surpresas para ele (H) ou cartas para Ambos (A)
                     dropdown.innerHTML = `
                         <option value="H">O Homem executa</option>
                         <option value="A">Ambos podem executar</option>
@@ -363,7 +369,6 @@
             refreshEditorList();
         });
 
-        // RECONSTRUÇÃO DA LISTAGEM TRAVADA COM FILTRO ANTI-SPOILER
         function refreshEditorList() {
             let phase = document.getElementById('editor-phase').value;
             let type = document.getElementById('editor-type').value;
@@ -375,15 +380,12 @@
                 let poolM = serverCardsBackup[phase][type]["M"] || [];
                 let poolA = serverCardsBackup[phase][type]["A"] || [];
 
-                // Determina quem está olhando a tela agora para filtrar e travar as cartas
                 let viewerGender = (selectedMode === "single") ? currentSingleEditorActive : selectedGender;
 
                 if (viewerGender === "H") {
-                    // Se o Homem estiver olhando, ele SÓ pode ver as cartas que a Mulher (M) e Ambos (A) executam
                     poolM.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "M", phase, type, idx));
                     poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
                 } else {
-                    // Se a Mulher estiver olhando, ela SÓ pode ver as cartas que o Homem (H) e Ambos (A) executam
                     poolH.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "H", phase, type, idx));
                     poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
                 }
