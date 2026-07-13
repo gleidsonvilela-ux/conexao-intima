@@ -34,7 +34,8 @@ ORIGINAL_CARDS = {
                 "Se você pudesse escolher apenas um lugar do corpo de {alvo} para beijar o resto da noite, qual seria?",
                 "Qual é a primeira coisa que você repara no visual de {alvo} quando ela se arruma para uma noite especial?",
                 "Se voltássemos no tempo, qual foi o momento exato em que você sentiu o maior tesão inicial por {alvo}?",
-                "Qual o elogio mais safado que você queria me fazer hoje, mas estava guardando para a hora do jogo?"
+                "Qual o elogio mais safado que você queria me fazer hoje, mas estava guardando para a hora do jogo?",
+                "REVELAÇÃO DE DETALHES: {mandante}, olhe bem para o visual que {alvo} escolheu para hoje e diga quais são os 3 detalhes (na roupa, no cabelo, nos acessórios ou no perfume) que você achou mais fascinantes e atraentes nela."
             ],
             "M": [
                 "Diga para {alvo} o que {mandante} faz na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
@@ -44,8 +45,9 @@ ORIGINAL_CARDS = {
                 "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?",
                 "Qual das roupas ou estilos de {alvo} deixa você com mais pensamentos pecaminosos quando o olha?",
                 "Se você pudesse mandar {alvo} usar apenas uma peça de roupa específica agora, o que seria?",
-                "Qual carinho ou toque sutil que eu te faço no dia a dia que mais te deixa com segundas intenções?",
-                "Se eu te desse o controle para escolher a lingerie da nossa próxima noite, qual modelo ou cor você pediria?"
+                "Qual carinho ou toque sutil que eu te faço no dia a dia que mais te deixa com segundas intentions?",
+                "Se eu te desse o controle para escolher a lingerie da nossa próxima noite, qual modelo ou cor você pediria?",
+                "PERGUNTA DE CONEXÃO: {mandante} deve perguntar para {alvo}: 'Se pudéssemos largar tudo e fazer uma viagem surpresa de 3 dias para qualquer lugar do mundo na próxima semana, para onde você me levaria e por quê?'."
             ],
             "A": [
                 "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
@@ -69,10 +71,16 @@ ORIGINAL_CARDS = {
                 "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as mãos dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
                 "ADORADOR DE LINGERIE: {mandante} deve fazer {alvo} dar uma volta lenta na sua frente mostrando o visual. Em seguida, dê um beijo cinematográfico nela, aperte a bunda dela com vontade por cima da lingerie e diga o quanto ela está gostosa.",
                 "MASSAGEM DE AQUECIMENTO: {alvo} deite de bruços. {mandante} deve usar um hidratante ou óleo para fazer uma massagem relaxante nos ombros, costas e glúteos dela por 2 minutos.",
-                # --- 🔥 NOVOS VALES SEMANAIS: O HOMEM EXECUTA ---
                 "PEGADA DE IMPACTO: {mandante} deve enviar uma mensagem de voz (áudio) no meio da semana com o tom de voz bem grave e sussurrado, descrevendo exatamente como vai puxar o cabelo, segurar os braços e dominar o corpo de {alvo} no próximo final de semana. 🎙️🔥",
                 "SURPRESA NO BANHO: Em um dia da semana à noite, {mandante} deve enviar uma foto saindo do banho, com a toalha amarrada na cintura e o corpo ainda molhado, atiçando {alvo} e dizendo qual a primeira coisa ousada que vai fazer quando a encontrar. 🚿😏",
-                "ÁUDIO PROIBIDO: {mandante} deve mandar um áudio de madrugada no meio da semana contando qual fetiche ou posição do jogo de hoje ficou gravado na mente dele e que ele não está conseguindo parar de pensar. 🌌👅"
+                "ÁUDIO PROIBIDO: {mandante} deve mandar um áudio de madrugada no meio da semana contando qual fetiche ou posição do jogo de hoje ficou gravado na mente dele e que ele não está conseguindo parar de pensar. 🌌👅",
+                "OLHAR DE CUMPLICIDADE: {mandante}, sente-se de frente para {alvo} e segure as mãos dela. Vocês devem ficar 1 minuto olhando fixamente nos olhos um do outro sem falar absolutamente nenhuma palavra e sem rir. Quem quebrar o silêncio primeiro paga prenda decidida pelo par.",
+                "VALE-MASSAGEM NO PÉ: {mandante} deve tirar 2 minutos agora para fazer uma massagem relaxante e caprichada nos pés de {alvo} usando um hidratante. Capriche nos movimentos para ela relaxar e entrar no clima.",
+                "MOMENTO DJ da NOITE: {mandante} ganhou o direito de escolher a próxima música que vai tocar no quarto. Escolha aquela que você sente que combina perfeitamente com a energia e o romance de vocês dois agora.",
+                "O GUARDIÃO DOS PLANOS: {mandante} deve fechar os olhos e listar 3 coisas ou passeios que {alvo} comentou recentemente que gostaria de fazer ou comprar. Se você acertar pelo menos duas, ganha um beijo caprichado; se errar, está devendo um café na cama nesta semana.",
+                "MASSAGEM INTEGRAL: {mandante} deve fazer uma massagem relaxante no couro cabeludo de {alvo} por 2 minutos enquanto ela deita a cabeça no seu colo. Faça movimentos lentos para aliviar toda a correria da semana.",
+                "ADMIRAÇÃO SINCERA: {mandante}, olhe bem nos olhos de {alvo} e diga qual a maior qualidade ou força que você enxerga nela como parceira e companheira de vida, destacando o quanto isso te faz bem.",
+                "LEITURA DE MÃOS: {mandante} deve pegar as mãos de {alvo}, massagear os dedos e a palma com carinho por 1 minuto e inventar uma 'previsão do futuro' totalmente engraçada ou romântica sobre os próximos dias de vocês."
             ],
             "M": [
                 "{mandante}, prenda o seu cabelo, olhe para {alvo} com o olhar mais safado que tiver e lamba os seus próprios lábios devagar.",
@@ -87,10 +95,16 @@ ORIGINAL_CARDS = {
                 "{mandante}, sente-se de lado no colo de {alvo} e use os seus lábios para contornar a orelha dele sem morder, apenas soprando de leve.",
                 "{mandante}, ande lentamente de salto alto pelo quarto, pare na frente de {alvo}, puxe levemente a borda da sua lingerie e morda os lábios olhando fixamente para ele por 30 segundos.",
                 "{mandante} deve dar início a um **Conto Erótico**: descreva em voz alta uma fantasia secreta que você tem com {alvo} usando a sua lingerie favorita, detalhando o que você quer que ele faça.",
-                # --- 🔥 NOVOS VALES SEMANAIS: A MULHER EXECUTA ---
-                "VALE-REBOLE: {mandante} está devendo um vídeo curto (de até 15 segundos) rebolando de costas com uma roupa provocante (ou de salto e lingerie) para {alvo}. O vídeo deve ser enviado do nada no meio da semana e apagado logo em seguida. 🍑🎬",
+                "VALE-REBOLE: {mandante} está devendo um vídeo curto (de até 15 segundos) rebolando de costas com uma roupa provocante para {alvo}. O vídeo deve ser enviado do nada no meio da semana e apagado logo em seguida para manter o clima de arquivo secreto. 🍑🎬",
                 "SPOILER NA ROTINA: {mandante} ganhou a missão de tirar uma foto bem provocante e surpresa do seu próprio corpo (focando no decote, na lingerie ou no salto) e enviar para {alvo} no meio de um dia comum da semana para incendiar a rotina dele. 🤫🔥",
-                "CONVITE EM DETALHES: {mandante} deve mandar uma foto de uma lingerie nova ou de um salto no meio da semana com a seguinte mensagem para {alvo}: 'Quero usar isso com você na nossa próxima noite, se comporte para merecer'. 👠🔞"
+                "CONVITE EM DETALHES: {mandante} deve mandar uma foto de uma lingerie nova ou de um salto no meio da semana com a seguinte mensagem para {alvo}: 'Quero usar isso com você na nossa próxima noite, se comporte para merecer'. 👠🔞",
+                "SEGREDO NO OUVIDO: {mandante} deve se aproximar de {alvo} e sussurrar no ouvido dele um elogio sincero e marcante sobre algo que ele fez recentemente e que te deu muito orgulho ou admiração. Termine com um abraço apertado.",
+                "MASSAGEM EXPRESS: {mandante}, peça para {alvo} relaxar os ombros. Faça uma massagem relaxante no pescoço e nos ombros dele por 1 minuto e meio para tirar toda a tensão do dia a dia.",
+                "LINHA DO TEMPO: {mandante} deve olhar para {alvo} e contar qual foi a primeira impression real que teve dele no primeiríssimo encontro de vocês, destacando o que fez você querer continuar conversando com ele.",
+                "O DESEJO DA SEMANA: {mandante} ganhou o direito de estipular um 'Vale-Desejo' para a semana. Pode ser uma janta especial, um filme que você quer muito assistir junta, ou um passeio. {alvo} deve concordar e planejar isso com você.",
+                "ADIVINHAÇÃO TÁTIL: {mandante} deve pedir para {alvo} fechar os olhos. Use a ponta dos seus dedos para desenhar uma palavra simples ou um formato de coração nas costas ou na palma da mão dele. Ele tem duas chances para adivinhar o que você escreveu.",
+                "SINTONIA MUSICAL: {mandante} deve cantarolar baixinho no ouvido de {alvo} os primeiros segundos de uma música que lembre o relacionamento de vocês ou um momento marcante que viveram juntos. Ele deve adivinhar que música é.",
+                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apertando as palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
             ],
             "A": [
                 "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
@@ -98,7 +112,6 @@ ORIGINAL_CARDS = {
                 "Chupe um dos dedos da mão do outro como se estivesse saboreando a coisa mais gostosa do mundo.",
                 "Fiquem de pé, bem colados, e dancem uma música lenta colando os quadris por 1 minuto.",
                 "O jogador do turno deve tirar uma peça de roupa do par usando apenas uma das mãos.",
-                # --- 🔥 NOVOS VALES SEMANAIS: AMBOS PODEM EXECUTAR ---
                 "DIRETOR DE CINEMA: {mandante} ganhou o direito de escolher um momento das próximas fases de hoje para pegar o celular e filmar {alvo} cumprindo um desafio por 15 segundos. O vídeo ficará guardado como um troféu para ser assistido na semana. 🎥👅",
                 "CONEXÃO PROIBIDA: Durante a próxima semana, quando estiverem longe um do outro, {mandante} deve iniciar uma ligação de vídeo intensamente ousada com {alvo}. Regra: o início da chamada deve ser na sala e terminar no quarto de forma explícita. 📹🌶️",
                 "FLAGRANTE PROVOCANTE: Durante o jogo de hoje, quando {alvo} estiver distraído, {mandante} deve tirar uma foto surpresa do par (focando no visual ou nos lábios) e guardar para enviar na semana com a legenda: 'Lembrando de como você estava gostosa(o)'. 📸🍷",
@@ -106,7 +119,8 @@ ORIGINAL_CARDS = {
                 "CRONÔMETRO REVERSO: {mandante} deve estipular agora um dia e horário da semana que vem para que os dois parem tudo o que estiverem fazendo por 5 minutos para mandar mensagens safadas e explícitas um para o outro. ⏰✉️"
             ]
         }
-    },    "fase2": {
+    },
+    "fase2": {
         "verdade": {
             "H": [
                 "Se você pudesse me ver fazendo um strip-tease completo agora, qual música deveria tocar?",
@@ -122,7 +136,7 @@ ORIGINAL_CARDS = {
                 "Olhando para mim agora, qual o nível de desejo que você está sentindo de me ver totalmente nu?",
                 "Se eu te prometesse realizar qualquer desejo seu na cama hoje após o vinho, qual você escolheria?",
                 "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mim?",
-                "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se eu focasse mais hoje?",
+                "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se io focasse mais hoje?",
                 "Quando eu uso a boca ou os dedos nas suas preliminares, qual a velocidade ou ritmo que te faz chegar mais perto do limite?",
                 "Qual o maior tesão de me ver de joelhos ou focado inteiramente em adorar o seu corpo?"
             ],
@@ -141,7 +155,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
                 "{mandante}, sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
                 "{mandante}, fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
-                "{mandante}, pegue o sugador de clitóris (a rosa), coloque na velocidade média e use na intimidade de {alvo} por 2 minutos seguidos. Ela não pode fechar as pernas.",
+                "{mandante}, pegue o sugador de clitóris (a rosa), velocidade média e use na intimidade de {alvo} por 2 minutos seguidos.",
                 "{mandante}, passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
                 "{mandante}, sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
                 "{mandante} deve lamber os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto.",
@@ -152,9 +166,14 @@ ORIGINAL_CARDS = {
                 "{mandante}, ajoelhe-se na frente de {alvo} enquanto ela continua de salto alto. Use suas mãos e sua boca para beijar e contornar os saltos e as pernas dela subindo até a lingerie.",
                 "{mandante} deve deitar-se de costas. {alvo} vai usar **a sola dos pés** por dentro da sua cueca para massagear e provocar o seu membro por 1 minuto enquanto você apenas assiste.",
                 "PRELIMINAR SAGRADA: {mandante} deve deitar {alvo} confortavelmente de costas. Use sua língua de forma extremamente lenta e dedicada para chupar os mamilos dela enquanto usa uma das mãos para acariciar a virilha dela por fora da calcinha por 2 minutos.",
-                "A HORA DA ROSA: {mandante}, pegue o sugador de clitóris (a rosa), deite {alvo} na cama e use o brinquedo na intimidade dela. Comece na velocidade mais baixa e vá subindo conforme ela for suspirando. Mantenha por 2 minutos seguidos, focando nas reações dela.",
-                "RITMO DELA: {mandante} deve abrir as pernas de {alvo}, espalhar gel lubrificante nos dedos e começar a estimulá-la com os dedos (por dentro e por fora). Regra: você deve seguir exatamente o ritmo que ela comandar, acelerando ou parando quando ela pedir."
-                "{mandante}, posicione-se atrás de {alvo} com ambos totalmente nus, colando o seu peito direto nas costas dele. Passe as suas mãos para a intimidade dele para o masturbar por trás, mas assuma o controle total do ritmo: dite a velocidade através dos seus gemidos e faça ele virar o rosto para trás para comandar os momentos de beijos intensos e mordidos.",            
+                "A HORA DA ROSA: {mandante}, pegue o sugador de clitóris (a rosa), deite {alvo} na cama e use o brinquedo na intimidade dela. Comece na velocidade mais baixa e vá subindo conforme ela for suspirando. Mantenha por 2 minutos seguidos.",
+                "RITMO DELA: {mandante} deve abrir as pernas de {alvo}, espalhar gel lubrificante nos dedos e começar a estimulá-la com os dedos (por dentro e por fora). Regra: você deve seguir exatamente o ritmo que ela comandar.",
+                "{mandante}, deite-se de costas na cama e feche os olhos. Ordene que {alvo} use apenas a ponta das unhas dela para arrastar e desenhar caminhos pelo seu peitoral, abdômen e coxas por 1 minuto. Você está proibido de se mexer, apenas sinta o arrepio.",
+                "{mandante}, fique de joelhos na beira da cama enquanto {alvo} continua deitada de costas. Puxe as pernas dela para os seus ombros, segure firme nas coxas dela e use sua boca para traçar uma linha de beijos molhados e mordidinhas da panturrilha até a virilha.",
+                "{mandante}, deite-se confortavelmente. {alvo} vai usar a planta e os dedos dos pés descalços para fazer carícias lentas pelo seu peito e pescoço. O seu desafio é segurar o pé dela com as mãos e dar beijos provocantes no arco e nos dedos do pé dela.",
+                "{mandante}, deite {alvo} de costas na cama e segure os pulsos dela acima da cabeça com uma das mãos. Use a outra mão para acariciar o corpo dela seguindo rigorosamente os comandos que ela te der: mude o lugar, a velocidade ou a força do toque apenas quando ela mandar.",
+                "{mandante}, mude de posição com {alvo} e deitem-se de lado na cama, colados na posição de conchinha (você atrás dela). Encaixe o seu corpo perfeitamente nas costas dela, abrace-a firme e comece uma masturbação lenta na intimidade dela acompanhando o ritmo da respiração.",
+                "{mandante}, sente-se e traga {alvo} para o meio das suas pernas, ambos nus e com as costas dela coladas no seu peito. Comece a acariciar e masturbar a intimidade dela por trás, mas o ritmo é todo dela: pare, diminua ou acelere o toque seguindo os comandos dos gemidos e a intensidade dos beijos de língua profundos que ela vai te dar ao virar o rosto para trás."
             ],
             "M": [
                 "{mandante}, sente no colo de {alvo} de frente para ele, rebole devagar e sussurre no ouvido dele o quão molhada você já está por 1 minuto.",
@@ -172,8 +191,13 @@ ORIGINAL_CARDS = {
                 "{mandante} deve abrir a calça de {alvo} e usar um creme ou hidratante corporal para fazer uma massagem intensamente lenta na base do membro dele.",
                 "{mandante}, fique de pé na frente de {alvo}, tire uma peça da sua própria roupa de forma provocante e jogue em cima dele.",
                 "{mandante}, deite {alvo} no chão ou na cama. Fique por cima dele usando apenas os seus saltos altos e sua lingerie, e use **a sola do seu pé** para acariciar o membro dele por cima da cueca com movimentos lentos.",
-                "CONTINUAÇÃO DO CONTO: {mandante} deve sussurrar no ouvido de {alvo} a continuação da história erótica que começaram, descrevendo exatamente como você quer ser despida por ele agora."
-                "{mandante}, posicione-se atrás de {alvo} com ambos totalmente nus, colando o seu peito direto nas costas dele. Passe as suas mãos para a intimidade dele para o masturbar por trás, mas assuma o controle total do ritmo: dite a velocidade através dos seus gemidos e faça ele virar o rosto para trás para comandar os momentos de beijos intensos e mordidos.",            
+                "CONTINUAÇÃO DO CONTO: {mandante} deve sussurrar no ouvido de {alvo} a continuação da história erótica que começaram, descrevendo exatamente como você quer ser despida por ele agora.",
+                "{mandante} deve assumir o controle total das mãos de {alvo}. Segure os pulsos dele e guie as mãos dele pelo seu próprio corpo (seios, cintura e intimidade), forçando-o a fazer exatamente os movimentos e a velocidade que você quer sentir na hora.",
+                "{mandante}, fique de pé na frente de {alvo} enquanto ele está sentado ou deitado. Use a ponta das suas unhas para arrastar com firmeza pelas costas e ombros dele, descendo até o quadril de forma lenta e provocante para deixar marcas leves na pele.",
+                "{mandante}, sente-se de frente para {alvo} na cama. Estique suas pernas e use a sola dos seus pés descalços para acariciar e pressionar levemente o peitoral e o abdômen dele, subindo os pés até o pescoço dele enquanto mantém um contato visual fixo.",
+                "{mandante} deve guiar o ritmo da noite agora: deite {alvo} de costas e fique por cima dele (posição de quatro sobre o corpo dele). Comece um beijo de língua profundo e movimente o seu quadril contra o dele acompanhando o ritmo dos seus próprios gemidos.",
+                "{mandante}, deite-se de bruços na cama. Deixe {alvo} espalhar um pouco de óleo ou gel e fazer uma massagem firme na sua bunda e coxas por trás, mas você comanda tudo: dite o ritmo do toque dele virando o rosto para trás para pedir beijos molhados.",
+                "{mandante}, posicione-se atrás de {alvo} com ambos totalmente nus, colando o seu peito direto nas costas dele. Passe as suas mãos para a intimidade dele para o masturbar por trás, mas assuma o controle total do ritmo: dite a velocidade através dos seus gemidos e faça ele virar o rosto para trás para comandar os momentos de beijos intensos e mordidos."
             ],
             "A": [
                 "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
@@ -242,7 +266,7 @@ ORIGINAL_CARDS = {
                 "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
                 "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
                 "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
-                "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
+                "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as hands para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
                 "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
                 "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele.",
                 "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de costas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
@@ -503,7 +527,6 @@ def handle_punishment():
     }
     update_all_clients()
 
-# 🛠️ COMANDOS DE SINCRONIZAÇÃO DO EDITOR DE CARTAS COM FILTRO DE GÊNERO:
 @socketio.on('request_cards_dataset')
 def handle_request_dataset():
     emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
@@ -512,7 +535,7 @@ def handle_request_dataset():
 def handle_add_custom(data):
     fase = data.get('phase')
     tipo = data.get('type')
-    executor = data.get('executor') # Recabe 'H', 'M' ou 'A'
+    executor = data.get('executor')
     text = data.get('text', '').strip()
     
     if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and executor in ['H', 'M', 'A'] and text:
@@ -525,7 +548,7 @@ def handle_add_custom(data):
 def handle_delete_custom(data):
     fase = data.get('phase')
     tipo = data.get('type')
-    origin = data.get('origin') # 'H', 'M' ou 'A'
+    origin = data.get('origin')
     idx = data.get('index')
     
     if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and origin in ['H', 'M', 'A']:
