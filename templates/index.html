@@ -72,7 +72,7 @@
         .score-indicator { font-size: 14px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 10px; border-radius: 8px; border: 1px solid #ff2a6d; }
         
         .mode-selector, .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
-        .selector-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; }
+        .selector-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; cursor: pointer; }
         .selector-btn.active { background: #ff2a6d; border-color: #ff2a6d; font-weight: bold; }
         .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
         
@@ -285,38 +285,51 @@
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
 
-        // 🔥 FUNÇÕES DE CONTROLE DE CLIQUE TOTALMENTE AMARRADAS AS VARIÁVEIS INTERNAS:
         function setMode(mode) {
             selectedMode = mode;
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
-            document.getElementById('partnername').style.display = (mode === 'single') ? 'block' : 'none';
+            
+            const pField = document.getElementById('partnername');
+            if(pField) {
+                pField.style.display = (mode === 'single') ? 'block' : 'none';
+            }
         }
 
         function setGender(gender) {
             selectedGender = gender;
             document.getElementById('btn-H').classList.remove('active');
             document.getElementById('btn-M').classList.remove('active');
-            document.getElementById(`btn-${gender}`).classList.add('active');
+            const targetBtn = document.getElementById(`btn-${gender}`);
+            if(targetBtn) {
+                targetBtn.classList.add('active');
+            }
         }
 
         function toggleGameSetup() {
             const type = document.getElementById("game-type").value;
-            document.getElementById("dice-category-setup").style.display = (type === "dice") ? "block" : "none";
+            const setupBox = document.getElementById("dice-category-setup");
+            if(setupBox) {
+                setupBox.style.display = (type === "dice") ? "block" : "none";
+            }
         }
 
+        // 🔥 CORREÇÃO CRÍTICA: Removido os riscos de erro com campos vazios e reativado o clique do botão avançar!
         function showInstructions() {
-            myName = document.getElementById('username').value.trim();
+            const uField = document.getElementById('username');
+            myName = uField && uField.value ? uField.value.trim() : "";
+            
             if (!myName) { alert("Por favor, digite o seu nome!"); return; }
-            if (!selectedGender) { alert("Por favor, selecione se você é Homem ou Mulher nos botões acima!"); return; }
+            if (!selectedGender) { alert("Por favor, selecione nos botões acima se você é Homem ou Mulher!"); return; }
             
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('instruction-screen').style.display = 'block';
         }
 
         function joinGame() {
-            let partnerName = document.getElementById('partnername').value.trim();
+            const pField = document.getElementById('partnername');
+            let partnerName = pField && pField.value ? pField.value.trim() : "";
             let gameType = document.getElementById('game-type').value;
             let diceCategory = document.getElementById('dice-category').value;
             
@@ -388,4 +401,232 @@
         }
 
         function closeCardEditor() {
-            document.getElementById
+            document.getElementById('card-editor-screen').style.display = 'none';
+            document.getElementById('category-selection-screen').style.display = 'block';
+        }
+
+        socket.on('receive_cards_dataset', function(data) {
+            serverCardsBackup = data.deck;
+            refreshEditorList();
+        });
+
+        function refreshEditorList() {
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            let listContainer = document.getElementById('editor-cards-list');
+            listContainer.innerHTML = "";
+
+            if (serverCardsBackup && serverCardsBackup[phase] && serverCardsBackup[phase][type]) {
+                let poolH = serverCardsBackup[phase][type]["H"] || [];
+                let poolM = serverCardsBackup[phase][type]["M"] || [];
+                let poolA = serverCardsBackup[phase][type]["A"] || [];
+
+                let viewerGender = (selectedMode === "single") ? currentSingleEditorActive : selectedGender;
+
+                if (viewerGender === "H") {
+                    poolM.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "M", phase, type, idx));
+                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
+                } else {
+                    poolH.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "H", phase, type, idx));
+                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
+                }
+
+                if(listContainer.innerHTML === "") {
+                    listContainer.innerHTML = `<div style='color:#666; font-size:12px; padding:10px;'>Nenhuma carta cadastrada neste filtro.</div>`;
+                }
+            }
+        }
+
+        function renderItemMarkup(container, text, origin, phase, type, idx) {
+            let label = origin === "H" ? "HOMEM" : (origin === "M" ? "MULHER" : "AMBOS");
+            container.innerHTML += `
+                <div class="card-list-item">
+                    <span style="text-align:left; line-height:1.4;">${text}</span>
+                    <div class="card-list-meta">
+                        <span class="tag-gender tag-${origin}">[${label}]</span>
+                        <button class="btn-delete-card" onclick="deleteCardFromServer('${phase}', '${type}', '${origin}', ${idx})">Excluir</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addNewCardToArray() {
+            let txt = document.getElementById('new-card-text').value.trim();
+            if(!txt) { alert("Escreva o texto!"); return; }
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            let exec = document.getElementById('new-card-executor').value; 
+            
+            socket.emit('add_custom_card', { phase: phase, type: type, executor: exec, text: txt });
+            document.getElementById('new-card-text').value = "";
+        }
+
+        function deleteCardFromServer(phase, type, origin, index) {
+            if(confirm("Tem certeza que deseja apagar?")) {
+                socket.emit('delete_custom_card', { phase: phase, type: type, origin: origin, index: index });
+            }
+        }
+
+        function startCountdownFromServer() {
+            if (currentCardDuration > 0) socket.emit('start_synced_timer', { duration: currentCardDuration });
+        }
+
+        socket.on('start_roulette_animation', function(data) {
+            isAnimating = true; pendingState = null;
+            document.getElementById('roulette-title').innerText = data.is_double ? "🚀 TURNO DUPLO!" : "GIRANDO A GARRAFA...";
+            document.getElementById('roulette-overlay').style.display = 'flex';
+            document.getElementById('category-selection-screen').style.display = 'none';
+            document.getElementById('card-view-screen').style.display = 'none';
+
+            setTimeout(() => {
+                document.getElementById('roulette-overlay').style.display = 'none';
+                isAnimating = false;
+                if (pendingState) { renderGameState(pendingState); pendingState = null; }
+            }, 2500);
+        });
+
+        socket.on('trigger_visual_timer', function(data) {
+            clearInterval(countdownInterval);
+            document.getElementById('trigger-timer-btn').style.display = 'none';
+            let timeLeft = data.duration;
+            const display = document.getElementById('timer-display');
+            document.getElementById('timer-container').style.display = 'block';
+            
+            countdownInterval = setInterval(() => {
+                if (timeLeft <= 0) { clearInterval(countdownInterval); display.innerText = "FIM DA RODADA! 🔥"; return; }
+                timeLeft--;
+                let mins = Math.floor(timeLeft / 60); let secs = timeLeft % 60;
+                display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        });
+
+        socket.on('game_update', function(state) {
+            if (isAnimating) { pendingState = state; return; }
+            renderGameState(state);
+        });
+
+        function renderGameState(state) {
+            document.getElementById('live-score-board').innerText = state.score_board;
+
+            if (state.game_started) {
+                document.getElementById('lobby-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'block';
+
+                let rounds = state.rounds_played;
+                let activeGender = (state.mode === 'single') ? (state.current_player_name === state.score_board.split('|')[0].replace('📊','').split(':')[0].trim() ? 'H' : 'M') : selectedGender;
+                
+                let f1 = 0, f2 = 0;
+                if(rounds){
+                    let pKeys = Object.keys(rounds);
+                    pKeys.forEach(k => {
+                        if(state.mode === 'single'){
+                           f1 = rounds[activeGender]["fase1"];
+                           f2 = rounds[activeGender]["fase2"];
+                        } else {
+                           if(state.is_my_turn) {
+                               f1 = rounds[k]["fase1"];
+                               f2 = rounds[k]["fase2"];
+                           }
+                        }
+                    });
+                }
+
+                document.getElementById('label-f1-count').innerText = `Seu progresso: ${f1}/5 cumpridas`;
+                
+                if(f1 >= 5) {
+                    document.getElementById('label-f2-count').innerText = `Liberado ✓`;
+                    document.getElementById('btn-f2-v').disabled = false;
+                    document.getElementById('btn-f2-d').disabled = false;
+                } else {
+                    document.getElementById('label-f2-count').innerText = `Bloqueado (Falta ${5-f1} na F1)`;
+                    document.getElementById('btn-f2-v').disabled = true;
+                    document.getElementById('btn-f2-d').disabled = true;
+                }
+
+                if(f2 >= 5 && f1 >= 5) {
+                    document.getElementById('label-f3-count').innerText = `Liberado ✓`;
+                    document.getElementById('btn-f3-v').disabled = false;
+                    document.getElementById('btn-f3-d').disabled = false;
+                } else {
+                    document.getElementById('label-f3-count').innerText = f1 < 5 ? `Bloqueado` : `Bloqueado (Falta ${5-f2} na F2)`;
+                    document.getElementById('btn-f3-v').disabled = true;
+                    document.getElementById('btn-f3-d').disabled = true;
+                }
+
+                document.getElementById("deck-selectors-panel").style.display = (state.game_type === "cards") ? "block" : "none";
+                document.getElementById("controls-dice").style.display = (state.game_type === "dice") ? "block" : "none";
+                document.getElementById("controls-time").style.display = (state.game_type === "time") ? "block" : "none";
+                document.getElementById("controls-never").style.display = (state.game_type === "never") ? "block" : "none";
+                
+                document.getElementById("btn-open-editor").style.display = (state.game_type === "cards") ? "block" : "none";
+
+                if (state.card && state.card.text) {
+                    document.getElementById('category-selection-screen').style.display = 'none';
+                    document.getElementById('card-editor-screen').style.display = 'none';
+                    document.getElementById('card-view-screen').style.display = 'block';
+                    
+                    document.getElementById('card-title').innerText = state.card.type;
+                    document.getElementById('card-text').innerText = state.card.text;
+
+                    let layout = document.getElementById('control-buttons-layout');
+                    if (state.card.fase_key === 'punishment') {
+                        layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
+                    } else {
+                        layout.innerHTML = `
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                                <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
+                                <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
+                            </div>
+                        `;
+                    }
+
+                    if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment') {
+                        currentCardDuration = state.card.duration;
+                        document.getElementById('timer-container').style.display = 'block';
+                        document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
+                        let m = Math.floor(currentCardDuration / 60); let s = currentCardDuration % 60;
+                        document.getElementById('timer-display').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                    } else {
+                        clearInterval(countdownInterval);
+                        document.getElementById('timer-container').style.display = 'none';
+                    }
+
+                    document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
+                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
+                } else {
+                    if(document.getElementById('card-editor-screen').style.display !== 'block') {
+                        document.getElementById('category-selection-screen').style.display = 'block';
+                    }
+                    document.getElementById('card-view-screen').style.display = 'none';
+                    clearInterval(countdownInterval);
+
+                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
+                    
+                    if (state.is_my_turn || state.mode === 'single') {
+                        document.getElementById('action-instruction').innerText = `Escolha sua dinâmica na fase liberada desejada:`;
+                        document.getElementById('end-game-btn').style.display = 'block';
+                    } else {
+                        document.getElementById('action-instruction').innerText = `${state.current_player_name} está decidindo seu destino...`;
+                        document.getElementById('end-game-btn').style.display = 'none';
+                    }
+                }
+            } else {
+                if (document.getElementById('login-screen').style.display === 'none' && document.getElementById('instruction-screen').style.display === 'none') {
+                    document.getElementById('game-screen').style.display = 'none';
+                    document.getElementById('lobby-screen').style.display = 'block';
+                    
+                    let container = document.getElementById('lobby-status-container');
+                    if(container && state.players_status){
+                        container.innerHTML = "";
+                        state.players_status.forEach(t => container.innerHTML += `<div>${t}</div>`);
+                    }
+                    
+                    let btn = document.getElementById('ready-btn');
+                    if(state.am_i_ready) { btn.disabled = true; btn.innerText = "Aguardando par... ✓"; }
+                }
+            }
+        }
+        socket.on('error', function(data) { alert(data.msg); });
+    </script>
+</body>
+</html>
