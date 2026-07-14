@@ -30,7 +30,7 @@ ORIGINAL_CARDS = {
                 "Olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente.",
                 "Se você pudesse ver {alvo} usando qualquer lingerie ou fantasia nova hoje, qual seria?",
                 "Qual foi a última fantasia que passou pela sua cabeça enquanto me via trocando de roupa?",
-                "Se you pudesse escolher apenas um lugar do corpo de {alvo} para beijar o resto da noite, qual seria?",
+                "Se você pudesse escolher apenas um lugar do corpo de {alvo} para beijar o resto da noite, qual seria?",
                 "Qual é a primeira coisa que você repara no visual de {alvo} quando ela se arruma para uma noite especial?",
                 "Se voltássemos no tempo, qual foi o momento exato em que você sentiu o maior tesão inicial por {alvo}?",
                 "Qual o elogio mais safado que você queria me fazer hoje, mas estava guardando para a hora do jogo?",
@@ -38,7 +38,7 @@ ORIGINAL_CARDS = {
             ],
             "M": [
                 "Diga para {alvo} o que {mandante} faz na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
-                "Qual é o seu maior fetiche visual? Diga para {alvo} o que ele veste ou faz que liga o seu modo ninfomaníaca na hora.",
+                "Qual é o seu maior fetiche visual? Diga para {alvo} o que ele veste ou faz que liga o seu mode ninfomaníaca na hora.",
                 "Diga para {alvo} se existe algum lugar público ou inusitado onde você ainda tem desejo de transar com ele.",
                 "Se você pudesse fazer um pedido proibido para {alvo} agora, sem julgamentos, qual seria?",
                 "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?",
@@ -98,7 +98,7 @@ ORIGINAL_CARDS = {
                 "SPOILER NA ROTINA: {mandante} ganhou a missão de tirar uma foto bem provocante e surpresa do seu próprio corpo (focando no decote, na lingerie ou no salto) e enviar para {alvo} no meio de um dia comum da semana para incendiar a rotina dele. 🤫🔥",
                 "CONVITE EM DETALHES: {mandante} deve mandar uma foto de uma lingerie nova ou de um salto no meio da semana com a seguinte mensagem para {alvo}: 'Quero usar isso com você na nossa próxima noite, se comporte para merecer'. 👠🔞",
                 "SEGREDO NO OUVIDO: {mandante} deve se aproximar de {alvo} e sussurrar no ouvido dele um elogio sincero e marcante sobre algo que ele fez recentemente e que te deu muito orgulho ou admiração. Termine com um abraço apertado.",
-                "MASSAGEM EXPRESS: {mandante}, peça para {alvo} relaxar os ombros. Faça uma massagem relaxante no pescoço e nos ombros dele por 1 minuto e meio para tirar toda a tensão do dia a dia.",
+                "MASSAGEM EXPRESS: {mandante}, peça para {alvo} relaxar os ombros. Faça uma massagem relaxante nos ombros, costas e glúteos dela por 2 minutos.",
                 "LINHA DO TEMPO: {mandante} deve olhar para {alvo} e contar qual foi a primeira impressão real que teve dele no primeiríssimo encontro de vocês, destacando o que fez você querer continuar conversando com ele.",
                 "O DESEJO DA SEMANA: {mandante} ganhou o direito de estipular um 'Vale-Desejo' para a semana. Pode ser uma janta especial, um filme que você quer muito assistir junta, ou um passeio. {alvo} deve concordar e planejar isso com você.",
                 "ADIVINHAÇÃO TÁTIL: {mandante} deve pedir para {alvo} fechar os olhos. Use a ponta dos seus dedos para desenhar uma palavra simples ou um formato de coração nas costas ou na palma da mão dele. Ele tem duas chances para adivinhar o que você escreveu.",
@@ -226,7 +226,7 @@ ORIGINAL_CARDS = {
                 "Quão intenso está o desejo de gozar hoje comparado com outras noites?",
                 "Qual a sensação na sua intimidade quando mudo o ângulo da penetração e foco inteiramente no seu clitóris?",
                 "O fetiche de continuar de salto alto durante a penetração real aumenta o seu nível de excitação corporal?",
-                "Você prefere chegando ao orgasmo antes com os brinquedos/preliminares ou quer tentar gozar junto comigo na penetração?",
+                "Você prefere chegar ao orgasmo antes com os brinquedos/preliminares ou quer tentar gozar junto comigo na penetração?",
                 "Se eu segurar seus pulsos ou puxar levemente o seu cabelo agora, isso acelera o seu clímax?"
             ],
             "A": [
@@ -247,7 +247,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
                 "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
                 "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
-                "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas.",
+                "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta las unhas pelas suas costas.",
                 "POSIÇÃO (O Trigo): {mandante}, deite {alvo} na cama com uma das pernas dobrada para cima. Penetre-a de lado de forma lenta e profunda, mudando o ritmo como ela pedir.",
                 "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada.",
                 "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
@@ -262,13 +262,13 @@ ORIGINAL_CARDS = {
                 "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
                 "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
                 "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai receber o controle, parando apenas no último segundo.",
-                "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assumu o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
+                "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
                 "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
                 "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
                 "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
                 "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
                 "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele.",
-                "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de coisas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
+                "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de costas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
                 "{mandante} deve prender os braços de {alvo} contra o colchão e ditar um ritmo acelerado e profundo por 1 minuto, sentando até o fim.",
                 "**MASTURBAÇÃO COM OS PÉS**: {alvo} deite de costas. {mandante} deve passar bastante gel ou óleo lubrificante nas **solas dos seus pés** e usá-los para envolver e masturbar o membro ereto dele por 2 minutos. Detalhe: você dita o ritmo usando apenas os pés.",
                 "COWBOY DOMINANTE: {mandante}, sente por cima de {alvo} usando sua lingerie mais sexy e seus saltos. Prenda as mãos dele no colchão e cavalgue com força, assumindo o controle total do prazer dele."
@@ -308,7 +308,7 @@ ORIGINAL_DICE = {
         ],
         "locais": [
             "na cama principal", "no tapete do quarto", "no chuveiro com água morna", 
-            "apoiados contra a parede do quarto", "na cadeira ou poltrona mais próxima", "em cima do lençol totalmente nus"
+            "apoiados contra a parede do quarto", "na cadeira ou poltrona mais próxima", "em cima del lençol totalmente nus"
         ]
     },
     "brinquedos_acessorios": {
@@ -350,7 +350,7 @@ ORIGINAL_CHALLENGES_TIME = [
     "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido dele por 45 segundos.",
     "{mandante} deve ficar de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
     "{mandante} deve acariciar lentamente a intimidade de {alvo} usando apenas a ponta das unhas por cima do tecido por 60 segundos. Não vale tirar a roupa!",
-    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e mordidinhas sem parar por 45 segundos.",
+    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e morderinhas sem parar por 45 segundos.",
     "{mandante} deve ficar por cima de {alvo} em conchinha e masturbá-la de forma firme por 60 segundos. Ela deve ditar o ritmo puxando os seus braços."
 ]
 
@@ -381,10 +381,10 @@ SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
 SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
 
 GAME_LABELS = {
-    "cards": "📄 Baralho de Cartas (Verdade/Desafio)",
-    "dice": "🎲 Dados Eróticos",
-    "time": "⏱️ Contra o Relógio (Resistência)",
-    "never": "🥂 Eu Nunca Picante (Bebidas)"
+    "cards": "Baralho de Cartas",
+    "dice": "Dados Eroticos",
+    "time": "Contra o Relogio",
+    "never": "Eu Nunca Picante"
 }
 
 game_state = {
@@ -421,18 +421,17 @@ def index():
 
 @socketio.on('join_game')
 def handle_join(data):
-    player_name = data.get('name', 'Anônimo').strip()
+    player_name = data.get('name', 'Anonimo').strip()
     gender = data.get('gender')
     mode = data.get('mode', 'separated')
     partner_name = data.get('partner_name', '').strip()
     game_type = data.get('game_type', 'cards')
     dice_category = data.get('dice_category', 'all')
     
-    # 🌟 ATUALIZAÇÃO IMEDIATA DO LOBBY SINCRO:
     if len(game_state["players"]) == 0 and mode == "separated":
         game_state["game_type"] = game_type
         game_state["dice_category"] = dice_category
-        game_state["last_chosen_by"] = f"🔥 {player_name} definiu: {GAME_LABELS.get(game_type, game_type)}"
+        game_state["last_chosen_by"] = f"{player_name} definiu: {GAME_LABELS.get(game_type, game_type)}"
         if game_type == "dice" and dice_category != "all":
             game_state["last_chosen_by"] += " (Focado)"
     
@@ -485,7 +484,7 @@ def handle_join(data):
                 game_state["rounds_played"][request.sid] = {"fase1": 0, "fase2": 0, "fase3": 0}
                 update_all_clients()
             else:
-                emit('error', {'msg': 'O casal já está na sala!'})
+                emit('error', {'msg': 'O casal ja esta na sala!'})
 
 @socketio.on('player_ready')
 def handle_ready():
@@ -543,9 +542,9 @@ def handle_draw(data):
         alvo_nome = game_state["single_player_names"][genero_alvo]
     else:
         if request.sid != game_state["current_player"]: return 
-        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        mandante_nome = game_state["players"][request.sid]["name"]
         alvo_nome = game_state["players"][game_state["target_player"]]["name"]
-        genero_mandante = game_state["players"][game_state["current_player"]]["gender"]
+        genero_mandante = game_state["players"][request.sid]["gender"]
 
     if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
         available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][tipo][k]]
@@ -561,8 +560,8 @@ def handle_draw(data):
         text_formatado = text_formatado.replace("{alvo}", alvo_nome).replace("{ALVO}", alvo_nome.upper())
         
         pontos_fase = {"fase1": 1, "fase2": 2, "fase3": 4}[fase]
-        fase_labels = {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}
-        tipo_label = "VERDADE 🤔" if tipo == "verdade" else "DESAFIO 😈"
+        fase_labels = {"fase1": "AQUECIMENTO", "fase2": "PRELIMINAR", "fase3": "O ATO"}
+        tipo_label = "VERDADE" if tipo == "verdade" else "DESAFIO"
         
         game_state["current_cards"] = {
             "fase_key": f"cards_{fase}_{tipo}",
@@ -586,7 +585,7 @@ def handle_roll_dice():
     else:
         if request.sid != game_state["current_player"]: return
         genero_alvo = game_state["players"][game_state["target_player"]]["gender"]
-        nome_mandante = game_state["players"][game_state["current_player"]]["name"]
+        nome_mandante = game_state["players"][request.sid]["name"]
         nome_alvo = game_state["players"][game_state["target_player"]]["name"]
 
     chosen_cat = game_state["dice_category"]
@@ -598,28 +597,28 @@ def handle_roll_dice():
         acao = random.choice(ORIGINAL_DICE["acao_corpo"]["acoes"])
         opcoes_validas = ORIGINAL_DICE["acao_corpo"]["corpo"]["A"] + ORIGINAL_DICE["acao_corpo"]["corpo"][genero_alvo]
         corpo = random.choice(opcoes_validas)
-        resultado = f"🎲 [AÇÃO & CORPO]\n\n👉 {nome_mandante} deve: {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo} por 45 segundos!"
+        resultado = f"[ACAO & CORPO]\n\n{nome_mandante} deve: {acao.upper()} -> {corpo.upper()} de {nome_alvo} por 45 segundos!"
     
     elif chosen_cat == "posicao_local":
         pos = random.choice(ORIGINAL_DICE["posicao_local"]["posicoes"])
         loc = random.choice(ORIGINAL_DICE["posicao_local"]["locais"])
-        resultado = f"🎲 [POSIÇÃO & LOCAL]\n\n👉 O casal deve iniciar ou simular a posição:\n⚡ {pos.upper()}\n📍 Local: {loc.upper()}!"
+        resultado = f"[POSICAO & LOCAL]\n\nO casal deve iniciar ou simular a posicao:\n{pos.upper()}\nLocal: {loc.upper()}!"
         
     elif chosen_cat == "brinquedos_acessorios":
         acao = random.choice(ORIGINAL_DICE["brinquedos_acessorios"]["acoes"])
         opcoes_validas = ORIGINAL_DICE["brinquedos_acessorios"]["foco"]["A"] + ORIGINAL_DICE["brinquedos_acessorios"]["foco"][genero_alvo]
         foco = random.choice(opcoes_validas)
-        resultado = f"🎲 [BRINQUEDOS & ACESSÓRIOS]\n\n👉 {nome_mandante} deve:\n⚡ {acao.upper()} ➡️ {foco.upper()} de {nome_alvo}."
+        resultado = f"[BRINQUEDOS & ACESSORIOS]\n\n{nome_mandante} deve:\n{acao.upper()} -> {foco.upper()} de {nome_alvo}."
         
     elif chosen_cat == "clima_intensidade":
         estilo = random.choice(ORIGINAL_DICE["clima_intensidade"]["estilos"])
         restricao = random.choice(ORIGINAL_DICE["clima_intensidade"]["restricoes"])
-        resultado = f"🎲 [CLIMA & RESTRIÇÃO]\n\n👉 Realizem as carícias da rodada com o clima:\n🔥 {estilo.upper()}\n⚠️ Regra: {restricao.upper()}!"
+        resultado = f"[CLIMA & RESTRICAO]\n\nRealizem as caricias da rodada com o clima:\n{estilo.upper()}\nRegra: {restricao.upper()}!"
 
     game_state["current_cards"] = {
         "fase_key": "dice",
         "real_fase": "fase2",
-        "type": "🎲 ROLAR DADOS ERÓTICOS",
+        "type": "DADOS EROTICOS",
         "text": resultado,
         "duration": 45 if game_state["dice_category"] == "acao_corpo" else 0,  
         "points": 2
@@ -641,7 +640,7 @@ def handle_draw_time():
         alvo_nome = game_state["single_player_names"][genero_alvo]
     else:
         if request.sid != game_state["current_player"]: return
-        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        mandante_nome = game_state["players"][request.sid]["name"]
         alvo_nome = game_state["players"][game_state["target_player"]]["name"]
 
     text = SESSION_CHALLENGES_TIME.pop(random.randint(0, len(SESSION_CHALLENGES_TIME) - 1))
@@ -650,7 +649,7 @@ def handle_draw_time():
     game_state["current_cards"] = {
         "fase_key": "time",
         "real_fase": "fase2",
-        "type": "⏱️ DESAFIO CONTRA O RELÓGIO",
+        "type": "DESAFIO CONTRA O RELOGIO",
         "text": text_formatado,
         "duration": discover_time(text),
         "points": 3
@@ -670,8 +669,8 @@ def handle_draw_never():
     game_state["current_cards"] = {
         "fase_key": "never",
         "real_fase": "fase1",
-        "type": "🥂 EU NUNCA PICANTE",
-        "text": f"{text}\n\n👉 Se você já fez isso (ou tem muita vontade de fazer com seu par), DE UM COLAÇO NA BEBIDA E CONFESSE!",
+        "type": "EU NUNCA PICANTE",
+        "text": f"{text}\n\nSe voce ja fez isso, DE UM GOLE NA BEBIDA E CONFESSE!",
         "duration": 0,
         "points": 1
     }
@@ -691,7 +690,7 @@ def handle_punishment():
         mandante_nome = game_state["single_player_names"][genero_mandante]
         alvo_nome = game_state["single_player_names"][genero_alvo]
     else:
-        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        mandante_nome = game_state["players"][request.sid]["name"]
         alvo_nome = game_state["players"][game_state["target_player"]]["name"]
 
     punish_text = SESSION_PUNISHMENTS.pop(random.randint(0, len(SESSION_PUNISHMENTS) - 1))
@@ -700,17 +699,17 @@ def handle_punishment():
     game_state["current_cards"] = {
         "fase_key": "punishment",
         "real_fase": "fase1",
-        "type": "🛑 CASTIGO COMPULSÓRIO",
-        "text": f"Você arregou e pulou a rodada!\nPara passar o turno, cumpra o seguinte castigo:\n\n{formatted_punish}",
+        "type": "CASTIGO COMPULSORIO",
+        "text": f"Voce pulou a rodada!\nCumpra o seguinte castigo:\n\n{formatted_punish}",
         "duration": 0,  
         "points": 0
     }
     update_all_clients()
 
+# 🌟 CORREÇÃO COMPLETA AQUI: Força a chamada da rota unificada de clients
 @socketio.on('request_cards_dataset')
 def handle_request_dataset():
-    # 🌟 Atualiza e espalha o last_chosen_by para os celulares que estão no lobby de espera
-    socketio.emit('game_update', game_state)
+    update_all_clients()
     emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
 
 @socketio.on('add_custom_card')
@@ -759,19 +758,19 @@ def handle_end_game():
         p2_pts = game_state["scores"].get(p_ids[1], 0) if len(p_ids) > 1 else 0
         
     if p1_pts > p2_pts:
-        vencedor = f"🏆 {p1_name.upper()} MANDOU NA NOITE!"
-        sub = f"Com {p1_pts} pontos contra {p2_pts} de {p2_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
+        vencedor = f"{p1_name.upper()} MANDOU NA NOITE!"
+        sub = f"Com {p1_pts} pontos contra {p2_pts} de {p2_name}. Fim de jogo!"
     elif p2_pts > p1_pts:
-        vencedor = f"🏆 {p2_name.upper()} MANDOU NA NOITE!"
-        sub = f"Com {p2_pts} pontos contra {p1_pts} de {p1_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
+        vencedor = f"{p2_name.upper()} MANDOU NA NOITE!"
+        sub = f"Com {p2_pts} pontos contra {p1_pts} de {p1_name}. Fim de jogo!"
     else:
-        vencedor = "⚖️ EMPATE ARDENTE!"
-        sub = f"Ambos terminaram com {p1_pts} pontos! Empate no prazer... Resolvam na cama quem vai pagar o desejo agora! 😉👅"
+        vencedor = "EMPATE ARDENTE!"
+        sub = f"Ambos terminaram com {p1_pts} pontos! Resolvam na cama quem ganha!"
         
     game_state["current_cards"] = {
         "fase_key": "game_over",
         "real_fase": "fase3",
-        "type": "🏁 FIM DE JOGO",
+        "type": "FIM DE JOGO",
         "text": f"{vencedor}\n\n{sub}",
         "duration": 0,
         "points": 0
@@ -829,6 +828,62 @@ def handle_next_turn(data):
             game_state["has_double_turn"] = random.random() < 0.15
             
         update_all_clients()
+
+def update_all_clients():
+    if game_state["play_mode"] == "single":
+        turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
+        score_text = f"📊 {game_state['single_player_names']['H']}: {game_state['scores']['H']} pts | {game_state['single_player_names']['M']}: {game_state['scores']['M']} pts"
+        
+        socketio.emit('game_update', {
+            'is_my_turn': True, 
+            'mode': 'single',
+            'game_type': game_state["game_type"],
+            'dice_category': game_state["dice_category"],
+            'current_player_name': turn_name,
+            'card': game_state["current_cards"],
+            'game_started': game_state["game_started"],
+            'game_over': game_state["game_over"],
+            'score_board': score_text,
+            'rounds_played': game_state["rounds_played"],
+            'is_double_active': game_state["has_double_turn"],
+            'last_chosen_by': game_state["last_chosen_by"]
+        })
+    else:
+        p_ids = list(game_state["players"].keys())
+        current_info = game_state["players"].get(game_state["current_player"], {"name": "Aguardando par..."})
+        
+        score_parts = []
+        for pid in p_ids:
+            p_name = game_state["players"][pid]["name"]
+            p_pts = game_state["scores"].get(pid, 0)
+            score_parts.append(f"{p_name}: {p_pts} pts")
+            
+        if not score_parts: score_parts.append("Aguardando conexoes...")
+        score_text = "📊 Placar: " + " | ".join(score_parts)
+
+        players_status = []
+        for pid in p_ids:
+            p = game_state["players"][pid]
+            r_label = "Pronto" if p["ready"] else "Aguardando..."
+            players_status.append(f"{p['name']}: {r_label}")
+
+        for uid in p_ids:
+            emit('game_update', {
+                'is_my_turn': (uid == game_state["current_player"]),
+                'mode': 'separated',
+                'game_type': game_state["game_type"],
+                'dice_category': game_state["dice_category"],
+                'current_player_name': current_info["name"],
+                'card': game_state["current_cards"],
+                'game_started': game_state["game_started"],
+                'game_over': game_state["game_over"],
+                'score_board': score_text,
+                'rounds_played': game_state["rounds_played"],
+                'players_status': players_status,
+                'am_i_ready': game_state["players"][uid]["ready"],
+                'is_double_active': game_state["has_double_turn"],
+                'last_chosen_by': game_state["last_chosen_by"]
+            }, room=uid)
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
