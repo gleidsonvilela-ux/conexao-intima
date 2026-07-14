@@ -285,6 +285,7 @@
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
 
+        // 🔥 FUNÇÕES DE CONTROLE DE CLIQUE TOTALMENTE AMARRADAS AS VARIÁVEIS INTERNAS:
         function setMode(mode) {
             selectedMode = mode;
             document.getElementById('mode-separated').classList.remove('active');
@@ -307,7 +308,9 @@
 
         function showInstructions() {
             myName = document.getElementById('username').value.trim();
-            if (!myName || !selectedGender) { alert("Configure seu nome e gênero!"); return; }
+            if (!myName) { alert("Por favor, digite o seu nome!"); return; }
+            if (!selectedGender) { alert("Por favor, selecione se você é Homem ou Mulher nos botões acima!"); return; }
+            
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('instruction-screen').style.display = 'block';
         }
@@ -385,56 +388,4 @@
         }
 
         function closeCardEditor() {
-            document.getElementById('card-editor-screen').style.display = 'none';
-            document.getElementById('category-selection-screen').style.display = 'block';
-        }
-
-        socket.on('receive_cards_dataset', function(data) {
-            serverCardsBackup = data.deck;
-            refreshEditorList();
-        });
-
-        function refreshEditorList() {
-            let phase = document.getElementById('editor-phase').value;
-            let type = document.getElementById('editor-type').value;
-            let listContainer = document.getElementById('editor-cards-list');
-            listContainer.innerHTML = "";
-
-            if (serverCardsBackup && serverCardsBackup[phase] && serverCardsBackup[phase][type]) {
-                let poolH = serverCardsBackup[phase][type]["H"] || [];
-                let poolM = serverCardsBackup[phase][type]["M"] || [];
-                let poolA = serverCardsBackup[phase][type]["A"] || [];
-
-                let viewerGender = (selectedMode === "single") ? currentSingleEditorActive : selectedGender;
-
-                if (viewerGender === "H") {
-                    poolM.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "M", phase, type, idx));
-                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
-                } else {
-                    poolH.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "H", phase, type, idx));
-                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
-                }
-
-                if(listContainer.innerHTML === "") {
-                    listContainer.innerHTML = `<div style='color:#666; font-size:12px; padding:10px;'>Nenhuma carta cadastrada neste filtro.</div>`;
-                }
-            }
-        }
-
-        function renderItemMarkup(container, text, origin, phase, type, idx) {
-            let label = origin === "H" ? "HOMEM" : (origin === "M" ? "MULHER" : "AMBOS");
-            container.innerHTML += `
-                <div class="card-list-item">
-                    <span style="text-align:left; line-height:1.4;">${text}</span>
-                    <div class="card-list-meta">
-                        <span class="tag-gender tag-${origin}">[${label}]</span>
-                        <button class="btn-delete-card" onclick="deleteCardFromServer('${phase}', '${type}', '${origin}', ${idx})">Excluir</button>
-                    </div>
-                </div>
-            `;
-        }
-
-        function addNewCardToArray() {
-            let txt = document.getElementById('new-card-text').value.trim();
-            if(!txt) { alert("Escreva o texto!"); return; }
-            let phase = document.
+            document.getElementById
