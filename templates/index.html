@@ -21,10 +21,6 @@
         button { background: #ff2a6d; color: white; font-weight: bold; cursor: pointer; touch-action: manipulation; }
         button:disabled { background: #222 !important; color: #555 !important; border: 1px solid #333 !important; cursor: not-allowed; opacity: 0.6; }
         
-        .dice-panel {
-            background: #1a0210; border: 2px dashed #8a2387; border-radius: 12px; padding: 15px; margin-bottom: 20px;
-        }
-        
         .instruction-box {
             background: #160209; border: 1px solid #ff2a6d; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;
         }
@@ -76,6 +72,11 @@
         .selector-btn.active { background: #ff2a6d; border-color: #ff2a6d; font-weight: bold; }
         .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
         
+        #sync-warning {
+            background: #2b0213; border: 1px solid #ff2a6d; border-radius: 8px; padding: 12px; margin: 15px 0;
+            font-size: 14px; color: #ffb7b2; font-weight: bold; text-align: center; box-shadow: 0 0 10px rgba(255,42,109,0.2);
+        }
+
         #timer-container { display: none; margin: 15px 0; background: #1a0209; border-radius: 8px; padding: 10px; border: 1px solid #ff2a6d;}
         #timer-display { font-size: 32px; font-weight: bold; color: #ff2a6d; font-family: monospace; }
         .timer-btn { background: #27ae60; margin-top: 5px; font-size: 14px; padding: 8px; }
@@ -102,6 +103,7 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
+        <!-- TELA 1: LOGIN E SELEÇÃO DE JOGOS -->
         <div id="login-screen">
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
@@ -115,6 +117,10 @@
             <input type="text" id="username" placeholder="">
             <input type="text" id="partnername" placeholder="" style="display: none;">
 
+            <!-- ABA DE INDICAÇÃO DO QUE O OUTRO ESCOLHEU -->
+            <div id="sync-warning" style="display: none;">Aguardando escolha do parceiro...</div>
+
+            <!-- CENTRAL DE JOGOS -->
             <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
             <select id="game-type" onchange="toggleGameSetup()">
                 <option value="cards">📄 Baralho de Cartas (Verdade/Desafio)</option>
@@ -137,6 +143,7 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
+        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -161,16 +168,19 @@
             <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
+        <!-- TELA DE LOBBY -->
         <div id="lobby-screen" style="display: none;">
             <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
             <div class="status-box" id="lobby-status-container"></div>
             <button id="ready-btn" onclick="setReady()" style="background: linear-gradient(90deg, #27ae60, #2ecc71)">Estou Pronto ✓</button>
         </div>
 
+        <!-- TELA DO JOGO PRINCIPAL -->
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
 
+            <!-- PAINEL DE SELEÇÃO -->
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
@@ -223,6 +233,7 @@
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
+            <!-- TELA DO EDITOR REAL -->
             <div id="card-editor-screen" class="editor-container" style="display: none;">
                 <div class="editor-header">
                     <h4 class="editor-title">🛠️ Editor de Baralho</h4>
@@ -258,6 +269,7 @@
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;"></div>
             </div>
 
+            <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
             <div id="card-view-screen" style="display: none;">
                 <div class="card-box" id="card-display">
                     <div class="card-type" id="card-title">DESAFIO</div>
@@ -278,23 +290,46 @@
     </div>
 
     <script>
-        const socket = io({ transports: ['websocket', 'polling'], upgrade: true, secure: true });
+        const socket = io({ 
+            transports: ['websocket', 'polling'], 
+            upgrade: true, 
+            secure: true,
+            reconnection: true,
+            reconnectionAttempts: Infinity,
+            reconnectionDelay: 1000
+        });
 
         let myName = "", selectedGender = "", selectedMode = "separated"; 
         let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
+        let localGameOverFlag = false; // 🔥 Nova variável local para travar resgastes após o fim de jogo
+
+        // ESCUTA ATIVA DE SINAL DE MINIMIZAÇÃO: Só reconecta se o jogo NÃO tiver acabado!
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag) {
+                let partnerName = document.getElementById('partnername').value.trim();
+                let gameType = document.getElementById('game-type').value;
+                let diceCategory = document.getElementById('dice-category').value;
+                socket.emit('join_game', { 
+                    name: myName, gender: selectedGender, mode: selectedMode, 
+                    partner_name: partnerName, game_type: gameType, dice_category: diceCategory
+                });
+            }
+        });
+
+        setInterval(() => {
+            if(document.getElementById('login-screen').style.display !== 'none' || localGameOverFlag) return;
+            socket.emit('request_cards_dataset');
+        }, 3000);
 
         function setMode(mode) {
             selectedMode = mode;
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
-            
             const pField = document.getElementById('partnername');
-            if(pField) {
-                pField.style.display = (mode === 'single') ? 'block' : 'none';
-            }
+            if(pField) pField.style.display = (mode === 'single') ? 'block' : 'none';
         }
 
         function setGender(gender) {
@@ -302,20 +337,15 @@
             document.getElementById('btn-H').classList.remove('active');
             document.getElementById('btn-M').classList.remove('active');
             const targetBtn = document.getElementById(`btn-${gender}`);
-            if(targetBtn) {
-                targetBtn.classList.add('active');
-            }
+            if(targetBtn) targetBtn.classList.add('active');
         }
 
         function toggleGameSetup() {
             const type = document.getElementById("game-type").value;
             const setupBox = document.getElementById("dice-category-setup");
-            if(setupBox) {
-                setupBox.style.display = (type === "dice") ? "block" : "none";
-            }
+            if(setupBox) setupBox.style.display = (type === "dice") ? "block" : "none";
         }
 
-        // 🔥 CORREÇÃO CRÍTICA: Removido os riscos de erro com campos vazios e reativado o clique do botão avançar!
         function showInstructions() {
             const uField = document.getElementById('username');
             myName = uField && uField.value ? uField.value.trim() : "";
@@ -334,14 +364,11 @@
             let diceCategory = document.getElementById('dice-category').value;
             
             document.getElementById('instruction-screen').style.display = 'none';
+            localGameOverFlag = false; // Garante reset ao iniciar
             
             socket.emit('join_game', { 
-                name: myName, 
-                gender: selectedGender, 
-                mode: selectedMode, 
-                partner_name: partnerName,
-                game_type: gameType,
-                dice_category: diceCategory
+                name: myName, gender: selectedGender, mode: selectedMode, 
+                partner_name: partnerName, game_type: gameType, dice_category: diceCategory
             });
         }
 
@@ -352,12 +379,11 @@
         function drawNever() { socket.emit('draw_never_question'); }
         function triggerPunishment() { socket.emit('trigger_punishment'); }
         function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
-        function endGame() { if(confirm("Deseja ver o resultado do jogo?")) socket.emit('end_game'); }
+        function endGame() { if(confirm("Deseja ver o resultado do jogo?")) { localGameOverFlag = true; socket.emit('end_game'); } }
 
         function openCardEditor() {
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-editor-screen').style.display = 'block';
-            
             let dropdown = document.getElementById('new-card-executor');
             if (selectedMode === "single") {
                 document.getElementById('editor-identity-panel').style.display = "block";
@@ -365,15 +391,9 @@
             } else {
                 document.getElementById('editor-identity-panel').style.display = "none";
                 if (selectedGender === "H") {
-                    dropdown.innerHTML = `
-                        <option value="M">A Mulher executa</option>
-                        <option value="A">Ambos podem executar</option>
-                    `;
+                    dropdown.innerHTML = `<option value="M">A Mulher executa</option><option value="A">Ambos podem executar</option>`;
                 } else {
-                    dropdown.innerHTML = `
-                        <option value="H">O Homem executa</option>
-                        <option value="A">Ambos podem executar</option>
-                    `;
+                    dropdown.innerHTML = `<option value="H">O Homem executa</option><option value="A">Ambos podem executar</option>`;
                 }
             }
             socket.emit('request_cards_dataset'); 
@@ -387,15 +407,9 @@
 
             let dropdown = document.getElementById('new-card-executor');
             if(gender === "H") {
-                dropdown.innerHTML = `
-                    <option value="M">A Mulher executa</option>
-                    <option value="A">Ambos podem executar</option>
-                `;
+                dropdown.innerHTML = `<option value="M">A Mulher executa</option><option value="A">Ambos podem executar</option>`;
             } else {
-                dropdown.innerHTML = `
-                    <option value="H">O Homem executa</option>
-                    <option value="A">Ambos podem executar</option>
-                `;
+                dropdown.innerHTML = `<option value="H">O Homem executa</option><option value="A">Ambos podem executar</option>`;
             }
             refreshEditorList();
         }
@@ -430,7 +444,6 @@
                     poolH.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "H", phase, type, idx));
                     poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
                 }
-
                 if(listContainer.innerHTML === "") {
                     listContainer.innerHTML = `<div style='color:#666; font-size:12px; padding:10px;'>Nenhuma carta cadastrada neste filtro.</div>`;
                 }
@@ -456,7 +469,6 @@
             let phase = document.getElementById('editor-phase').value;
             let type = document.getElementById('editor-type').value;
             let exec = document.getElementById('new-card-executor').value; 
-            
             socket.emit('add_custom_card', { phase: phase, type: type, executor: exec, text: txt });
             document.getElementById('new-card-text').value = "";
         }
@@ -507,6 +519,19 @@
 
         function renderGameState(state) {
             document.getElementById('live-score-board').innerText = state.score_board;
+            
+            // 🔥 Se o servidor avisar que o jogo acabou, força a trava local de segurança
+            if (state.game_over) {
+                localGameOverFlag = true;
+            }
+
+            const warningBox = document.getElementById('sync-warning');
+            if (state.last_chosen_by && selectedMode === "separated" && !state.game_started) {
+                warningBox.innerText = state.last_chosen_by;
+                warningBox.style.display = 'block';
+            } else {
+                warningBox.style.display = 'none';
+            }
 
             if (state.game_started) {
                 document.getElementById('lobby-screen').style.display = 'none';
@@ -516,19 +541,15 @@
                 let activeGender = (state.mode === 'single') ? (state.current_player_name === state.score_board.split('|')[0].replace('📊','').split(':')[0].trim() ? 'H' : 'M') : selectedGender;
                 
                 let f1 = 0, f2 = 0;
-                if(rounds){
+                if(rounds && rounds[activeGender]){
+                    f1 = rounds[activeGender]["fase1"] || 0;
+                    f2 = rounds[activeGender]["fase2"] || 0;
+                } else if (rounds) {
                     let pKeys = Object.keys(rounds);
-                    pKeys.forEach(k => {
-                        if(state.mode === 'single'){
-                           f1 = rounds[activeGender]["fase1"];
-                           f2 = rounds[activeGender]["fase2"];
-                        } else {
-                           if(state.is_my_turn) {
-                               f1 = rounds[k]["fase1"];
-                               f2 = rounds[k]["fase2"];
-                           }
-                        }
-                    });
+                    if(pKeys.length > 0 && state.is_my_turn) {
+                        f1 = rounds[socket.id] ? (rounds[socket.id]["fase1"] || 0) : 0;
+                        f2 = rounds[socket.id] ? (rounds[socket.id]["fase2"] || 0) : 0;
+                    }
                 }
 
                 document.getElementById('label-f1-count').innerText = `Seu progresso: ${f1}/5 cumpridas`;
@@ -557,7 +578,6 @@
                 document.getElementById("controls-dice").style.display = (state.game_type === "dice") ? "block" : "none";
                 document.getElementById("controls-time").style.display = (state.game_type === "time") ? "block" : "none";
                 document.getElementById("controls-never").style.display = (state.game_type === "never") ? "block" : "none";
-                
                 document.getElementById("btn-open-editor").style.display = (state.game_type === "cards") ? "block" : "none";
 
                 if (state.card && state.card.text) {
@@ -571,6 +591,9 @@
                     let layout = document.getElementById('control-buttons-layout');
                     if (state.card.fase_key === 'punishment') {
                         layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
+                    } else if (state.card.fase_key === 'game_over') {
+                        // Trava visual de fim de jogo para não exibir botões de turno
+                        layout.innerHTML = `<button class="btn-success" style="background: linear-gradient(90deg, #2c3e50, #3498db);" onclick="window.location.reload()">🔄 Jogar Novamente</button>`;
                     } else {
                         layout.innerHTML = `
                             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
@@ -580,7 +603,7 @@
                         `;
                     }
 
-                    if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment') {
+                    if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment' && state.card.fase_key !== 'game_over') {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
                         document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
@@ -591,8 +614,9 @@
                         document.getElementById('timer-container').style.display = 'none';
                     }
 
-                    document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
-                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
+                    // Se for tela de fim de jogo, permite que ambos vejam as ações finais
+                    document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn || state.card.fase_key === 'game_over') ? 'block' : 'none';
+                    document.getElementById('turn-text').innerText = state.card.fase_key === 'game_over' ? "🏁 NOITE CONCLUÍDA" : `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                 } else {
                     if(document.getElementById('card-editor-screen').style.display !== 'block') {
                         document.getElementById('category-selection-screen').style.display = 'block';
