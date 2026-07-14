@@ -421,4 +421,415 @@ def index():
 
 @socketio.on('join_game')
 def handle_join(data):
-    player_name = data.get('name', 'An
+    player_name = data.get('name', 'Anônimo').strip()
+    gender = data.get('gender')
+    mode = data.get('mode', 'separated')
+    partner_name = data.get('partner_name', '').strip()
+    game_type = data.get('game_type', 'cards')
+    dice_category = data.get('dice_category', 'all')
+    
+    # 🌟 ATUALIZAÇÃO IMEDIATA DO LOBBY SINCRO:
+    if len(game_state["players"]) == 0 and mode == "separated":
+        game_state["game_type"] = game_type
+        game_state["dice_category"] = dice_category
+        game_state["last_chosen_by"] = f"🔥 {player_name} definiu: {GAME_LABELS.get(game_type, game_type)}"
+        if game_type == "dice" and dice_category != "all":
+            game_state["last_chosen_by"] += " (Focado)"
+    
+    game_state["play_mode"] = mode
+
+    if mode == "single":
+        game_state["game_type"] = game_type
+        game_state["dice_category"] = dice_category
+        game_state["game_started"] = True
+        game_state["game_over"] = False
+        game_state["single_player_names"] = {
+            "H": player_name if gender == "H" else (partner_name if partner_name else "Homem"),
+            "M": player_name if gender == "M" else (partner_name if partner_name else "Mulher")
+        }
+        game_state["single_turn_gender"] = gender
+        game_state["current_cards"] = {}
+        game_state["scores"] = {"H": 0, "M": 0}
+        game_state["rounds_played"] = {
+            "H": {"fase1": 0, "fase2": 0, "fase3": 0},
+            "M": {"fase1": 0, "fase2": 0, "fase3": 0}
+        }
+        game_state["has_double_turn"] = False
+        
+        socketio.emit('start_roulette_animation', {
+            'winner_id': request.sid,
+            'winner_name': game_state["single_player_names"][gender],
+            'is_double': False
+        })
+        update_all_clients()
+    else:
+        existing_pid = None
+        for pid, p in game_state["players"].items():
+            if p["name"] == player_name and p["gender"] == gender:
+                existing_pid = pid
+                break
+
+        if existing_pid:
+            game_state["players"][request.sid] = game_state["players"].pop(existing_pid)
+            if game_state["current_player"] == existing_pid: game_state["current_player"] = request.sid
+            if game_state["target_player"] == existing_pid: game_state["target_player"] = request.sid
+            if existing_pid in game_state["scores"]:
+                game_state["scores"][request.sid] = game_state["scores"].pop(existing_pid)
+            if existing_pid in game_state["rounds_played"]:
+                game_state["rounds_played"][request.sid] = game_state["rounds_played"].pop(existing_pid)
+            update_all_clients()
+        else:
+            if len(game_state["players"]) < 2:
+                game_state["players"][request.sid] = {"name": player_name, "gender": gender, "ready": False}
+                game_state["scores"][request.sid] = 0
+                game_state["rounds_played"][request.sid] = {"fase1": 0, "fase2": 0, "fase3": 0}
+                update_all_clients()
+            else:
+                emit('error', {'msg': 'O casal já está na sala!'})
+
+@socketio.on('player_ready')
+def handle_ready():
+    global SESSION_CARDS, SESSION_DICE, SESSION_NEVER, SESSION_CHALLENGES_TIME
+    if game_state["play_mode"] == "single": return
+    
+    if request.sid in game_state["players"]:
+        game_state["players"][request.sid]["ready"] = True
+        p_ids = list(game_state["players"].keys())
+        
+        if len(p_ids) == 2 and all(game_state["players"][uid]["ready"] for uid in p_ids):
+            game_state["game_started"] = True
+            game_state["game_over"] = False
+            
+            SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
+            SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
+            SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
+            SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
+            game_state["current_cards"] = {}
+            game_state["has_double_turn"] = False
+            
+            for uid in p_ids: 
+                game_state["scores"][uid] = 0
+                game_state["rounds_played"][uid] = {"fase1": 0, "fase2": 0, "fase3": 0}
+            
+            random.shuffle(p_ids)
+            game_state["current_player"] = p_ids[0]
+            game_state["target_player"] = p_ids[1]
+            
+            is_double = random.random() < 0.15
+            game_state["has_double_turn"] = is_double
+            
+            socketio.emit('start_roulette_animation', {
+                'winner_id': game_state["current_player"],
+                'winner_name': game_state["players"][game_state["current_player"]]["name"],
+                'is_double': is_double
+            })
+            update_all_clients()
+            return
+            
+        update_all_clients()
+
+@socketio.on('draw_card')
+def handle_draw(data):
+    if not game_state["game_started"] or game_state["game_over"]: return
+    fase = data.get('fase')
+    tipo = data.get('type') 
+    
+    if game_state["game_type"] != "cards": return
+
+    if game_state["play_mode"] == "single":
+        genero_mandante = game_state["single_turn_gender"]
+        genero_alvo = "M" if genero_mandante == "H" else "H"
+        mandante_nome = game_state["single_player_names"][genero_mandante]
+        alvo_nome = game_state["single_player_names"][genero_alvo]
+    else:
+        if request.sid != game_state["current_player"]: return 
+        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
+        genero_mandante = game_state["players"][game_state["current_player"]]["gender"]
+
+    if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
+        available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][tipo][k]]
+        
+        if not available_pools:
+            SESSION_CARDS[fase][tipo] = copy.deepcopy(ORIGINAL_CARDS[fase][tipo])
+            available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][tipo][k]]
+            
+        chosen_pool = random.choice(available_pools)
+        text = SESSION_CARDS[fase][tipo][chosen_pool].pop(random.randint(0, len(SESSION_CARDS[fase][tipo][chosen_pool]) - 1))
+        
+        text_formatado = text.replace("{mandante}", mandante_nome).replace("{MANDANTE}", mandante_nome.upper())
+        text_formatado = text_formatado.replace("{alvo}", alvo_nome).replace("{ALVO}", alvo_nome.upper())
+        
+        pontos_fase = {"fase1": 1, "fase2": 2, "fase3": 4}[fase]
+        fase_labels = {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}
+        tipo_label = "VERDADE 🤔" if tipo == "verdade" else "DESAFIO 😈"
+        
+        game_state["current_cards"] = {
+            "fase_key": f"cards_{fase}_{tipo}",
+            "real_fase": fase,
+            "type": f"{fase_labels[fase]} - {tipo_label}", 
+            "text": text_formatado,
+            "duration": discover_time(text),
+            "points": pontos_fase
+        }
+        update_all_clients()
+
+@socketio.on('roll_dice')
+def handle_roll_dice():
+    if not game_state["game_started"] or game_state["game_over"]: return
+    
+    if game_state["play_mode"] == "single":
+        genero_mandante = game_state["single_turn_gender"]
+        genero_alvo = "M" if genero_mandante == "H" else "H"
+        nome_mandante = game_state["single_player_names"][genero_mandante]
+        nome_alvo = game_state["single_player_names"][genero_alvo]
+    else:
+        if request.sid != game_state["current_player"]: return
+        genero_alvo = game_state["players"][game_state["target_player"]]["gender"]
+        nome_mandante = game_state["players"][game_state["current_player"]]["name"]
+        nome_alvo = game_state["players"][game_state["target_player"]]["name"]
+
+    chosen_cat = game_state["dice_category"]
+    if chosen_cat == "all":
+        chosen_cat = random.choice(["acao_corpo", "posicao_local", "brinquedos_acessorios", "clima_intensidade"])
+
+    resultado = ""
+    if chosen_cat == "acao_corpo":
+        acao = random.choice(ORIGINAL_DICE["acao_corpo"]["acoes"])
+        opcoes_validas = ORIGINAL_DICE["acao_corpo"]["corpo"]["A"] + ORIGINAL_DICE["acao_corpo"]["corpo"][genero_alvo]
+        corpo = random.choice(opcoes_validas)
+        resultado = f"🎲 [AÇÃO & CORPO]\n\n👉 {nome_mandante} deve: {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo} por 45 segundos!"
+    
+    elif chosen_cat == "posicao_local":
+        pos = random.choice(ORIGINAL_DICE["posicao_local"]["posicoes"])
+        loc = random.choice(ORIGINAL_DICE["posicao_local"]["locais"])
+        resultado = f"🎲 [POSIÇÃO & LOCAL]\n\n👉 O casal deve iniciar ou simular a posição:\n⚡ {pos.upper()}\n📍 Local: {loc.upper()}!"
+        
+    elif chosen_cat == "brinquedos_acessorios":
+        acao = random.choice(ORIGINAL_DICE["brinquedos_acessorios"]["acoes"])
+        opcoes_validas = ORIGINAL_DICE["brinquedos_acessorios"]["foco"]["A"] + ORIGINAL_DICE["brinquedos_acessorios"]["foco"][genero_alvo]
+        foco = random.choice(opcoes_validas)
+        resultado = f"🎲 [BRINQUEDOS & ACESSÓRIOS]\n\n👉 {nome_mandante} deve:\n⚡ {acao.upper()} ➡️ {foco.upper()} de {nome_alvo}."
+        
+    elif chosen_cat == "clima_intensidade":
+        estilo = random.choice(ORIGINAL_DICE["clima_intensidade"]["estilos"])
+        restricao = random.choice(ORIGINAL_DICE["clima_intensidade"]["restricoes"])
+        resultado = f"🎲 [CLIMA & RESTRIÇÃO]\n\n👉 Realizem as carícias da rodada com o clima:\n🔥 {estilo.upper()}\n⚠️ Regra: {restricao.upper()}!"
+
+    game_state["current_cards"] = {
+        "fase_key": "dice",
+        "real_fase": "fase2",
+        "type": "🎲 ROLAR DADOS ERÓTICOS",
+        "text": resultado,
+        "duration": 45 if game_state["dice_category"] == "acao_corpo" else 0,  
+        "points": 2
+    }
+    update_all_clients()
+
+@socketio.on('draw_time_challenge')
+def handle_draw_time():
+    if not game_state["game_started"] or game_state["game_over"]: return
+    global SESSION_CHALLENGES_TIME
+    
+    if not SESSION_CHALLENGES_TIME:
+        SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
+        
+    if game_state["play_mode"] == "single":
+        genero_mandante = game_state["single_turn_gender"]
+        genero_alvo = "M" if genero_mandante == "H" else "H"
+        mandante_nome = game_state["single_player_names"][genero_mandante]
+        alvo_nome = game_state["single_player_names"][genero_alvo]
+    else:
+        if request.sid != game_state["current_player"]: return
+        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
+
+    text = SESSION_CHALLENGES_TIME.pop(random.randint(0, len(SESSION_CHALLENGES_TIME) - 1))
+    text_formatado = text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
+    
+    game_state["current_cards"] = {
+        "fase_key": "time",
+        "real_fase": "fase2",
+        "type": "⏱️ DESAFIO CONTRA O RELÓGIO",
+        "text": text_formatado,
+        "duration": discover_time(text),
+        "points": 3
+    }
+    update_all_clients()
+
+@socketio.on('draw_never_question')
+def handle_draw_never():
+    if not game_state["game_started"] or game_state["game_over"]: return
+    global SESSION_NEVER
+    
+    if not SESSION_NEVER:
+        SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
+
+    text = SESSION_NEVER.pop(random.randint(0, len(SESSION_NEVER) - 1))
+    
+    game_state["current_cards"] = {
+        "fase_key": "never",
+        "real_fase": "fase1",
+        "type": "🥂 EU NUNCA PICANTE",
+        "text": f"{text}\n\n👉 Se você já fez isso (ou tem muita vontade de fazer com seu par), DE UM COLAÇO NA BEBIDA E CONFESSE!",
+        "duration": 0,
+        "points": 1
+    }
+    update_all_clients()
+
+@socketio.on('trigger_punishment')
+def handle_punishment():
+    if not game_state["game_started"] or game_state["game_over"]: return
+    global SESSION_PUNISHMENTS
+    
+    if not SESSION_PUNISHMENTS:
+        SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
+        
+    if game_state["play_mode"] == "single":
+        genero_mandante = game_state["single_turn_gender"]
+        genero_alvo = "M" if genero_mandante == "H" else "H"
+        mandante_nome = game_state["single_player_names"][genero_mandante]
+        alvo_nome = game_state["single_player_names"][genero_alvo]
+    else:
+        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
+
+    punish_text = SESSION_PUNISHMENTS.pop(random.randint(0, len(SESSION_PUNISHMENTS) - 1))
+    formatted_punish = punish_text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
+    
+    game_state["current_cards"] = {
+        "fase_key": "punishment",
+        "real_fase": "fase1",
+        "type": "🛑 CASTIGO COMPULSÓRIO",
+        "text": f"Você arregou e pulou a rodada!\nPara passar o turno, cumpra o seguinte castigo:\n\n{formatted_punish}",
+        "duration": 0,  
+        "points": 0
+    }
+    update_all_clients()
+
+@socketio.on('request_cards_dataset')
+def handle_request_dataset():
+    # 🌟 Atualiza e espalha o last_chosen_by para os celulares que estão no lobby de espera
+    socketio.emit('game_update', game_state)
+    emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
+
+@socketio.on('add_custom_card')
+def handle_add_custom(data):
+    fase = data.get('phase')
+    tipo = data.get('type')
+    executor = data.get('executor')
+    text = data.get('text', '').strip()
+    
+    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and executor in ['H', 'M', 'A'] and text:
+        ORIGINAL_CARDS[fase][tipo][executor].append(text)
+        if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
+            SESSION_CARDS[fase][tipo][executor].append(text)
+        handle_request_dataset()
+
+@socketio.on('delete_custom_card')
+def handle_delete_custom(data):
+    fase = data.get('phase')
+    tipo = data.get('type')
+    origin = data.get('origin')
+    idx = data.get('index')
+    
+    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and origin in ['H', 'M', 'A']:
+        try:
+            removed = ORIGINAL_CARDS[fase][tipo][origin].pop(idx)
+            if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase] and removed in SESSION_CARDS[fase][tipo][origin]:
+                SESSION_CARDS[fase][tipo][origin].remove(removed)
+            handle_request_dataset()
+        except IndexError: pass
+            
+@socketio.on('end_game')
+def handle_end_game():
+    if not game_state["game_started"]: return
+    game_state["game_over"] = True
+    
+    if game_state["play_mode"] == "single":
+        p1_name = game_state["single_player_names"]["H"]
+        p2_name = game_state["single_player_names"]["M"]
+        p1_pts = game_state["scores"]["H"]
+        p2_pts = game_state["scores"]["M"]
+    else:
+        p_ids = list(game_state["players"].keys())
+        p1_name = game_state["players"][p_ids[0]]["name"]
+        p2_name = game_state["players"][p_ids[1]]["name"] if len(p_ids) > 1 else "Parceiro"
+        p1_pts = game_state["scores"].get(p_ids[0], 0)
+        p2_pts = game_state["scores"].get(p_ids[1], 0) if len(p_ids) > 1 else 0
+        
+    if p1_pts > p2_pts:
+        vencedor = f"🏆 {p1_name.upper()} MANDOU NA NOITE!"
+        sub = f"Com {p1_pts} pontos contra {p2_pts} de {p2_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
+    elif p2_pts > p1_pts:
+        vencedor = f"🏆 {p2_name.upper()} MANDOU NA NOITE!"
+        sub = f"Com {p2_pts} pontos contra {p1_pts} de {p1_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
+    else:
+        vencedor = "⚖️ EMPATE ARDENTE!"
+        sub = f"Ambos terminaram com {p1_pts} pontos! Empate no prazer... Resolvam na cama quem vai pagar o desejo agora! 😉👅"
+        
+    game_state["current_cards"] = {
+        "fase_key": "game_over",
+        "real_fase": "fase3",
+        "type": "🏁 FIM DE JOGO",
+        "text": f"{vencedor}\n\n{sub}",
+        "duration": 0,
+        "points": 0
+    }
+    update_all_clients()
+
+@socketio.on('change_category')
+def handle_change_category():
+    if not game_state["game_started"]: return
+    if game_state["play_mode"] != "single" and request.sid != game_state["current_player"]: return
+    game_state["current_cards"] = {}
+    update_all_clients()
+
+@socketio.on('start_synced_timer')
+def handle_start_timer(data):
+    socketio.emit('trigger_visual_timer', {'duration': data.get('duration')})
+
+@socketio.on('next_turn')
+def handle_next_turn(data):
+    if not game_state["game_started"] or game_state["game_over"]: return
+    executed = data.get('executed', False)
+    points_to_add = game_state["current_cards"].get('points', 0) if executed else 0
+    
+    fase_atual = game_state["current_cards"].get('real_fase', 'fase1')
+    if "cards_" in game_state["current_cards"].get('fase_key', ''):
+        fase_atual = game_state["current_cards"]["real_fase"]
+
+    if game_state["play_mode"] == "single":
+        gen_m = game_state["single_turn_gender"]
+        game_state["scores"][gen_m] += points_to_add
+        if executed:
+            game_state["rounds_played"][gen_m][fase_atual] = game_state["rounds_played"][gen_m].get(fase_atual, 0) + 1
+        
+        if game_state["has_double_turn"]:
+            game_state["has_double_turn"] = False 
+        else:
+            game_state["single_turn_gender"] = "M" if gen_m == "H" else "H"
+            
+        game_state["has_double_turn"] = random.random() < 0.15
+        game_state["current_cards"] = {}
+        update_all_clients()
+    else:
+        if request.sid != game_state["current_player"]: return
+        game_state["scores"][request.sid] += points_to_add
+        if executed:
+            game_state["rounds_played"][request.sid][fase_atual] = game_state["rounds_played"][request.sid].get(fase_atual, 0) + 1
+        
+        if game_state["has_double_turn"]:
+            game_state["has_double_turn"] = False 
+            game_state["current_cards"] = {}
+        else:
+            p_ids = list(game_state["players"].keys())
+            game_state["current_player"], game_state["target_player"] = game_state["target_player"], game_state["current_player"]
+            game_state["current_cards"] = {}
+            game_state["has_double_turn"] = random.random() < 0.15
+            
+        update_all_clients()
+
+if __name__ == '__main__':
+    port = int(os.environ.get("PORT", 5000))
+    socketio.run(app, host='0.0.0.0', port=port)
