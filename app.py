@@ -1,864 +1,632 @@
-import eventlet
-eventlet.monkey_patch()
-
-import os
-from flask import Flask, render_template, request
-from flask_socketio import SocketIO, emit
-import random
-import copy
-import re
-
-app = Flask(__name__)
-app.config['SECRET_KEY'] = 'conexao_intima_secreta_2026_prod'
-
-socketio = SocketIO(
-    app, 
-    cors_allowed_origins="*", 
-    async_mode='eventlet', 
-    transports=['websocket', 'polling'],
-    ping_timeout=60, 
-    ping_interval=25
-)
-
-# 📝 BANCO DE DADOS INTEGRALMENTE RECHEADO COM TODAS AS CARTAS, FETICHES E JOGOS SEPARADOS
-ORIGINAL_CARDS = {
-    "fase1": {
-        "verdade": {
-            "H": [
-                "DE 0 A 10, quão tarado {mandante} está se sentindo agora e o que faria você chegar ao 10?",
-                "Qual foi o pensamento mais safado que {mandante} teve com {alvo} hoje enquanto pensava na vida?",
-                "Diga para {alvo} o que você prefere: ver ela totalmente nua ou de salto alto e calcinha fio-dental com fenda?",
-                "Olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente.",
-                "Se você pudesse ver {alvo} usando qualquer lingerie ou fantasia nova hoje, qual seria?",
-                "Qual foi a última fantasia que passou pela sua cabeça enquanto me via trocando de roupa?",
-                "Se você pudesse escolher apenas um lugar do corpo de {alvo} para beijar o resto da noite, qual seria?",
-                "Qual é a primeira coisa que você repara no visual de {alvo} quando ela se arruma para uma noite especial?",
-                "Se voltássemos no tempo, qual foi o momento exato em que você sentiu o maior tesão inicial por {alvo}?",
-                "Qual o elogio mais safado que você queria me fazer hoje, mas estava guardando para a hora do jogo?",
-                "REVELAÇÃO DE DETALHES: {mandante}, olhe bem para o visual que {alvo} escolheu para hoje e diga quais são os 3 detalhes (na roupa, no cabelo, nos acessórios ou no perfume) que você achou mais fascinantes e atraentes nela."
-            ],
-            "M": [
-                "Diga para {alvo} o que {mandante} faz na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
-                "Qual é o seu maior fetiche visual? Diga para {alvo} o que ele veste ou faz que liga o seu modo ninfomaníaca na hora.",
-                "Diga para {alvo} se existe algum lugar público ou inusitado onde você ainda tem desejo de transar com ele.",
-                "Se você pudesse fazer um pedido proibido para {alvo} agora, sem julgamentos, qual seria?",
-                "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?",
-                "Qual das roupas ou estilos de {alvo} deixa você com mais pensamentos pecaminosos quando o olha?",
-                "Se você pudesse mandar {alvo} usar apenas uma peça de roupa específica agora, o que seria?",
-                "Qual carinho ou toque sutil que eu te faço no dia a dia que mais te deixa com segundas intenções?",
-                "Se eu te desse o controle para escolher a lingerie da nossa próxima noite, qual modelo ou cor você pediria?",
-                "PERGUNTA DE CONEXÃO: {mandante} deve perguntar para {alvo}: 'Se pudéssemos largar tudo e fazer uma viagem surpresa de 3 dias para qualquer lugar do mundo na próxima semana, para onde você me levaria e por quê?'."
-            ],
-            "A": [
-                "Qual lingerie ou roupa que o outro usou que você nunca esqueceu o tesão que sentiu?",
-                "Se você pudesse descrever o outro na cama usando apenas três palavras bem obscenas, quais seriam?",
-                "Qual música ou ritmo combina perfeitamente com o clima que vocês querem criar na Fase 3 hoje?",
-                "Qual foi o sonho erótico mais marcante ou bizarro que você já teve envolvendo o outro?",
-                "Diga uma coisa que o outro faz com os lábios ou com a língua que te desmonta por inteiro."
-            ]
-        },
-        "desafio": {
-            "H": [
-                "{mandante}, tire a sua camisa de forma bem lenta, fazendo uma pose provocante só para {alvo}.",
-                "{mandante}, chupe e morda o lóbulo da orelha de {alvo} enquanto sussurra a coisa mais suja que quer fazer com ela hoje.",
-                "{mandante}, venha por trás de {alvo}, puxe o corpo dela contra o seu e aperte os seios dela por cima da roupa com firmeza.",
-                "{mandante} deve dar 3 beijos demorados na virilha de {alvo} por cima da calcinha/lingerie.",
-                "{mandante}, puxe {alvo} delicadamente pelo quadril, olhe bem fundo nos olhos dela e sussurre qual lingerie você quer ver ela usando mais tarde.",
-                "{mandante} deve dar uma sequência de beijos lentos e molhados descendo pelo pescoço de {alvo} até a linha da clavícula, parando bem na borda do decote.",
-                "{mandante}, use a ponta dos seus dedos para fazer um carinho leve na parte interna das coxas de {alvo} por cima da roupa por 1 minuto.",
-                "{mandante}, observe bem a lingerie e o salto que {alvo} está usando agora e descreva em 3 frases bem safadas o que você quer fazer com ela quando a fase 3 chegar.",
-                "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela.",
-                "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as mãos dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
-                "ADORADOR DE LINGERIE: {mandante} deve fazer {alvo} dar uma volta lenta na sua frente mostrando o visual. Em seguida, dê um beijo cinematográfico nela, aperte a bunda dela com vontade por cima da lingerie e diga o quanto ela está gostosa.",
-                "MASSAGEM DE AQUECIMENTO: {alvo} deite de bruços. {mandante} deve usar um hidratante ou óleo para fazer uma massagem relaxante nos ombros, costas e glúteos dela por 2 minutos.",
-                "PEGADA DE IMPACTO: {mandante} deve enviar uma mensagem de voz (áudio) no meio da semana com o tom de voz bem grave e sussurrado, descrevendo exatamente como vai puxar o cabelo, segurar os braços e dominar o corpo de {alvo} no próximo final de semana. 🎙️🔥",
-                "SURPRESA NO BANHO: Em um dia da semana à noite, {mandante} deve enviar uma foto saindo do banho, com a toalha amarrada na cintura e o corpo ainda molhado, atiçando {alvo} e dizendo qual a primeira coisa ousada que vai fazer quando a encontrar. 🚿😏",
-                "ÁUDIO PROIBIDO: {mandante} deve mandar um áudio de madrugada no meio da semana contando qual fetiche ou posição do jogo de hoje ficou gravado na mente dele e que ele não está conseguindo parar de pensar. 🌌👅",
-                "OLHAR DE CUMPLICIDADE: {mandante}, sente-se de frente para {alvo} e segure as mãos dela. Vocês devem ficar 1 minuto olhando fixamente nos olhos um do outro sem falar absolutamente nenhuma palavra e sem rir. Quem quebrar o silêncio primeiro paga prenda decidida pelo par.",
-                "VALE-MASSAGEM NO PÉ: {mandante} deve tirar 2 minutos agora para fazer uma massagem relaxante e caprichada nos pés de {alvo} usando um hidratante. Capriche nos movimentos para ela relaxar e entrar no clima.",
-                "MOMENTO DJ da NOITE: {mandante} ganhou o direito de escolher a próxima música que vai tocar no quarto. Escolha aquela que você sente que combina perfeitamente com a energia e o romance de vocês dois agora.",
-                "O GUARDIÃO DOS PLANOS: {mandante} deve fechar os olhos e listar 3 coisas ou passeios que {alvo} comentou recentemente que gostaria de fazer ou comprar. Se você acertar pelo menos duas, ganha um beijo caprichado; se errar, está devendo um café na cama nesta semana.",
-                "MASSAGEM INTEGRAL: {mandante} deve fazer uma massagem relaxante no couro cabeludo de {alvo} por 2 minutos enquanto ela deita a cabeça no seu colo. Faça movimentos lentos para aliviar toda a correria da semana.",
-                "ADMIRAÇÃO SINCERA: {mandante}, olhe bem nos olhos de {alvo} e diga qual a maior qualidade ou força que você enxerga nela como parceira e companheira de vida, destacando o quanto isso te faz bem.",
-                "LEITURA DE MÃOS: {mandante} deve pegar as mãos de {alvo}, massagear os dedos e a palma com carinho por 1 minuto e inventar uma 'previsão do futuro' totalmente engraçada ou romântica sobre os próximos dias de vocês."
-            ],
-            "M": [
-                "{mandante}, prenda o seu cabelo, olhe para {alvo} com o olhar mais safado que tiver e lamba os seus próprios lábios devagar.",
-                "{mandante}, faça um biquinho sexy e passe a mão pelos seus próprios seios olhando fixamente nos olhos de {alvo}.",
-                "{mandante}, vá até o guarda-roupa e coloque o seu par de saltos mais altos e sexy, mesmo que esteja de lingerie ou sem nada. Dê uma caminhada lenta pelo quarto e pare na frente de {alvo}.",
-                "{mandante}, coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
-                "{mandante}, tire um dos saltos e use a planta do seu pé descalço para massagear o membro de {alvo} por cima do tecido da calça/cueca por 1 minuto.",
-                "{mandante} deve sentar no colo de {alvo} e dar um beijo de língua ardente sem usar as mãos para se apoio.",
-                "{mandante}, sussurre no ouvido de {alvo} o que você faria se estivessem trancados em um motel agora.",
-                "{mandante}, sente-se de frente para {alvo}, morda levemente o seu próprio lábio inferior e use o seu olhar mais dominante para mandar ele tirar a camisa.",
-                "{mandante} deve passar as unhas suavemente pelos braços e peito de {alvo}, subindo os beijos até a nuca dele.",
-                "{mandante}, sente-se de lado no colo de {alvo} e use os seus lábios para contornar a orelha dele sem morder, apenas soprando de leve.",
-                "{mandante}, ande lentamente de salto alto pelo quarto, pare na frente de {alvo}, puxe levemente a borda da sua lingerie e morda os lábios olhando fixamente para ele por 30 segundos.",
-                "{mandante} deve dar início a um **Conto Erótico**: descreva em voz alta uma fantasia secreta que você tem com {alvo} usando a sua lingerie favorita, detalhando o que você quer que ele faça.",
-                "VALE-REBOLE: {mandante} está devendo um vídeo curto (de até 15 segundos) rebolando de costas com uma roupa provocante para {alvo}. O vídeo deve ser enviado do nada no meio da semana e apagado logo em seguida para manter o clima de arquivo secreto. 🍑🎬",
-                "SPOILER NA ROTINA: {mandante} ganhou a missão de tirar uma foto bem provocante e surpresa do seu próprio corpo (focando no decote, na lingerie ou no salto) e enviar para {alvo} no meio de um dia comum da semana para incendiar a rotina dele. 🤫🔥",
-                "CONVITE EM DETALHES: {mandante} deve mandar uma foto de uma lingerie nova ou de um salto no meio da semana com a seguinte mensagem para {alvo}: 'Quero usar isso com você na nossa próxima noite, se comporte para merecer'. 👠🔞",
-                "SEGREDO NO OUVIDO: {mandante} deve se aproximar de {alvo} e sussurrar no ouvido dele um elogio sincero e marcante sobre algo que ele fez recentemente e que te deu muito orgulho ou admiração. Termine com um abraço apertado.",
-                "MASSAGEM EXPRESS: {mandante}, peça para {alvo} relaxar os ombros. Faça uma massagem relaxante no pescoço e nos ombros dele por 1 minuto e meio para tirar toda a tensão do dia a dia.",
-                "LINHA DO TEMPO: {mandante} deve olhar para {alvo} e contar qual foi a primeira impressão real que teve dele no primeiríssimo encontro de vocês, destacando o que fez você querer continuar conversando com ele.",
-                "O DESEJO DA SEMANA: {mandante} ganhou o direito de estipular um 'Vale-Desejo' para a semana. Pode ser uma janta especial, um filme que você quer muito assistir junta, ou um passeio. {alvo} deve concordar e planejar isso com você.",
-                "ADIVINHAÇÃO TÁTIL: {mandante} deve pedir para {alvo} fechar os olhos. Use a ponta dos seus dedos para desenhar uma palavra simples ou um formato de coração nas costas ou na palma da mão dele. Ele tem duas chances para adivinhar o que você escreveu.",
-                "SINTONIA MUSICAL: {mandante} deve cantarolar baixinho no ouvido de {alvo} os primeiros segundos de uma música que lembre o relacionamento de vocês ou um momento marcante que viveram juntos. Ele deve adivinhar que música é.",
-                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apertando as palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
-            ],
-            "A": [
-                "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
-                "Tire uma peça da sua própria roupa de forma provocante olhando nos olhos do outro.",
-                "Chupe um dos dedos da mão do outro como se estivesse saboreando a coisa mais gostosa do mundo.",
-                "Fiquem de pé, bem colados, e dancem uma música lenta colando os quadris por 1 minuto.",
-                "O jogador do turno deve tirar uma peça de roupa do par usando apenas uma das mãos.",
-                "DIRETOR DE CINEMA: {mandante} ganhou o direito de escolher um momento das próximas fases de hoje para pegar o celular e filmar {alvo} cumprindo um desafio por 15 segundos. O vídeo ficará guardado como um troféu para ser assistido na semana. 🎥👅",
-                "CONEXÃO PROIBIDA: Durante a próxima semana, quando estiverem longe um do outro, {mandante} deve iniciar uma ligação de vídeo intensamente ousada com {alvo}. Regra: o início da chamada deve ser na sala e terminar no quarto de forma explícita. 📹🌶️",
-                "FLAGRANTE PROVOCANTE: Durante o jogo de hoje, quando {alvo} estiver distraído, {mandante} deve tirar uma foto surpresa do par (focando no visual ou nos lábios) e guardar para enviar na semana com a legenda: 'Lembrando de como você estava gostosa(o)'. 📸🍷",
-                "SESSÃO DE FOTOS PRIVADA: O casal deve parar o jogo por 2 minutos agora. {mandante} vai virar o fotógrafo e tirar 3 fotos extremamente sensuais e bem anguladas de {alvo} na cama. Essas fotos pertencem a vocês e servem para atiçar a semana. 🖼️🔥",
-                "CRONÔMETRO REVERSO: {mandante} deve estipular agora um dia e horário da semana que vem para que os dois parem tudo o que estiverem fazendo por 5 minutos para mandar mensagens safadas e explícitas um para o outro. ⏰✉️"
-            ]
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conexão Íntima 🔥</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0d0105; color: #fff; text-align: center; padding: 20px; margin: 0;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.8s ease;
         }
-    },
-    "fase2": {
-        "verdade": {
-            "H": [
-                "Se você pudesse me ver fazendo um strip-tease completo agora, qual música deveria tocar?",
-                "Qual toque meu na fase preliminar te faz arrepiar de um jeito que você perde a concentração?",
-                "Qual das cartas focadas em me dar prazer você está mais ansioso para cumprir hoje?",
-                "Confesse: qual a maior loucura erótica que você já teve vontade de fazer com {alvo} usando um de nossos brinquedos?",
-                "O que dá mais tesão na hora das preliminares: ouvir meus gemidos baixos ou ver a minha expressão facial?",
-                "Se eu deixasse você passar óleo ou gel em absolutamente qualquer parte do meu corpo agora, onde você começaria?",
-                "Olhando para mim de calcinha/lingerie e salto alto, qual a primeira coisa proibida que passa na sua mente?"
-            ],
-            "M": [
-                "Qual foi a última vez que você se masturbou pensando em mim e qual foi a cena exata que imaginou?",
-                "Olhando para mim agora, qual o nível de desejo que você está sentindo de me ver totalmente nu?",
-                "Se eu te prometesse realizar qualquer desejo seu na cama hoje após o vinho, qual você escolheria?",
-                "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mim?",
-                "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se eu focasse mais hoje?",
-                "Quando eu uso a boca ou os dedos nas suas preliminares, qual a velocidade ou ritmo que te faz chegar mais perto do limite?",
-                "Qual o maior tesão de me ver de joelhos ou focado inteiramente em adorar o seu corpo?"
-            ],
-            "A": [
-                "Qual é a parte oculta do corpo do outro que você sente um tesão secreto em olhar ou tocar?",
-                "Se vocês tivessem que escolher um brinquedo erótico do estoque para usar obrigatoriamente até o fim da noite, qual seria?",
-                "Qual de vocês fica mais ousado e sem limites quando o clima das preliminares começa a esquentar de verdade?",
-                "Vocês preferem o toque suave com as pontas dos dedos ou uma pegada muito mais firme e dominante nessa fase?"
-            ]
-        },
-        "desafio": {
-            "H": [
-                "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutos, parando apenas se ela mandar.",
-                "Tire a calça e a cueca agora. {mandante} vai jogar o resto desta rodada completamente nu.",
-                "{mandante}, vá até la cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
-                "{mandante}, tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
-                "{mandante}, sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
-                "{mandante}, fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
-                "{mandante}, pegue o sugador de clitóris (a rosa), velocidade média e use na intimidade de {alvo} por 2 minutos seguidos.",
-                "{mandante}, passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
-                "{mandante}, sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
-                "{mandante} deve lamber os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto.",
-                "{mandante}, deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto.",
-                "{mandante}, use a ponta da sua língua para contornar os mamilos de {alvo} por cima do tecido do sutiã ou blusa por 45 segundos, até deixar marcado.",
-                "{mandante} deve deitar {alvo} de costas, levantar as pernas dela e dar uma sequência de beijos provocantes na virilha, na borda da calcinha.",
-                "{mandante}, puxe {alvo} para o seu colo de frente para você. Coloque as mãos por dentro da calcinha dela e faça uma massagem firme na bunda nua.",
-                "{mandante}, ajoelhe-se na frente de {alvo} enquanto ela continua de salto alto. Use suas mãos e sua boca para beijar e contornar os saltos e as pernas dela subindo até a lingerie.",
-                "{mandante} deve deitar-se de costas. {alvo} vai usar **a sola dos pés** por dentro da sua cueca para massagear e provocar o seu membro por 1 minuto enquanto você apenas assiste.",
-                "PRELIMINAR SAGRADA: {mandante} deve deitar {alvo} confortavelmente de costas. Use sua língua de forma extremamente lenta e dedicada para chupar os mamilos dela enquanto usa uma das mãos para acariciar a virilha dela por fora da calcinha por 2 minutos.",
-                "A HORA DA ROSA: {mandante}, pegue o sugador de clitóris (a rosa), deite {alvo} na cama e use o brinquedo na intimidade dela. Comece na velocidade mais baixa e vá subindo conforme ela for suspirando. Mantenha por 2 minutos seguidos.",
-                "RITMO DELA: {mandante} deve abrir as pernas de {alvo}, espalhar gel lubrificante nos dedos e começar a estimulá-la com os dedos (por dentro e por fora). Regra: você deve seguir exatamente o ritmo que ela comandar.",
-                "{mandante}, deite-se de costas na cama e feche os olhos. Ordene que {alvo} use apenas a ponta das unhas dela para arrastar e desenhar caminhos pelo seu peitoral, abdômen e coxas por 1 minuto. Você está proibido de se mexer, apenas sinta o arrepio.",
-                "{mandante}, fique de joelhos na beira da cama enquanto {alvo} continua deitada de costas. Puxe as pernas dela para os seus ombros, segure firme nas coxas dela e use sua boca para traçar uma linha de beijos molhados e mordidinhas da panturrilha até a virilha.",
-                "{mandante}, deite-se confortavelmente. {alvo} vai usar a planta e os dedos dos pés descalços para fazer carícias lentas pelo seu peito e pescoço. O seu desafio é segurar o pé dela com as mãos e dar beijos provocantes no arco e nos dedos do pé dela.",
-                "{mandante}, deite {alvo} de costas na cama e segure os pulsos dela acima da cabeça com uma das mãos. Use a outra mão para acariciar o corpo dela seguindo rigorosamente os comandos que ela te der: mude o lugar, a velocidade ou a força do toque apenas quando ela mandar.",
-                "{mandante}, mude de posição com {alvo} e deitem-se de lado na cama, colados na posição de conchinha (você atrás dela). Encaixe o seu corpo perfeitamente nas costas dela, abrace-a firme e comece uma masturbação lenta na intimidade dela acompanhando o ritmo da respiração.",
-                "{mandante}, sente-se e traga {alvo} para o meio das suas pernas, ambos nus e com as costas dela coladas no seu peito. Comece a acariciar e masturbar a intimidade dela por trás, mas o ritmo é todo dela: pare, diminua ou acelere o toque seguindo os comandos dos gemidos e a intensidade dos beijos de língua profundos que ela vai te dar ao virar o rosto para trás."
-            ],
-            "M": [
-                "{mandante}, sente no colo de {alvo} de frente para ele, rebole devagar e sussurre no ouvido dele o quão molhada você já está por 1 minuto.",
-                "{mandante}, tire o seu sutiã (or blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para {alvo}.",
-                "{mandante}, tire a sua calcinha discretamente por baixo da roupa e jogue ela no rosto de {alvo}.",
-                "{mandante}, abaixe-se e lamba e chupe o membro de {alvo} por cima do tecido da cueca dele por 45 segundos.",
-                "{mandante}, coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
-                "{mandante}, sente-se de costas no colo de {alvo}, guie a mão dele para dentro da sua roupa e mostre exatamente onde quer ser toda.",
-                "{mandante}, coloque o seu pé direito na boca de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
-                "{mandante}, deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assiste.",
-                "{mandante}, sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
-                "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
-                "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto.",
-                "{mandante}, use as unhas com cuidado para arrastar e fazer cócegas eróticas na virilha de {alvo} por cima da cueca, subindo até o abdômen.",
-                "{mandante} deve abrir a calça de {alvo} e usar um creme ou hidratante corporal para fazer uma massagem intensamente lenta na base do membro dele.",
-                "{mandante}, fique de pé na frente de {alvo}, tire uma peça da sua própria roupa de forma provocante e jogue em cima dele.",
-                "{mandante}, deite {alvo} no chão ou na cama. Fique por cima dele usando apenas os seus saltos altos e sua lingerie, e use **a sola do seu pé** para acariciar o membro dele por cima da cueca com movimentos lentos.",
-                "CONTINUAÇÃO DO CONTO: {mandante} deve sussurrar no ouvido de {alvo} a continuação da história erótica que começaram, descrevendo exatamente como você quer ser despida por ele agora.",
-                "{mandante} deve assumir o controle total das mãos de {alvo}. Segure os pulsos dele e guie as mãos dele pelo seu próprio corpo (seios, cintura e intimidade), forçando-o a fazer exatamente os movimentos e a velocidade que você quer sentir na hora.",
-                "{mandante}, fique de pé na frente de {alvo} enquanto ele está sentado ou deitado. Use a ponta das suas unhas para arrastar com firmeza pelas costas e ombros dele, descendo até o quadril de forma lenta e provocante para deixar marcas leves na pele.",
-                "{mandante}, sente-se de frente para {alvo} na cama. Estique suas pernas e use a sola dos seus pés descalços para acariciar e pressionar levemente o peitoral e o abdômen dele, subindo os pés até o pescoço dele enquanto mantém um contato visual fixo.",
-                "{mandante} deve guiar o ritmo da noite agora: deite {alvo} de costas e fique por cima dele (posição de quatro sobre o corpo dele). Comece um beijo de língua profundo e movimente o seu quadril contra o dele acompanhando o ritmo dos seus próprios gemidos.",
-                "{mandante}, deite-se de bruços na cama. Deixe {alvo} espalhar um pouco de óleo ou gel e fazer uma massagem firme na sua bunda e coxas por trás, mas você comanda tudo: dite o ritmo do toque dele virando o rosto para trás para pedir beijos molhados.",
-                "{mandante}, posicione-se atrás de {alvo} com ambos totalmente nus, colando o seu peito direto nas costas dele. Passe as suas mãos para a intimidade dele para o masturbar por trás, mas assuma o controle total do ritmo: dite a velocidade através dos seus gemidos e faça ele virar o rosto para trás para comandar os momentos de beijos intensos e mordidos."
-            ],
-            "A": [
-                "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
-                "Faça uma massagem intensamente sensual na parte interna das coxas do outro por 2 minutos, beijando bem perto da intimidade.",
-                "Tire uma peça de roupa do outro usando apenas os seus dentes.",
-                "{mandante} deve dar 5 palmadas firmes e estaladas na bunda nua de {alvo}, do jeito que faz o corpo arrepiar.",
-                "Deite de costas e deixe o outro usar a língua para traçar uma linha reta desde o seu umbigo até a sua virilha por 1 minuto.",
-                "Fiquem nus da cintura para baixo imediatamente para o restante desta fase.",
-                "Quem sorteou deve lamber os mamilos do outro alternando com sopros quentes por 1 minuto."
-            ]
+        .container { max-width: 400px; margin: auto; }
+        input, button, select, textarea {
+            width: 100%; padding: 14px; margin: 10px 0; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box;
         }
-    },
-    "fase3": {
-        "verdade": {
-            "H": [
-                "De todas as posições que já fizemos, qual é a que você sente que consegue ir mais fundo e te dá mais prazer?",
-                "Se eu mandasse você gozar agora, você conseguiria apenas com o equilíbrio mental ou precisaria dos brinquedos?",
-                "O que passa na sua cabeça quando você está cavalgando em mim e me vê olhando fixo para você?",
-                "Qual a maior fantasia de dominação ou submissão que você quer realizar comigo exatamente nesta posição?",
-                "Se você tivesse que escolher entre eu gozar na sua boca, nos seus seios ou na sua bunda hoje, o que você escolhe?",
-                "O quão excitante é para você sentir o meu corpo totalmente sem fôlego e entregue ao seu ritmo?",
-                "Você prefere quando eu penetro de forma lenta e profunda até o fim ou estocadas rápidas e firmes?"
-            ],
-            "M": [
-                "Qual palavra ou sussurro dominante meu na hora do sexo desarmaria você totalmente hoje?",
-                "Se você pudesse congelar o tempo em uma posição exata para durar uma hora, qual seria?",
-                "Quão intenso está o desejo de gozar hoje comparado com outras noites?",
-                "Qual a sensação na sua intimidade quando mudo o ângulo da penetração e foco inteiramente no seu clitóris?",
-                "O fetiche de continuar de salto alto durante a penetração real aumenta o seu nível de excitação corporal?",
-                "Você prefere chegar ao orgasmo antes com os brinquedos/preliminares ou quer tentar gozar junto comigo na penetração?",
-                "Se eu segurar seus pulsos ou puxar levemente o seu cabelo agora, isso acelera o seu clímax?"
-            ],
-            "A": [
-                "Qual é a sensação física ou fetiche do sexo que te faz perder completamente a cabeça?",
-                "Diga, sem rodeios: qual posição do kama sutra deixa os dois mais conectados visualmente e fisicamente?",
-                "Qual foi a noite mais inesquecível e exaustiva de sexo que vocês já tiveram e o que a tornou tão perfeita?",
-                "Se a noite terminasse agora com um desejo totalmente livre e sem regras, o que vocês fariam na cama?"
-            ]
-        },
-        "desafio": {
-            "H": [
-                "POSIÇÃO: {mandante}, pegue {alvo} de surpresa, vire ela de costas na posição de quatro, puxe o cabelo dela com carinho e penetre com força até a próxima carta.",
-                "POSIÇÃO: {mandante} deite de costas. {alvo} vai jogar no seu membro na posição de Cowboy Invertido (de costas para você), e você vai guiar o ritmo.",
-                "{mandante}, pegue {alvo} no colo, leve até a cama e dê um beijo de tirar o fôlego enquanto prensa ela contra o colchão antes de possuí-la.",
-                "{mandante}, deite na cama e feche os olhos. {alvo} vai subir em você e comandar o sexo por 2 minutos; você não pode se mover.",
-                "{mandante}, diga com voz firme e dominante exatamente de qual jeito você vai usar o corpo de {alvo} agora.",
-                "{mandante}, prenda as duas mãos de {alvo} acima da cabeça dela com apenas uma das suas mãos e penetre-a olhando no fundo dos olhos por 1 minuto.",
-                "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
-                "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
-                "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
-                "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas.",
-                "POSIÇÃO (O Trigo): {mandante}, deite {alvo} na cama com uma das pernas dobrada para cima. Penetre-a de lado de forma lenta e profunda, mudando o ritmo como ela pedir.",
-                "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada.",
-                "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
-                "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuí-la.",
-                "ESTÍMULO DUPLO (Foco Nela): Na posição de missionário ou de lado, enquanto penetra {alvo}, {mandante} deve usar os dedos ou o sugador/vibrador diretamente no clitóris dela durante todo o ato pelas próximas duas rodadas para garantir que ela atinja o ápice.",
-                "MÁXIMO PRAZER DELA: {mandante}, coloque {alvo} deitada de costas na beira da cama e apoie as pernas dela nos seus ombros. Penetre-a de forma profunda e contínua, mantendo contato visual fixo e dizendo o quanto ama ver a carinha de prazer que ela faz."
-            ],
-            "M": [
-                "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
-                "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
-                "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
-                "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
-                "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
-                "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai receber o controle, parando apenas no último segundo.",
-                "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
-                "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
-                "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
-                "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
-                "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
-                "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele.",
-                "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de costas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
-                "{mandante} deve prender os braços de {alvo} contra o colchão e ditar um ritmo acelerado e profundo por 1 minuto, sentando até o fim.",
-                "**MASTURBAÇÃO COM OS PÉS**: {alvo} deite de costas. {mandante} deve passar bastante gel ou óleo lubrificante nas **solas dos seus pés** e usá-los para envolver e masturbar o membro ereto dele por 2 minutos. Detalhe: você dita o ritmo usando apenas os pés.",
-                "COWBOY DOMINANTE: {mandante}, sente por cima de {alvo} usando sua lingerie mais sexy e seus saltos. Prenda as mãos dele no colchão e cavalgue com força, assumindo o controle total do prazer dele."
-            ],
-            "A": [
-                "POSIÇÃO: Deitem na posição clássica, mas o homem deve erguer o quadril da mulher com almofadas e dar tapas na bunda dela a cada estocada.",
-                "POSIÇÃO (A Colher): Deitem-se de lado, encaixados de costas (estilo conchinha) para uma penetração lenta e profunda com toques nos seios.",
-                "Mudem de posição imediatamente para o lugar mais inusitado do quarto (ex: tapete, contra a parede ou cadeira).",
-                "Continuem transando na posição atual, mas ambos estão proibidos de se beijar na boca pelos próximos 2 minutos.",
-                "O homem deve segurar a mulher contra a parede e penetrá-la dali mesmo, sustentando o peso dela pelas coxas.",
-                "DESEJO FINAL: Esqueçam os celulares. Escolham a posição favorita de vocês agora e terminem o que começaram até os dois gozarem."
-            ]
+        input, select, textarea { background: #20040d; color: white; border: 1px solid #ff2a6d; }
+        textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+        button { background: #ff2a6d; color: white; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        button:disabled { background: #222 !important; color: #555 !important; border: 1px solid #333 !important; cursor: not-allowed; opacity: 0.6; }
+        
+        .dice-panel {
+            background: #1a0210; border: 2px dashed #8a2387; border-radius: 12px; padding: 15px; margin-bottom: 20px;
         }
-    }
-}
-
-ORIGINAL_DICE = {
-    "acao_corpo": {
-        "acoes": [
-            "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", 
-            "Soprar suavemente após lamber", "Passar a ponta da língua bem devagar por", 
-            "Passar gel / óleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", 
-            "Estimular com a ponta dos dedos", "Massagear de forma firme e sensual", 
-            "Dar mordidas leves e puxadinhas em", "Fazer um biquinho quente e sugar"
-        ],
-        "corpo": {
-            "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
-            "M": ["o clitóris e os grandes lábios", "os mamilos"],
-            "A": ["o pescoço", "a sola do pé", "os dedos do pé", "as costas", "a nuca", "o abdômen / barriga", "a virilha", "a bunda nua", "a coxa interna", "as orelhas"]
+        
+        .instruction-box {
+            background: #160209; border: 1px solid #ff2a6d; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;
         }
-    },
-    "posicao_local": {
-        "posicoes": [
-            "De lado (posição de conchinha)", "De quatro (com pegada firme nas coxas)", "Missionário clássico (olhos nos olhos)",
-            "Cowboy / Cavalgada de frente", "Cowboy Invertido (de costas para o par)", "Frango Assado (pernas elevadas nos ombros)",
-            "De pé (apoiando o par contra a parede ou móvel)", "Deitados na transversal da cama", "O Trigo (lado a lado com perna erguida)"
-        ],
-        "locais": [
-            "na cama principal", "no tapete do quarto", "no chuveiro com água morna", 
-            "apoiados contra a parede do quarto", "na cadeira ou poltrona mais próxima", "em cima do lençol totalmente nus"
-        ]
-    },
-    "brinquedos_acessorios": {
-        "acoes": [
-            "Usar o sugador de clitóris (a rosa) na velocidade progressiva em",
-            "Usar o vibrador clássico com bastante gel lubrificante em",
-            "Passar óleo de massagem morno e espalhar usando o próprio peito em",
-            "Usar uma gravata, cinto ou venda para limitar os movimentos e focar em",
-            "Usar uma lingerie ou salto alto específico e focar o estímulo em",
-            "Passar um cubo de gelo de forma lenta e arrepiante por"
-        ],
-        "foco": {
-            "H": ["o membro ereto", "a base do tronco e abdômen"],
-            "M": ["o clitóris", "os mamilos"],
-            "A": ["o pescoço", "a barriga", "a parte interna das coxas", "a bunda nua", "as costas"]
+        .instruction-box h3 { color: #ff2a6d; margin-top: 0; font-size: 18px; text-transform: uppercase; border-bottom: 1px solid #3d0519; padding-bottom: 8px;}
+        .instruction-box ul { padding-left: 20px; margin: 10px 0; color: #ffe6ee; font-size: 15px; line-height: 1.6; }
+        
+        .card-box {
+            background: linear-gradient(135deg, #1d020a 0%, #3d0517 100%);
+            border: 2px solid #ff2a6d; border-radius: 12px; padding: 25px; margin: 20px 0; min-height: 150px;
+            display: flex; flex-direction: column; justify-content: center; box-shadow: 0 0 15px rgba(255, 42, 109, 0.25);
+            transition: all 0.5s ease;
         }
-    },
-    "clima_intensidade": {
-        "estilos": [
-            "Pegada firme, sussurrada e extremamente dominante",
-            "Toque extremamente lento, suave e carinhoso",
-            "Provocação total: estimule o par por 1 minuto, mas pare antes que ele chegue ao limite",
-            "Fazer o estímulo de olhos vendados, guiando-se apenas pelo som dos gemidos",
-            "Movimentos rápidos e profundos, focando na intensidade"
-        ],
-        "restricoes": [
-            "sem poder emitir absolutamente nenhum gemido alto (apenas sussurros)",
-            "mantendo contato visual ininterrupto nos olhos do outro",
-            "com as mãos do parceiro presas ou seguras para trás",
-            "enquanto fala palavras sujas e confissões safadas no ouvido",
-            "mantendo o corpo completamente colado ao do parceiro"
-        ]
-    }
-}
+        .card-type { font-weight: bold; color: #ff2a6d; letter-spacing: 2px; margin-bottom: 15px; font-size: 18px; text-transform: uppercase;}
+        .card-text { font-size: 18px; line-height: 1.5; color: #ffe6ee; white-space: pre-line; word-wrap: break-word;}
 
-ORIGINAL_CHALLENGES_TIME = [
-    "{mandante} deve chupar e massagear o mamilo de {alvo} de forma ininterrupta por 60 segundos. Se ela gemer alto antes do tempo acabar, você ganha 1 ponto!",
-    "{mandante} deve usar a sola dos pés para massagear e provocar o membro de {alvo} por 60 segundos sem rir. Ele deve manter contato visual.",
-    "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido dele por 45 segundos.",
-    "{mandante} deve ficar de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
-    "{mandante} deve acariciar lentamente a intimidade de {alvo} usando apenas a ponta das unhas por cima do tecido por 60 segundos. Não vale tirar a roupa!",
-    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e mordidinhas sem parar por 45 segundos.",
-    "{mandante} deve ficar por cima de {alvo} em conchinha e masturbá-la de forma firme por 60 segundos. Ela deve ditar o ritmo puxando os seus braços."
-]
-
-ORIGINAL_NEVER_CARDS = [
-    "Eu nunca tive um pensamento extremamente safado com o meu par no meio de uma festa ou evento familiar.",
-    "Eu nunca comprei ou quis comprar um brinquedo erótico diferente, mas tive vergonha de propor para o meu par.",
-    "Eu nunca reparei na roupa de academia ou de trabalho do meu par com segundas intenções exageradas.",
-    "Eu nunca fingi que estava dormindo ou cansado só para ver se o meu par vinha me provocar ou iniciar as carícias.",
-    "Eu nunca tive uma fantasia específica envolvendo saltos altos, fantasias ou lingeries que ainda não contei por completo.",
-    "Eu nunca me masturbei pensando em uma cena muito específica que fizemos na nossa última noite mais ousada.",
-    "Eu nunca quis mandar o meu par tirar a roupa imediatamente de forma autoritária ou dominante."
-]
-
-ORIGINAL_PUNISHMENTS = [
-    "Tomar um gole do vinho ou bebida mais forte de joelhos na frente de {alvo}.",
-    "{mandante} deve levar 3 palmadas estaladas na bunda dadas por {alvo} agora mesmo.",
-    "Ficar sem falar absolutamente nenhuma palavra até a sua próxima rodada acabar.",
-    "Deixar {alvo} morder levemente o seu mamilo esquerdo ou pescoço como punição.",
-    "Tirar mais uma peça de roupa imediatamente.",
-    "Fazer uma massagem rápida de 1 minuto nos pés de {alvo} sem reclamar.",
-    "Lamber lentamente o pescoço de {alvo} de baixo para cima como um pedido de desculpas."
-]
-
-SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
-SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
-SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
-SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
-
-game_state = {
-    "players": {}, 
-    "current_player": None,
-    "target_player": None,
-    "current_cards": {},
-    "game_started": False,
-    "play_mode": "separated", 
-    "game_type": "cards", # "cards", "dice", "time", "never"
-    "dice_category": "all", # "acao_corpo", "posicao_local", "brinquedos_acessorios", "clima_intensidade", "all"
-    "single_player_names": {"H": "Homem", "M": "Mulher"},
-    "single_turn_gender": "H",
-    "scores": {},
-    "has_double_turn": False,
-    "game_over": False,
-    "rounds_played": {}  
-}
-
-def discover_time(text):
-    text_lower = text.lower()
-    min_match = re.search(r'(\d+)\s*minuto', text_lower)
-    if min_match:
-        return int(min_match.group(1)) * 60
-    sec_match = re.search(r'(\d+)\s*segundo', text_lower)
-    if sec_match:
-        return int(sec_match.group(1))
-    return 0
-
-@app.route('/')
-def index():
-    return render_template('index.html')
-
-@socketio.on('join_game')
-def handle_join(data):
-    player_name = data.get('name')
-    gender = data.get('gender')
-    mode = data.get('mode', 'separated')
-    partner_name = data.get('partner_name', '').strip()
-    
-    # NOVAS CONFIGURAÇÕES DE TIPOS DE JOGO DO LOBBY:
-    game_type = data.get('game_type', 'cards')
-    dice_category = data.get('dice_category', 'all')
-    
-    game_state["play_mode"] = mode
-    game_state["game_type"] = game_type
-    game_state["dice_category"] = dice_category
-
-    if mode == "single":
-        game_state["game_started"] = True
-        game_state["game_over"] = False
-        game_state["single_player_names"] = {
-            "H": player_name if gender == "H" else (partner_name if partner_name else "Homem"),
-            "M": player_name if gender == "M" else (partner_name if partner_name else "Mulher")
+        .phase-block {
+            background: #160209; border: 1px solid #3d0519; border-radius: 10px; padding: 12px; margin: 15px 0; text-align: left;
         }
-        game_state["single_turn_gender"] = gender
-        game_state["current_cards"] = {}
-        game_state["scores"] = {"H": 0, "M": 0}
-        game_state["rounds_played"] = {
-            "H": {"fase1": 0, "fase2": 0, "fase3": 0},
-            "M": {"fase1": 0, "fase2": 0, "fase3": 0}
+        .phase-title { font-weight: bold; color: #ffb7b2; font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        
+        .vod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn-v { background: linear-gradient(90deg, #2c3e50, #3498db); font-size: 14px; padding: 10px; margin: 0;}
+        .btn-d { background: linear-gradient(90deg, #d35400, #e67e22); font-size: 14px; padding: 10px; margin: 0;}
+        
+        .btn-dice { background: linear-gradient(90deg, #8a2387, #e94057); margin: 0;}
+        .btn-success { background: linear-gradient(90deg, #27ae60, #2ecc71); font-size: 18px; }
+        .btn-danger { background: linear-gradient(90deg, #c0392b, #e74c3c); font-size: 18px; }
+        .btn-abort { background: #111; border: 1px solid #ff2a6d; font-size: 14px; margin-top: 25px; color: #ff2a6d; }
+        .btn-edit { background: #1f030e; border: 1px solid #ff2a6d; color: #ff2a6d; font-size: 14px; padding: 12px; margin-top: 15px; border-radius: 8px;}
+
+        .editor-container {
+            background: #130107; border: 2px solid #9b00e8; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;
         }
-        game_state["has_double_turn"] = False
-        
-        socketio.emit('start_roulette_animation', {
-            'winner_id': request.sid,
-            'winner_name': game_state["single_player_names"][gender],
-            'is_double': False
-        })
-        update_all_clients()
-    else:
-        if len(game_state["players"]) < 2:
-            game_state["players"][request.sid] = {"name": player_name, "gender": gender, "ready": False}
-            game_state["scores"][request.sid] = 0
-            game_state["rounds_played"][request.sid] = {"fase1": 0, "fase2": 0, "fase3": 0}
-            update_all_clients()
-        else:
-            emit('error', {'msg': 'O casal já está na sala!'})
+        .editor-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3d0519; padding-bottom: 10px; margin-bottom: 15px; }
+        .editor-title { font-weight: bold; color: #9b00e8; text-transform: uppercase; font-size: 16px; margin: 0;}
+        .card-list-item { background: #20040d; padding: 10px; border-radius: 6px; margin: 8px 0; font-size: 13px; display: flex; flex-direction: column; gap: 8px; border-left: 3px solid #ff2a6d; }
+        .card-list-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; width: 100%; border-top: 1px solid #3d0519; padding-top: 5px; margin-top: 2px;}
+        .tag-gender { font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .tag-H { background: #2c3e50; color: #3498db; }
+        .tag-M { background: #3d0517; color: #ff2a6d; }
+        .tag-A { background: #1a1a1a; color: #aaa; }
+        .btn-delete-card { background: #c0392b; color: white; width: auto; padding: 4px 8px; margin: 0; font-size: 11px; border-radius: 4px; }
 
-@socketio.on('player_ready')
-def handle_ready():
-    global SESSION_CARDS, SESSION_DICE, SESSION_NEVER, SESSION_CHALLENGES_TIME
-    if game_state["play_mode"] == "single": return
-    
-    if request.sid in game_state["players"]:
-        game_state["players"][request.sid]["ready"] = True
-        p_ids = list(game_state["players"].keys())
+        .turn-indicator { font-size: 18px; margin: 15px 0; color: #ffb7b2; font-weight: bold; text-transform: uppercase; background: #1f030e; padding: 10px; border-radius: 8px; border: 1px solid #3d0519; }
+        .score-indicator { font-size: 14px; margin: 15px 0; color: #fff; font-weight: bold; background: #260513; padding: 10px; border-radius: 8px; border: 1px solid #ff2a6d; }
         
-        if len(p_ids) == 2 and all(game_state["players"][uid]["ready"] for uid in p_ids):
-            game_state["game_started"] = True
-            game_state["game_over"] = False
-            
-            # Reset decks:
-            SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
-            SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-            SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
-            SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
-            game_state["current_cards"] = {}
-            game_state["has_double_turn"] = False
-            
-            for uid in p_ids: 
-                game_state["scores"][uid] = 0
-                game_state["rounds_played"][uid] = {"fase1": 0, "fase2": 0, "fase3": 0}
-            
-            random.shuffle(p_ids)
-            game_state["current_player"] = p_ids[0]
-            game_state["target_player"] = p_ids[1]
-            
-            is_double = random.random() < 0.15
-            game_state["has_double_turn"] = is_double
-            
-            socketio.emit('start_roulette_animation', {
-                'winner_id': game_state["current_player"],
-                'winner_name': game_state["players"][game_state["current_player"]]["name"],
-                'is_double': is_double
-            })
-            update_all_clients()
-            return
-            
-        update_all_clients()
-
-@socketio.on('draw_card')
-def handle_draw(data):
-    if not game_state["game_started"] or game_state["game_over"]: return
-    fase = data.get('fase')
-    tipo = data.get('type') 
-    
-    # Se o modo selecionado no início for diferente de cartas, ignora o sorteio padrão
-    if game_state["game_type"] != "cards": return
-
-    if game_state["play_mode"] == "single":
-        genero_mandante = game_state["single_turn_gender"]
-        genero_alvo = "M" if genero_mandante == "H" else "H"
-        mandante_nome = game_state["single_player_names"][genero_mandante]
-        alvo_nome = game_state["single_player_names"][genero_alvo]
-    else:
-        if request.sid != game_state["current_player"]: return 
-        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
-        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
-        genero_mandante = game_state["players"][game_state["current_player"]]["gender"]
-
-    if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
-        available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][tipo][k]]
+        .mode-selector, .gender-selector { display: flex; gap: 10px; margin: 10px 0; }
+        .selector-btn { background: #222; flex: 1; border: 1px solid #555; color: white; font-weight: normal; cursor: pointer; }
+        .selector-btn.active { background: #ff2a6d; border-color: #ff2a6d; font-weight: bold; }
+        .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
         
-        if not available_pools:
-            SESSION_CARDS[fase][tipo] = copy.deepcopy(ORIGINAL_CARDS[fase][tipo])
-            available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][tipo][k]]
-            
-        chosen_pool = random.choice(available_pools)
-        text = SESSION_CARDS[fase][tipo][chosen_pool].pop(random.randint(0, len(SESSION_CARDS[fase][tipo][chosen_pool]) - 1))
+        #timer-container { display: none; margin: 15px 0; background: #1a0209; border-radius: 8px; padding: 10px; border: 1px solid #ff2a6d;}
+        #timer-display { font-size: 32px; font-weight: bold; color: #ff2a6d; font-family: monospace; }
+        .timer-btn { background: #27ae60; margin-top: 5px; font-size: 14px; padding: 8px; }
         
-        text_formatado = text.replace("{mandante}", mandante_nome).replace("{MANDANTE}", mandante_nome.upper())
-        text_formatado = text_formatado.replace("{alvo}", alvo_nome).replace("{ALVO}", alvo_nome.upper())
-        
-        pontos_fase = {"fase1": 1, "fase2": 2, "fase3": 4}[fase]
-        fase_labels = {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}
-        tipo_label = "VERDADE 🤔" if tipo == "verdade" else "DESAFIO 😈"
-        
-        game_state["current_cards"] = {
-            "fase_key": fase, 
-            "type": f"{fase_labels[fase]} - {tipo_label}", 
-            "text": text_formatado,
-            "duration": discover_time(text),
-            "points": pontos_fase
+        #roulette-overlay {
+            position: fixed; top:0; left:0; width:100vw; height:100vh;
+            background: rgba(13,1,5,0.95); display:flex; flex-direction:column;
+            justify-content:center; align-items:center; z-index:9999; display:none;
         }
-        update_all_clients()
+        .spinner {
+            width: 80px; height: 80px; border: 8px solid #222; border-top: 8px solid #ff2a6d; border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="roulette-overlay">
+        <div class="spinner"></div>
+        <h2 id="roulette-title" style="color:#ff2a6d;">GIRANDO A GARRAFA...</h2>
+        <p id="roulette-subtitle" style="color:#aaa;">Sorteando o comandante do turno!</p>
+    </div>
 
-# 🎲 BOTÃO ISOLADO DE ROLAR DADOS ERÓTICOS EXCLUSIVO DO SEU MODO
-@socketio.on('roll_dice')
-def handle_roll_dice():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_DICE
-    
-    if game_state["play_mode"] == "single":
-        genero_mandante = game_state["single_turn_gender"]
-        genero_alvo = "M" if genero_mandante == "H" else "H"
-        nome_mandante = game_state["single_player_names"][genero_mandante]
-        nome_alvo = game_state["single_player_names"][genero_alvo]
-    else:
-        if request.sid != game_state["current_player"]: return
-        genero_alvo = game_state["players"][game_state["target_player"]]["gender"]
-        nome_mandante = game_state["players"][game_state["current_player"]]["name"]
-        nome_alvo = game_state["players"][game_state["target_player"]]["name"]
-
-    # Seleção inteligente da categoria escolhida no Lobby:
-    chosen_cat = game_state["dice_category"]
-    if chosen_cat == "all":
-        chosen_cat = random.choice(["acao_corpo", "posicao_local", "brinquedos_acessorios", "clima_intensidade"])
-
-    resultado = ""
-    if chosen_cat == "acao_corpo":
-        acao = random.choice(ORIGINAL_DICE["acao_corpo"]["acoes"])
-        opcoes_validas = ORIGINAL_DICE["acao_corpo"]["corpo"]["A"] + ORIGINAL_DICE["acao_corpo"]["corpo"][genero_alvo]
-        corpo = random.choice(opcoes_validas)
-        resultado = f"🎲 [AÇÃO & CORPO]\n\n👉 {nome_mandante} deve: {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo} por 45 segundos!"
-    
-    elif chosen_cat == "posicao_local":
-        pos = random.choice(ORIGINAL_DICE["posicao_local"]["posicoes"])
-        loc = random.choice(ORIGINAL_DICE["posicao_local"]["locais"])
-        resultado = f"🎲 [POSIÇÃO & LOCAL]\n\n👉 O casal deve iniciar ou simular a posição:\n⚡ {pos.upper()}\n📍 Local: {loc.upper()}!"
+    <div class="container">
+        <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
-    elif chosen_cat == "brinquedos_acessorios":
-        acao = random.choice(ORIGINAL_DICE["brinquedos_acessorios"]["acoes"])
-        opcoes_validas = ORIGINAL_DICE["brinquedos_acessorios"]["foco"]["A"] + ORIGINAL_DICE["brinquedos_acessorios"]["foco"][genero_alvo]
-        foco = random.choice(opcoes_validas)
-        resultado = f"🎲 [BRINQUEDOS & ACESSÓRIOS]\n\n👉 {nome_mandante} deve:\n⚡ {acao.upper()} ➡️ {foco.upper()} de {nome_alvo}."
-        
-    elif chosen_cat == "clima_intensidade":
-        estilo = random.choice(ORIGINAL_DICE["clima_intensidade"]["estilos"])
-        restricao = random.choice(ORIGINAL_DICE["clima_intensidade"]["restricoes"])
-        resultado = f"🎲 [CLIMA & RESTRIÇÃO]\n\n👉 Realizem as carícias da rodada com o clima:\n🔥 {estilo.upper()}\n⚠️ Regra: {restricao.upper()}!"
-
-    game_state["current_cards"] = {
-        "fase_key": "dice",
-        "type": "🎲 ROLAR DADOS ERÓTICOS",
-        "text": resultado,
-        "duration": 45 if game_state["dice_category"] == "acao_corpo" else 0,  
-        "points": 2
-    }
-    update_all_clients()
-
-# ⏱️ LANÇADOR DE DESAFIOS DO MODO CONTRA O RELÓGIO:
-@socketio.on('draw_time_challenge')
-def handle_draw_time():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_CHALLENGES_TIME
-    
-    if not SESSION_CHALLENGES_TIME:
-        SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
-        
-    if game_state["play_mode"] == "single":
-        genero_mandante = game_state["single_turn_gender"]
-        genero_alvo = "M" if genero_mandante == "H" else "H"
-        mandante_nome = game_state["single_player_names"][genero_mandante]
-        alvo_nome = game_state["single_player_names"][genero_alvo]
-    else:
-        if request.sid != game_state["current_player"]: return
-        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
-        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
-
-    text = SESSION_CHALLENGES_TIME.pop(random.randint(0, len(SESSION_CHALLENGES_TIME) - 1))
-    text_formatado = text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
-    
-    game_state["current_cards"] = {
-        "fase_key": "time",
-        "type": "⏱️ DESAFIO CONTRA O RELÓGIO",
-        "text": text_formatado,
-        "duration": discover_time(text),
-        "points": 3
-    }
-    update_all_clients()
-
-# 🥂 LANÇADOR DE PERGUNTAS DO MODO "EU NUNCA" PICANTE:
-@socketio.on('draw_never_question')
-def handle_draw_never():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_NEVER
-    
-    if not SESSION_NEVER:
-        SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
-
-    text = SESSION_NEVER.pop(random.randint(0, len(SESSION_NEVER) - 1))
-    
-    game_state["current_cards"] = {
-        "fase_key": "never",
-        "type": "🥂 EU NUNCA PICANTE",
-        "text": f"{text}\n\n👉 Se você já fez isso (ou tem muita vontade de fazer com seu par), DE UM COLAÇO NA BEBIDA E CONFESSE!",
-        "duration": 0,
-        "points": 1
-    }
-    update_all_clients()
-
-@socketio.on('trigger_punishment')
-def handle_punishment():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_PUNISHMENTS
-    
-    if not SESSION_PUNISHMENTS:
-        SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
-        
-    if game_state["play_mode"] == "single":
-        genero_mandante = game_state["single_turn_gender"]
-        genero_alvo = "M" if genero_mandante == "H" else "H"
-        mandante_nome = game_state["single_player_names"][genero_mandante]
-        alvo_nome = game_state["single_player_names"][genero_alvo]
-    else:
-        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
-        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
-
-    punish_text = SESSION_PUNISHMENTS.pop(random.randint(0, len(SESSION_PUNISHMENTS) - 1))
-    formatted_punish = punish_text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
-    
-    game_state["current_cards"] = {
-        "fase_key": "punishment",
-        "type": "🛑 CASTIGO COMPULSÓRIO",
-        "text": f"Você arregou e pulou a rodada!\nPara passar o turno, cumpra o seguinte castigo:\n\n{formatted_punish}",
-        "duration": 0,  
-        "points": 0
-    }
-    update_all_clients()
-
-@socketio.on('request_cards_dataset')
-def handle_request_dataset():
-    emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
-
-@socketio.on('add_custom_card')
-def handle_add_custom(data):
-    fase = data.get('phase')
-    tipo = data.get('type')
-    executor = data.get('executor')
-    text = data.get('text', '').strip()
-    
-    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and executor in ['H', 'M', 'A'] and text:
-        ORIGINAL_CARDS[fase][tipo][executor].append(text)
-        if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
-            SESSION_CARDS[fase][tipo][executor].append(text)
-        handle_request_dataset()
-
-@socketio.on('delete_custom_card')
-def handle_delete_custom(data):
-    fase = data.get('phase')
-    tipo = data.get('type')
-    origin = data.get('origin')
-    idx = data.get('index')
-    
-    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and origin in ['H', 'M', 'A']:
-        try:
-            removed = ORIGINAL_CARDS[fase][tipo][origin].pop(idx)
-            if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase] and removed in SESSION_CARDS[fase][tipo][origin]:
-                SESSION_CARDS[fase][tipo][origin].remove(removed)
-            handle_request_dataset()
-        except IndexError: pass
+        <div id="login-screen">
+            <div class="mode-selector">
+                <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
+                <button type="button" class="selector-btn" id="mode-single" onclick="setMode('single')">📺 1 Celular Só</button>
+            </div>
+            <div class="gender-selector">
+                <button type="button" class="selector-btn" id="btn-H" onclick="setGender('H')">Homem</button>
+                <button type="button" class="selector-btn" id="btn-M" onclick="setGender('M')">Mulher</button>
+            </div>
             
-@socketio.on('end_game')
-def handle_end_game():
-    if not game_state["game_started"]: return
-    game_state["game_over"] = True
-    
-    if game_state["play_mode"] == "single":
-        p1_name = game_state["single_player_names"]["H"]
-        p2_name = game_state["single_player_names"]["M"]
-        p1_pts = game_state["scores"]["H"]
-        p2_pts = game_state["scores"]["M"]
-    else:
-        p_ids = list(game_state["players"].keys())
-        p1_name = game_state["players"][p_ids[0]]["name"]
-        p2_name = game_state["players"][p_ids[1]]["name"] if len(p_ids) > 1 else "Parceiro"
-        p1_pts = game_state["scores"].get(p_ids[0], 0)
-        p2_pts = game_state["scores"].get(p_ids[1], 0) if len(p_ids) > 1 else 0
-        
-    if p1_pts > p2_pts:
-        vencedor = f"🏆 {p1_name.upper()} MANDOU NA NOITE!"
-        sub = f"Com {p1_pts} pontos contra {p2_pts} de {p2_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
-    elif p2_pts > p1_pts:
-        vencedor = f"🏆 {p2_name.upper()} MANDOU NA NOITE!"
-        sub = f"Com {p2_pts} pontos contra {p1_pts} de {p1_name}. Chegou a hora de cobrar o seu desejo ou aplicar o castigo final! 🔥"
-    else:
-        vencedor = "⚖️ EMPATE ARDENTE!"
-        sub = f"Ambos terminaram com {p1_pts} pontos! Empate no prazer... Resolvam na cama quem vai pagar o desejo agora! 😉👅"
-        
-    game_state["current_cards"] = {
-        "fase_key": "game_over",
-        "type": "🏁 FIM DE JOGO",
-        "text": f"{vencedor}\n\n{sub}",
-        "duration": 0,
-        "points": 0
-    }
-    update_all_clients()
+            <input type="text" id="username" placeholder="">
+            <input type="text" id="partnername" placeholder="" style="display: none;">
 
-@socketio.on('change_category')
-def handle_change_category():
-    if not game_state["game_started"]: return
-    if game_state["play_mode"] != "single" and request.sid != game_state["current_player"]: return
-    game_state["current_cards"] = {}
-    update_all_clients()
+            <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
+            <select id="game-type" onchange="toggleGameSetup()">
+                <option value="cards">📄 Baralho de Cartas (Verdade/Desafio)</option>
+                <option value="dice">🎲 Dados Eróticos</option>
+                <option value="time">⏱️ Contra o Relógio (Resistência)</option>
+                <option value="never">🥂 Eu Nunca Picante (Bebidas)</option>
+            </select>
 
-@socketio.on('start_synced_timer')
-def handle_start_timer(data):
-    socketio.emit('trigger_visual_timer', {'duration': data.get('duration')})
+            <div id="dice-category-setup" style="display: none;">
+                <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 10px 0 2px 0; text-transform: uppercase; font-weight: bold;">Categoria do Dado:</label>
+                <select id="dice-category">
+                    <option value="all">🔀 Misturar Todos (Aleatório)</option>
+                    <option value="acao_corpo">🎯 Ação & Corpo</option>
+                    <option value="posicao_local">📍 Posição & Local</option>
+                    <option value="brinquedos_acessorios">🧸 Brinquedos & Acessórios</option>
+                    <option value="clima_intensidade">⚠️ Clima & Restrições</option>
+                </select>
+            </div>
 
-@socketio.on('next_turn')
-def handle_next_turn(data):
-    if not game_state["game_started"] or game_state["game_over"]: return
-    executed = data.get('executed', False)
-    points_to_add = game_state["current_cards"].get('points', 0) if executed else 0
-    fase_atual = game_state["current_cards"].get('fase_key')
+            <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
+        </div>
 
-    if game_state["play_mode"] == "single":
-        gen_m = game_state["single_turn_gender"]
-        game_state["scores"][gen_m] += points_to_add
-        if executed and fase_atual in ["fase1", "fase2", "fase3"]:
-            game_state["rounds_played"][gen_m][fase_atual] += 1
-        
-        if game_state["has_double_turn"]:
-            game_state["has_double_turn"] = False 
-        else:
-            game_state["single_turn_gender"] = "M" if gen_m == "H" else "H"
+        <div id="instruction-screen" style="display: none;">
+            <div class="instruction-box">
+                <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
+                <ul>
+                    <li>Deixe o <strong>vinho 🍷 ou bebida forte 🥃</strong> servida.</li>
+                    <li>Coloque o estoque de <strong>brinquedos e géis/óleos 🧴</strong> ao alcance das mãos.</li>
+                    <li>Deixe o quarto com uma iluminação bem baixa e aconchegante. 💡</li>
+                </ul>
+
+                <h3>👙 REGRAS DE VESTUÁRIO</h3>
+                <ul>
+                    <li><strong>Se vistam um para o outro:</strong> Escolham uma produção do jeito que acham que o parceiro gostaria de ver. ✨</li>
+                    <li><strong>Liberdade total:</strong> O estilo é livre, mas se quiserem abusar de peças provocantes e ousar no visual, está liberado! 😈🔞</li>
+                </ul>
+
+                <h3>🎲 DINÂMICA DO JOGO</h3>
+                <ul>
+                    <li>O jogo é em turnos. No modo cartas, cada fase exige no mínimo <strong>5 rodadas cumpridas</strong> para liberar a próxima.</li>
+                    <li>Se "Pular" uma rodada, um <strong>Castigo 🛑</strong> aleatório será aplicado!</li>
+                </ul>
+            </div>
+            <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
+        </div>
+
+        <div id="lobby-screen" style="display: none;">
+            <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
+            <div class="status-box" id="lobby-status-container"></div>
+            <button id="ready-btn" onclick="setReady()" style="background: linear-gradient(90deg, #27ae60, #2ecc71)">Estou Pronto ✓</button>
+        </div>
+
+        <div id="game-screen" style="display: none;">
+            <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
+            <div class="turn-indicator" id="turn-text">Carregando...</div>
+
+            <div id="category-selection-screen" style="display: none;">
+                <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
+                
+                <div id="deck-selectors-panel">
+                    <div class="phase-block">
+                        <div class="phase-title">
+                            <span>🧊 FASE 1: AQUECIMENTO</span>
+                            <span id="label-f1-count">Seu progresso: 0/5</span>
+                        </div>
+                        <div class="vod-grid">
+                            <button class="btn-v" id="btn-f1-v" onclick="draw('fase1', 'verdade')">🤔 Verdade</button>
+                            <button class="btn-d" id="btn-f1-d" onclick="draw('fase1', 'desafio')">😈 Desafio</button>
+                        </div>
+                    </div>
+
+                    <div class="phase-block">
+                        <div class="phase-title">
+                            <span>🔥 FASE 2: PRELIMINAR</span>
+                            <span id="label-f2-count">Bloqueado</span>
+                        </div>
+                        <div class="vod-grid">
+                            <button class="btn-v" id="btn-f2-v" onclick="draw('fase2', 'verdade')" disabled>🤔 Verdade</button>
+                            <button class="btn-d" id="btn-f2-d" onclick="draw('fase2', 'desafio')" disabled>😈 Desafio</button>
+                        </div>
+                    </div>
+
+                    <div class="phase-block">
+                        <div class="phase-title">
+                            <span>👅 FASE 3: O ATO</span>
+                            <span id="label-f3-count">Bloqueado</span>
+                        </div>
+                        <div class="vod-grid">
+                            <button class="btn-v" id="btn-f3-v" onclick="draw('fase3', 'verdade')" disabled>🤔 Verdade</button>
+                            <button class="btn-d" id="btn-f3-d" onclick="draw('fase3', 'desafio')" disabled>😈 Desafio</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="controls-dice" style="display: none; margin: 20px 0;">
+                    <button class="btn-dice" onclick="rollDice()" style="padding: 18px; font-size: 18px;">🎲 ROLAR DADOS ERÓTICOS</button>
+                </div>
+                <div id="controls-time" style="display: none; margin: 20px 0;">
+                    <button class="btn-dice" onclick="drawTime()" style="background: linear-gradient(90deg, #d35400, #e67e22); padding: 18px; font-size: 18px;">⏱️ SORTEAR DESAFIO DE RESISTÊNCIA</button>
+                </div>
+                <div id="controls-never" style="display: none; margin: 20px 0;">
+                    <button class="btn-dice" onclick="drawNever()" style="background: linear-gradient(90deg, #2c3e50, #3498db); padding: 18px; font-size: 18px;">🥂 SORTEAR "EU NUNCA" PICANTE</button>
+                </div>
+
+                <button class="btn-edit" id="btn-open-editor" onclick="openCardEditor()">📝 GERENCIAR BARALHO / CARTAS</button>
+                <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
+            </div>
+
+            <div id="card-editor-screen" class="editor-container" style="display: none;">
+                <div class="editor-header">
+                    <h4 class="editor-title">🛠️ Editor de Baralho</h4>
+                    <button onclick="closeCardEditor()" style="width:auto; padding:5px 10px; margin:0; background:#333; font-size:12px;">Voltar ↩</button>
+                </div>
+                <div id="editor-identity-panel" style="margin-bottom:15px; display:none;">
+                    <label style="font-size:11px; color:#aaa; display:block; margin-bottom:5px;">Quem está inserindo cartas agora?</label>
+                    <div style="display:flex; gap:10px;">
+                        <button type="button" class="selector-btn" id="editor-user-H" onclick="changeSingleEditorView('H')">Homem 🧠</button>
+                        <button type="button" class="selector-btn" id="editor-user-M" onclick="changeSingleEditorView('M')">Mulher 👑</button>
+                    </div>
+                </div>
+                <label style="font-size:11px; color:#aaa;">Filtro de Visualização:</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:12px;">
+                    <select id="editor-phase" onchange="refreshEditorList()">
+                        <option value="fase1">Fase 1 (Aquecimento)</option>
+                        <option value="fase2">Fase 2 (Preliminar)</option>
+                        <option value="fase3">Fase 3 (O Ato)</option>
+                    </select>
+                    <select id="editor-type" onchange="refreshEditorList()">
+                        <option value="verdade">Verdades</option>
+                        <option value="desafio">Desafios</option>
+                    </select>
+                </div>
+                <div style="background:#1a0209; padding:12px; border-radius:6px; margin-bottom:15px; border:1px dashed #ff2a6d;">
+                    <div style="font-size:12px; font-weight:bold; color:#ff2a6d; margin-bottom:5px;">+ ADICIONAR NOVA CARTA:</div>
+                    <label style="font-size:11px; color:#bbb;">Quem deve executar esse desafio/responder?</label>
+                    <select id="new-card-executor" style="padding: 10px; margin: 5px 0 10px 0;"></select>
+                    <textarea id="new-card-text" placeholder=""></textarea>
+                    <button onclick="addNewCardToArray()" style="background:linear-gradient(90deg, #9b00e8, #ff2a6d); margin-top:5px; padding:10px;">Salvar Carta</button>
+                </div>
+                <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Visíveis:</div>
+                <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;"></div>
+            </div>
+
+            <div id="card-view-screen" style="display: none;">
+                <div class="card-box" id="card-display">
+                    <div class="card-type" id="card-title">DESAFIO</div>
+                    <div class="card-text" id="card-text">Carregando...</div>
+                </div>
+                <div id="timer-container">
+                    <div id="timer-display">00:00</div>
+                    <button id="trigger-timer-btn" class="timer-btn" onclick="startCountdownFromServer()">Iniciar Cronômetro ▶</button>
+                </div>
+                <div id="finish-turn-controls" style="margin-top: 20px;">
+                    <div id="control-buttons-layout">
+                        <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
+                        <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io({ transports: ['websocket', 'polling'], upgrade: true, secure: true });
+
+        let myName = "", selectedGender = "", selectedMode = "separated"; 
+        let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
+        let serverCardsBackup = {}; 
+        let currentSingleEditorActive = "H"; 
+
+        function setMode(mode) {
+            selectedMode = mode;
+            document.getElementById('mode-separated').classList.remove('active');
+            document.getElementById('mode-single').classList.remove('active');
+            document.getElementById(`mode-${mode}`).classList.add('active');
             
-        game_state["has_double_turn"] = random.random() < 0.15
-        game_state["current_cards"] = {}
-        update_all_clients()
-    else:
-        if request.sid != game_state["current_player"]: return
-        game_state["scores"][request.sid] += points_to_add
-        if executed and fase_atual in ["fase1", "fase2", "fase3"]:
-            game_state["rounds_played"][request.sid][fase_atual] += 1
-        
-        if game_state["has_double_turn"]:
-            game_state["has_double_turn"] = False 
-            game_state["current_cards"] = {}
-        else:
-            p_ids = list(game_state["players"].keys())
-            game_state["current_player"], game_state["target_player"] = game_state["target_player"], game_state["current_player"]
-            game_state["current_cards"] = {}
-            game_state["has_double_turn"] = random.random() < 0.15
+            const pField = document.getElementById('partnername');
+            if(pField) {
+                pField.style.display = (mode === 'single') ? 'block' : 'none';
+            }
+        }
+
+        function setGender(gender) {
+            selectedGender = gender;
+            document.getElementById('btn-H').classList.remove('active');
+            document.getElementById('btn-M').classList.remove('active');
+            const targetBtn = document.getElementById(`btn-${gender}`);
+            if(targetBtn) {
+                targetBtn.classList.add('active');
+            }
+        }
+
+        function toggleGameSetup() {
+            const type = document.getElementById("game-type").value;
+            const setupBox = document.getElementById("dice-category-setup");
+            if(setupBox) {
+                setupBox.style.display = (type === "dice") ? "block" : "none";
+            }
+        }
+
+        // 🔥 CORREÇÃO CRÍTICA: Removido os riscos de erro com campos vazios e reativado o clique do botão avançar!
+        function showInstructions() {
+            const uField = document.getElementById('username');
+            myName = uField && uField.value ? uField.value.trim() : "";
             
-        update_all_clients()
-
-@socketio.on('disconnect')
-def handle_disconnect():
-    if request.sid in game_state["players"]:
-        del game_state["players"][request.sid]
-        game_state["current_cards"] = {}
-        game_state["game_started"] = False
-        update_all_clients()
-
-def update_all_clients():
-    if game_state["play_mode"] == "single":
-        turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
-        score_text = f"📊 {game_state['single_player_names']['H']}: {game_state['scores']['H']} pts | {game_state['single_player_names']['M']}: {game_state['scores']['M']} pts"
-        
-        socketio.emit('game_update', {
-            'is_my_turn': True, 
-            'mode': 'single',
-            'game_type': game_state["game_type"],
-            'dice_category': game_state["dice_category"],
-            'current_player_name': turn_name,
-            'card': game_state["current_cards"],
-            'game_started': game_state["game_started"],
-            'game_over': game_state["game_over"],
-            'score_board': score_text,
-            'rounds_played': game_state["rounds_played"],
-            'is_double_active': game_state["has_double_turn"]
-        })
-    else:
-        p_ids = list(game_state["players"].keys())
-        current_info = game_state["players"].get(game_state["current_player"], {"name": "Aguardando par..."})
-        
-        score_parts = []
-        for pid in p_ids:
-            p_name = game_state["players"][pid]["name"]
-            p_pts = game_state["scores"].get(pid, 0)
-            score_parts.append(f"{p_name}: {p_pts} pts")
+            if (!myName) { alert("Por favor, digite o seu nome!"); return; }
+            if (!selectedGender) { alert("Por favor, selecione nos botões acima se você é Homem ou Mulher!"); return; }
             
-        if not score_parts: score_parts.append("Aguardando conexões...")
-        score_text = "📊 Placar: " + " | ".join(score_parts)
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('instruction-screen').style.display = 'block';
+        }
 
-        players_status = []
-        for pid in p_ids:
-            p = game_state["players"][pid]
-            r_label = "Pronto ✓" if p["ready"] else "Aguardando..."
-            players_status.append(f"{p['name']}: {r_label}")
+        function joinGame() {
+            const pField = document.getElementById('partnername');
+            let partnerName = pField && pField.value ? pField.value.trim() : "";
+            let gameType = document.getElementById('game-type').value;
+            let diceCategory = document.getElementById('dice-category').value;
+            
+            document.getElementById('instruction-screen').style.display = 'none';
+            
+            socket.emit('join_game', { 
+                name: myName, 
+                gender: selectedGender, 
+                mode: selectedMode, 
+                partner_name: partnerName,
+                game_type: gameType,
+                dice_category: diceCategory
+            });
+        }
 
-        for uid in p_ids:
-            emit('game_update', {
-                'is_my_turn': (uid == game_state["current_player"]),
-                'mode': 'separated',
-                'game_type': game_state["game_type"],
-                'dice_category': game_state["dice_category"],
-                'current_player_name': current_info["name"],
-                'card': game_state["current_cards"],
-                'game_started': game_state["game_started"],
-                'game_over': game_state["game_over"],
-                'score_board': score_text,
-                'rounds_played': game_state["rounds_played"],
-                'players_status': players_status,
-                'am_i_ready': game_state["players"][uid]["ready"],
-                'is_double_active': game_state["has_double_turn"]
-            }, room=uid)
+        function setReady() { socket.emit('player_ready'); }
+        function draw(fase, tipo) { socket.emit('draw_card', { fase: fase, type: tipo }); }
+        function rollDice() { socket.emit('roll_dice'); }
+        function drawTime() { socket.emit('draw_time_challenge'); }
+        function drawNever() { socket.emit('draw_never_question'); }
+        function triggerPunishment() { socket.emit('trigger_punishment'); }
+        function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
+        function endGame() { if(confirm("Deseja ver o resultado do jogo?")) socket.emit('end_game'); }
 
-if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
-    socketio.run(app, host='0.0.0.0', port=port)
+        function openCardEditor() {
+            document.getElementById('category-selection-screen').style.display = 'none';
+            document.getElementById('card-editor-screen').style.display = 'block';
+            
+            let dropdown = document.getElementById('new-card-executor');
+            if (selectedMode === "single") {
+                document.getElementById('editor-identity-panel').style.display = "block";
+                changeSingleEditorView(currentSingleEditorActive);
+            } else {
+                document.getElementById('editor-identity-panel').style.display = "none";
+                if (selectedGender === "H") {
+                    dropdown.innerHTML = `
+                        <option value="M">A Mulher executa</option>
+                        <option value="A">Ambos podem executar</option>
+                    `;
+                } else {
+                    dropdown.innerHTML = `
+                        <option value="H">O Homem executa</option>
+                        <option value="A">Ambos podem executar</option>
+                    `;
+                }
+            }
+            socket.emit('request_cards_dataset'); 
+        }
+
+        function changeSingleEditorView(gender) {
+            currentSingleEditorActive = gender;
+            document.getElementById('editor-user-H').classList.remove('active');
+            document.getElementById('editor-user-M').classList.remove('active');
+            document.getElementById(`editor-user-${gender}`).classList.add('active');
+
+            let dropdown = document.getElementById('new-card-executor');
+            if(gender === "H") {
+                dropdown.innerHTML = `
+                    <option value="M">A Mulher executa</option>
+                    <option value="A">Ambos podem executar</option>
+                `;
+            } else {
+                dropdown.innerHTML = `
+                    <option value="H">O Homem executa</option>
+                    <option value="A">Ambos podem executar</option>
+                `;
+            }
+            refreshEditorList();
+        }
+
+        function closeCardEditor() {
+            document.getElementById('card-editor-screen').style.display = 'none';
+            document.getElementById('category-selection-screen').style.display = 'block';
+        }
+
+        socket.on('receive_cards_dataset', function(data) {
+            serverCardsBackup = data.deck;
+            refreshEditorList();
+        });
+
+        function refreshEditorList() {
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            let listContainer = document.getElementById('editor-cards-list');
+            listContainer.innerHTML = "";
+
+            if (serverCardsBackup && serverCardsBackup[phase] && serverCardsBackup[phase][type]) {
+                let poolH = serverCardsBackup[phase][type]["H"] || [];
+                let poolM = serverCardsBackup[phase][type]["M"] || [];
+                let poolA = serverCardsBackup[phase][type]["A"] || [];
+
+                let viewerGender = (selectedMode === "single") ? currentSingleEditorActive : selectedGender;
+
+                if (viewerGender === "H") {
+                    poolM.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "M", phase, type, idx));
+                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
+                } else {
+                    poolH.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "H", phase, type, idx));
+                    poolA.forEach((txt, idx) => renderItemMarkup(listContainer, txt, "A", phase, type, idx));
+                }
+
+                if(listContainer.innerHTML === "") {
+                    listContainer.innerHTML = `<div style='color:#666; font-size:12px; padding:10px;'>Nenhuma carta cadastrada neste filtro.</div>`;
+                }
+            }
+        }
+
+        function renderItemMarkup(container, text, origin, phase, type, idx) {
+            let label = origin === "H" ? "HOMEM" : (origin === "M" ? "MULHER" : "AMBOS");
+            container.innerHTML += `
+                <div class="card-list-item">
+                    <span style="text-align:left; line-height:1.4;">${text}</span>
+                    <div class="card-list-meta">
+                        <span class="tag-gender tag-${origin}">[${label}]</span>
+                        <button class="btn-delete-card" onclick="deleteCardFromServer('${phase}', '${type}', '${origin}', ${idx})">Excluir</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addNewCardToArray() {
+            let txt = document.getElementById('new-card-text').value.trim();
+            if(!txt) { alert("Escreva o texto!"); return; }
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            let exec = document.getElementById('new-card-executor').value; 
+            
+            socket.emit('add_custom_card', { phase: phase, type: type, executor: exec, text: txt });
+            document.getElementById('new-card-text').value = "";
+        }
+
+        function deleteCardFromServer(phase, type, origin, index) {
+            if(confirm("Tem certeza que deseja apagar?")) {
+                socket.emit('delete_custom_card', { phase: phase, type: type, origin: origin, index: index });
+            }
+        }
+
+        function startCountdownFromServer() {
+            if (currentCardDuration > 0) socket.emit('start_synced_timer', { duration: currentCardDuration });
+        }
+
+        socket.on('start_roulette_animation', function(data) {
+            isAnimating = true; pendingState = null;
+            document.getElementById('roulette-title').innerText = data.is_double ? "🚀 TURNO DUPLO!" : "GIRANDO A GARRAFA...";
+            document.getElementById('roulette-overlay').style.display = 'flex';
+            document.getElementById('category-selection-screen').style.display = 'none';
+            document.getElementById('card-view-screen').style.display = 'none';
+
+            setTimeout(() => {
+                document.getElementById('roulette-overlay').style.display = 'none';
+                isAnimating = false;
+                if (pendingState) { renderGameState(pendingState); pendingState = null; }
+            }, 2500);
+        });
+
+        socket.on('trigger_visual_timer', function(data) {
+            clearInterval(countdownInterval);
+            document.getElementById('trigger-timer-btn').style.display = 'none';
+            let timeLeft = data.duration;
+            const display = document.getElementById('timer-display');
+            document.getElementById('timer-container').style.display = 'block';
+            
+            countdownInterval = setInterval(() => {
+                if (timeLeft <= 0) { clearInterval(countdownInterval); display.innerText = "FIM DA RODADA! 🔥"; return; }
+                timeLeft--;
+                let mins = Math.floor(timeLeft / 60); let secs = timeLeft % 60;
+                display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        });
+
+        socket.on('game_update', function(state) {
+            if (isAnimating) { pendingState = state; return; }
+            renderGameState(state);
+        });
+
+        function renderGameState(state) {
+            document.getElementById('live-score-board').innerText = state.score_board;
+
+            if (state.game_started) {
+                document.getElementById('lobby-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'block';
+
+                let rounds = state.rounds_played;
+                let activeGender = (state.mode === 'single') ? (state.current_player_name === state.score_board.split('|')[0].replace('📊','').split(':')[0].trim() ? 'H' : 'M') : selectedGender;
+                
+                let f1 = 0, f2 = 0;
+                if(rounds){
+                    let pKeys = Object.keys(rounds);
+                    pKeys.forEach(k => {
+                        if(state.mode === 'single'){
+                           f1 = rounds[activeGender]["fase1"];
+                           f2 = rounds[activeGender]["fase2"];
+                        } else {
+                           if(state.is_my_turn) {
+                               f1 = rounds[k]["fase1"];
+                               f2 = rounds[k]["fase2"];
+                           }
+                        }
+                    });
+                }
+
+                document.getElementById('label-f1-count').innerText = `Seu progresso: ${f1}/5 cumpridas`;
+                
+                if(f1 >= 5) {
+                    document.getElementById('label-f2-count').innerText = `Liberado ✓`;
+                    document.getElementById('btn-f2-v').disabled = false;
+                    document.getElementById('btn-f2-d').disabled = false;
+                } else {
+                    document.getElementById('label-f2-count').innerText = `Bloqueado (Falta ${5-f1} na F1)`;
+                    document.getElementById('btn-f2-v').disabled = true;
+                    document.getElementById('btn-f2-d').disabled = true;
+                }
+
+                if(f2 >= 5 && f1 >= 5) {
+                    document.getElementById('label-f3-count').innerText = `Liberado ✓`;
+                    document.getElementById('btn-f3-v').disabled = false;
+                    document.getElementById('btn-f3-d').disabled = false;
+                } else {
+                    document.getElementById('label-f3-count').innerText = f1 < 5 ? `Bloqueado` : `Bloqueado (Falta ${5-f2} na F2)`;
+                    document.getElementById('btn-f3-v').disabled = true;
+                    document.getElementById('btn-f3-d').disabled = true;
+                }
+
+                document.getElementById("deck-selectors-panel").style.display = (state.game_type === "cards") ? "block" : "none";
+                document.getElementById("controls-dice").style.display = (state.game_type === "dice") ? "block" : "none";
+                document.getElementById("controls-time").style.display = (state.game_type === "time") ? "block" : "none";
+                document.getElementById("controls-never").style.display = (state.game_type === "never") ? "block" : "none";
+                
+                document.getElementById("btn-open-editor").style.display = (state.game_type === "cards") ? "block" : "none";
+
+                if (state.card && state.card.text) {
+                    document.getElementById('category-selection-screen').style.display = 'none';
+                    document.getElementById('card-editor-screen').style.display = 'none';
+                    document.getElementById('card-view-screen').style.display = 'block';
+                    
+                    document.getElementById('card-title').innerText = state.card.type;
+                    document.getElementById('card-text').innerText = state.card.text;
+
+                    let layout = document.getElementById('control-buttons-layout');
+                    if (state.card.fase_key === 'punishment') {
+                        layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
+                    } else {
+                        layout.innerHTML = `
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                                <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
+                                <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
+                            </div>
+                        `;
+                    }
+
+                    if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment') {
+                        currentCardDuration = state.card.duration;
+                        document.getElementById('timer-container').style.display = 'block';
+                        document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
+                        let m = Math.floor(currentCardDuration / 60); let s = currentCardDuration % 60;
+                        document.getElementById('timer-display').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                    } else {
+                        clearInterval(countdownInterval);
+                        document.getElementById('timer-container').style.display = 'none';
+                    }
+
+                    document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn) ? 'block' : 'none';
+                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
+                } else {
+                    if(document.getElementById('card-editor-screen').style.display !== 'block') {
+                        document.getElementById('category-selection-screen').style.display = 'block';
+                    }
+                    document.getElementById('card-view-screen').style.display = 'none';
+                    clearInterval(countdownInterval);
+
+                    document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
+                    
+                    if (state.is_my_turn || state.mode === 'single') {
+                        document.getElementById('action-instruction').innerText = `Escolha sua dinâmica na fase liberada desejada:`;
+                        document.getElementById('end-game-btn').style.display = 'block';
+                    } else {
+                        document.getElementById('action-instruction').innerText = `${state.current_player_name} está decidindo seu destino...`;
+                        document.getElementById('end-game-btn').style.display = 'none';
+                    }
+                }
+            } else {
+                if (document.getElementById('login-screen').style.display === 'none' && document.getElementById('instruction-screen').style.display === 'none') {
+                    document.getElementById('game-screen').style.display = 'none';
+                    document.getElementById('lobby-screen').style.display = 'block';
+                    
+                    let container = document.getElementById('lobby-status-container');
+                    if(container && state.players_status){
+                        container.innerHTML = "";
+                        state.players_status.forEach(t => container.innerHTML += `<div>${t}</div>`);
+                    }
+                    
+                    let btn = document.getElementById('ready-btn');
+                    if(state.am_i_ready) { btn.disabled = true; btn.innerText = "Aguardando par... ✓"; }
+                }
+            }
+        }
+        socket.on('error', function(data) { alert(data.msg); });
+    </script>
+</body>
+</html>
