@@ -103,7 +103,6 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
-        <!-- TELA 1: LOGIN E SELEÇÃO DE JOGOS -->
         <div id="login-screen">
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
@@ -117,10 +116,8 @@
             <input type="text" id="username" placeholder="">
             <input type="text" id="partnername" placeholder="" style="display: none;">
 
-            <!-- ABA DE INDICAÇÃO DO QUE O OUTRO ESCOLHEU -->
             <div id="sync-warning" style="display: none;">Aguardando escolha do parceiro...</div>
 
-            <!-- CENTRAL DE JOGOS -->
             <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
             <select id="game-type" onchange="toggleGameSetup()">
                 <option value="cards">📄 Baralho de Cartas (Verdade/Desafio)</option>
@@ -143,7 +140,6 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
-        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -168,19 +164,16 @@
             <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
-        <!-- TELA DE LOBBY -->
         <div id="lobby-screen" style="display: none;">
             <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
             <div class="status-box" id="lobby-status-container"></div>
             <button id="ready-btn" onclick="setReady()" style="background: linear-gradient(90deg, #27ae60, #2ecc71)">Estou Pronto ✓</button>
         </div>
 
-        <!-- TELA DO JOGO PRINCIPAL -->
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
 
-            <!-- PAINEL DE SELEÇÃO -->
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
@@ -233,7 +226,6 @@
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
-            <!-- TELA DO EDITOR REAL -->
             <div id="card-editor-screen" class="editor-container" style="display: none;">
                 <div class="editor-header">
                     <h4 class="editor-title">🛠️ Editor de Baralho</h4>
@@ -263,13 +255,13 @@
                     <label style="font-size:11px; color:#bbb;">Quem deve executar esse desafio/responder?</label>
                     <select id="new-card-executor" style="padding: 10px; margin: 5px 0 10px 0;"></select>
                     <textarea id="new-card-text" placeholder=""></textarea>
+                    <textarea id="new-card-text" placeholder=""></textarea>
                     <button onclick="addNewCardToArray()" style="background:linear-gradient(90deg, #9b00e8, #ff2a6d); margin-top:5px; padding:10px;">Salvar Carta</button>
                 </div>
                 <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Visíveis:</div>
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;"></div>
             </div>
 
-            <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
             <div id="card-view-screen" style="display: none;">
                 <div class="card-box" id="card-display">
                     <div class="card-type" id="card-title">DESAFIO</div>
@@ -303,9 +295,8 @@
         let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
-        let localGameOverFlag = false; // 🔥 Nova variável local para travar resgastes após o fim de jogo
+        let localGameOverFlag = false; 
 
-        // ESCUTA ATIVA DE SINAL DE MINIMIZAÇÃO: Só reconecta se o jogo NÃO tiver acabado!
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag) {
                 let partnerName = document.getElementById('partnername').value.trim();
@@ -321,7 +312,7 @@
         setInterval(() => {
             if(document.getElementById('login-screen').style.display !== 'none' || localGameOverFlag) return;
             socket.emit('request_cards_dataset');
-        }, 3000);
+        }, 2000); // Frequência ajustada para atualizar o lobby de forma instantânea
 
         function setMode(mode) {
             selectedMode = mode;
@@ -364,7 +355,7 @@
             let diceCategory = document.getElementById('dice-category').value;
             
             document.getElementById('instruction-screen').style.display = 'none';
-            localGameOverFlag = false; // Garante reset ao iniciar
+            localGameOverFlag = false; 
             
             socket.emit('join_game', { 
                 name: myName, gender: selectedGender, mode: selectedMode, 
@@ -520,11 +511,11 @@
         function renderGameState(state) {
             document.getElementById('live-score-board').innerText = state.score_board;
             
-            // 🔥 Se o servidor avisar que o jogo acabou, força a trava local de segurança
             if (state.game_over) {
                 localGameOverFlag = true;
             }
 
+            // 🌟 LOGICA ATUALIZADA DO LOBBY: Agora exibe em tempo real o que o parceiro escolheu antes da partida iniciar!
             const warningBox = document.getElementById('sync-warning');
             if (state.last_chosen_by && selectedMode === "separated" && !state.game_started) {
                 warningBox.innerText = state.last_chosen_by;
@@ -592,7 +583,6 @@
                     if (state.card.fase_key === 'punishment') {
                         layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
                     } else if (state.card.fase_key === 'game_over') {
-                        // Trava visual de fim de jogo para não exibir botões de turno
                         layout.innerHTML = `<button class="btn-success" style="background: linear-gradient(90deg, #2c3e50, #3498db);" onclick="window.location.reload()">🔄 Jogar Novamente</button>`;
                     } else {
                         layout.innerHTML = `
@@ -614,7 +604,6 @@
                         document.getElementById('timer-container').style.display = 'none';
                     }
 
-                    // Se for tela de fim de jogo, permite que ambos vejam as ações finais
                     document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn || state.card.fase_key === 'game_over') ? 'block' : 'none';
                     document.getElementById('turn-text').innerText = state.card.fase_key === 'game_over' ? "🏁 NOITE CONCLUÍDA" : `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                 } else {
