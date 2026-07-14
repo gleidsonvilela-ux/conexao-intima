@@ -20,7 +20,7 @@ socketio = SocketIO(
     ping_interval=25
 )
 
-# 📝 BANCO DE DADOS INTEGRALMENTE RECHEADO COM TODAS AS CARTAS E FETICHES
+# 📝 BANCO DE DADOS INTEGRALMENTE RECHEADO COM TODAS AS CARTAS, FETICHES E JOGOS SEPARADOS
 ORIGINAL_CARDS = {
     "fase1": {
         "verdade": {
@@ -45,7 +45,7 @@ ORIGINAL_CARDS = {
                 "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?",
                 "Qual das roupas ou estilos de {alvo} deixa você com mais pensamentos pecaminosos quando o olha?",
                 "Se você pudesse mandar {alvo} usar apenas uma peça de roupa específica agora, o que seria?",
-                "Qual carinho ou toque sutil que eu te faço no dia a dia que mais te deixa com segundas intentions?",
+                "Qual carinho ou toque sutil que eu te faço no dia a dia que mais te deixa com segundas intenções?",
                 "Se eu te desse o controle para escolher a lingerie da nossa próxima noite, qual modelo ou cor você pediria?",
                 "PERGUNTA DE CONEXÃO: {mandante} deve perguntar para {alvo}: 'Se pudéssemos largar tudo e fazer uma viagem surpresa de 3 dias para qualquer lugar do mundo na próxima semana, para onde você me levaria e por quê?'."
             ],
@@ -100,7 +100,7 @@ ORIGINAL_CARDS = {
                 "CONVITE EM DETALHES: {mandante} deve mandar uma foto de uma lingerie nova ou de um salto no meio da semana com a seguinte mensagem para {alvo}: 'Quero usar isso com você na nossa próxima noite, se comporte para merecer'. 👠🔞",
                 "SEGREDO NO OUVIDO: {mandante} deve se aproximar de {alvo} e sussurrar no ouvido dele um elogio sincero e marcante sobre algo que ele fez recentemente e que te deu muito orgulho ou admiração. Termine com um abraço apertado.",
                 "MASSAGEM EXPRESS: {mandante}, peça para {alvo} relaxar os ombros. Faça uma massagem relaxante no pescoço e nos ombros dele por 1 minuto e meio para tirar toda a tensão do dia a dia.",
-                "LINHA DO TEMPO: {mandante} deve olhar para {alvo} e contar qual foi a primeira impression real que teve dele no primeiríssimo encontro de vocês, destacando o que fez você querer continuar conversando com ele.",
+                "LINHA DO TEMPO: {mandante} deve olhar para {alvo} e contar qual foi a primeira impressão real que teve dele no primeiríssimo encontro de vocês, destacando o que fez você querer continuar conversando com ele.",
                 "O DESEJO DA SEMANA: {mandante} ganhou o direito de estipular um 'Vale-Desejo' para a semana. Pode ser uma janta especial, um filme que você quer muito assistir junta, ou um passeio. {alvo} deve concordar e planejar isso com você.",
                 "ADIVINHAÇÃO TÁTIL: {mandante} deve pedir para {alvo} fechar os olhos. Use a ponta dos seus dedos para desenhar uma palavra simples ou um formato de coração nas costas ou na palma da mão dele. Ele tem duas chances para adivinhar o que você escreveu.",
                 "SINTONIA MUSICAL: {mandante} deve cantarolar baixinho no ouvido de {alvo} os primeiros segundos de uma música que lembre o relacionamento de vocês ou um momento marcante que viveram juntos. Ele deve adivinhar que música é.",
@@ -136,7 +136,7 @@ ORIGINAL_CARDS = {
                 "Olhando para mim agora, qual o nível de desejo que você está sentindo de me ver totalmente nu?",
                 "Se eu te prometesse realizar qualquer desejo seu na cama hoje após o vinho, qual você escolheria?",
                 "Qual é a sensação de usar os seus saltos e lingerie sabendo o fetiche e o controle que isso exerce sobre mim?",
-                "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se io focasse mais hoje?",
+                "Existe alguma parte do seu corpo que você sente que eu estimulo pouco e que te faria arrepiar se eu focasse mais hoje?",
                 "Quando eu uso a boca ou os dedos nas suas preliminares, qual a velocidade ou ritmo que te faz chegar mais perto do limite?",
                 "Qual o maior tesão de me ver de joelhos ou focado inteiramente em adorar o seu corpo?"
             ],
@@ -151,7 +151,7 @@ ORIGINAL_CARDS = {
             "H": [
                 "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutos, parando apenas se ela mandar.",
                 "Tire a calça e a cueca agora. {mandante} vai jogar o resto desta rodada completamente nu.",
-                "{mandante}, vá até a cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
+                "{mandante}, vá até la cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
                 "{mandante}, tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
                 "{mandante}, sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
                 "{mandante}, fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
@@ -177,7 +177,7 @@ ORIGINAL_CARDS = {
             ],
             "M": [
                 "{mandante}, sente no colo de {alvo} de frente para ele, rebole devagar e sussurre no ouvido dele o quão molhada você já está por 1 minuto.",
-                "{mandante}, tire o seu sutiã (ou blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para {alvo}.",
+                "{mandante}, tire o seu sutiã (or blusa) de forma bem lenta e sensual, deixando seus seios totalmente livres para {alvo}.",
                 "{mandante}, tire a sua calcinha discretamente por baixo da roupa e jogue ela no rosto de {alvo}.",
                 "{mandante}, abaixe-se e lamba e chupe o membro de {alvo} por cima do tecido da cueca dele por 45 segundos.",
                 "{mandante}, coloque a mão por dentro da calça de {alvo} e segure o membro dele para sentir o quanto ele está duro por sua causa por 1 minuto.",
@@ -266,7 +266,7 @@ ORIGINAL_CARDS = {
                 "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
                 "Durante a penetração, {mandante} deve esticar uma das suas pernas e colocar o seu pé no ombro de {alvo}. Veja o tesão dele olhando para o seu salto.",
                 "O DILDO DE BORRACHA: {mandante}, fique de quatro na cama. Pegue o dildo de borracha com a sua mão e comece a penetrar a si mesma devagar, mostrando o ritmo para {alvo} por 1 minuto.",
-                "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as hands para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
+                "Enquanto {alvo} te penetra no ritmo que você escolher, {mandante} deve jogar as mãos para trás, segurar as nádegas dele e cravar as unhas na bunda dele a cada estocada.",
                 "POSIÇÃO: {mandante}, sente por cima de {alvo} na posição de Cowboy, mas incline o seu corpo totalmente para frente, colando os seus seios na boca dele enquanto se move.",
                 "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele.",
                 "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de costas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
@@ -287,19 +287,83 @@ ORIGINAL_CARDS = {
 }
 
 ORIGINAL_DICE = {
-    "acoes": [
-        "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", 
-        "Soprar suavemente após lamber", "Passar a ponta da língua bem devagar por", 
-        "Passar gel / óleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", 
-        "Estimular com a ponta dos dedos", "Massagear de forma firme e sensual", 
-        "Dar morder leves e puxadinhas em", "Fazer um biquinho quente e sugar"
-    ],
-    "corpo": {
-        "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
-        "M": ["o clitóris e os grandes lábios", "os mamilos"],
-        "A": ["o pescoço", "a sola do pé", "os dedos do pé", "as costas", "a nuca", "o abdômen / barriga", "a virilha", "a bunda nua", "a coxa interna", "as orelhas"]
+    "acao_corpo": {
+        "acoes": [
+            "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", 
+            "Soprar suavemente após lamber", "Passar a ponta da língua bem devagar por", 
+            "Passar gel / óleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", 
+            "Estimular com a ponta dos dedos", "Massagear de forma firme e sensual", 
+            "Dar mordidas leves e puxadinhas em", "Fazer um biquinho quente e sugar"
+        ],
+        "corpo": {
+            "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
+            "M": ["o clitóris e os grandes lábios", "os mamilos"],
+            "A": ["o pescoço", "a sola do pé", "os dedos do pé", "as costas", "a nuca", "o abdômen / barriga", "a virilha", "a bunda nua", "a coxa interna", "as orelhas"]
+        }
+    },
+    "posicao_local": {
+        "posicoes": [
+            "De lado (posição de conchinha)", "De quatro (com pegada firme nas coxas)", "Missionário clássico (olhos nos olhos)",
+            "Cowboy / Cavalgada de frente", "Cowboy Invertido (de costas para o par)", "Frango Assado (pernas elevadas nos ombros)",
+            "De pé (apoiando o par contra a parede ou móvel)", "Deitados na transversal da cama", "O Trigo (lado a lado com perna erguida)"
+        ],
+        "locais": [
+            "na cama principal", "no tapete do quarto", "no chuveiro com água morna", 
+            "apoiados contra a parede do quarto", "na cadeira ou poltrona mais próxima", "em cima do lençol totalmente nus"
+        ]
+    },
+    "brinquedos_acessorios": {
+        "acoes": [
+            "Usar o sugador de clitóris (a rosa) na velocidade progressiva em",
+            "Usar o vibrador clássico com bastante gel lubrificante em",
+            "Passar óleo de massagem morno e espalhar usando o próprio peito em",
+            "Usar uma gravata, cinto ou venda para limitar os movimentos e focar em",
+            "Usar uma lingerie ou salto alto específico e focar o estímulo em",
+            "Passar um cubo de gelo de forma lenta e arrepiante por"
+        ],
+        "foco": {
+            "H": ["o membro ereto", "a base do tronco e abdômen"],
+            "M": ["o clitóris", "os mamilos"],
+            "A": ["o pescoço", "a barriga", "a parte interna das coxas", "a bunda nua", "as costas"]
+        }
+    },
+    "clima_intensidade": {
+        "estilos": [
+            "Pegada firme, sussurrada e extremamente dominante",
+            "Toque extremamente lento, suave e carinhoso",
+            "Provocação total: estimule o par por 1 minuto, mas pare antes que ele chegue ao limite",
+            "Fazer o estímulo de olhos vendados, guiando-se apenas pelo som dos gemidos",
+            "Movimentos rápidos e profundos, focando na intensidade"
+        ],
+        "restricoes": [
+            "sem poder emitir absolutamente nenhum gemido alto (apenas sussurros)",
+            "mantendo contato visual ininterrupto nos olhos do outro",
+            "com as mãos do parceiro presas ou seguras para trás",
+            "enquanto fala palavras sujas e confissões safadas no ouvido",
+            "mantendo o corpo completamente colado ao do parceiro"
+        ]
     }
 }
+
+ORIGINAL_CHALLENGES_TIME = [
+    "{mandante} deve chupar e massagear o mamilo de {alvo} de forma ininterrupta por 60 segundos. Se ela gemer alto antes do tempo acabar, você ganha 1 ponto!",
+    "{mandante} deve usar a sola dos pés para massagear e provocar o membro de {alvo} por 60 segundos sem rir. Ele deve manter contato visual.",
+    "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido dele por 45 segundos.",
+    "{mandante} deve ficar de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
+    "{mandante} deve acariciar lentamente a intimidade de {alvo} usando apenas a ponta das unhas por cima do tecido por 60 segundos. Não vale tirar a roupa!",
+    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e mordidinhas sem parar por 45 segundos.",
+    "{mandante} deve ficar por cima de {alvo} em conchinha e masturbá-la de forma firme por 60 segundos. Ela deve ditar o ritmo puxando os seus braços."
+]
+
+ORIGINAL_NEVER_CARDS = [
+    "Eu nunca tive um pensamento extremamente safado com o meu par no meio de uma festa ou evento familiar.",
+    "Eu nunca comprei ou quis comprar um brinquedo erótico diferente, mas tive vergonha de propor para o meu par.",
+    "Eu nunca reparei na roupa de academia ou de trabalho do meu par com segundas intenções exageradas.",
+    "Eu nunca fingi que estava dormindo ou cansado só para ver se o meu par vinha me provocar ou iniciar as carícias.",
+    "Eu nunca tive uma fantasia específica envolvendo saltos altos, fantasias ou lingeries que ainda não contei por completo.",
+    "Eu nunca me masturbei pensando em uma cena muito específica que fizemos na nossa última noite mais ousada.",
+    "Eu nunca quis mandar o meu par tirar a roupa imediatamente de forma autoritária ou dominante."
+]
 
 ORIGINAL_PUNISHMENTS = [
     "Tomar um gole do vinho ou bebida mais forte de joelhos na frente de {alvo}.",
@@ -313,6 +377,8 @@ ORIGINAL_PUNISHMENTS = [
 
 SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
 SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
+SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
+SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
 SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
 
 game_state = {
@@ -322,6 +388,8 @@ game_state = {
     "current_cards": {},
     "game_started": False,
     "play_mode": "separated", 
+    "game_type": "cards", # "cards", "dice", "time", "never"
+    "dice_category": "all", # "acao_corpo", "posicao_local", "brinquedos_acessorios", "clima_intensidade", "all"
     "single_player_names": {"H": "Homem", "M": "Mulher"},
     "single_turn_gender": "H",
     "scores": {},
@@ -351,7 +419,13 @@ def handle_join(data):
     mode = data.get('mode', 'separated')
     partner_name = data.get('partner_name', '').strip()
     
+    # NOVAS CONFIGURAÇÕES DE TIPOS DE JOGO DO LOBBY:
+    game_type = data.get('game_type', 'cards')
+    dice_category = data.get('dice_category', 'all')
+    
     game_state["play_mode"] = mode
+    game_state["game_type"] = game_type
+    game_state["dice_category"] = dice_category
 
     if mode == "single":
         game_state["game_started"] = True
@@ -386,7 +460,7 @@ def handle_join(data):
 
 @socketio.on('player_ready')
 def handle_ready():
-    global SESSION_CARDS
+    global SESSION_CARDS, SESSION_DICE, SESSION_NEVER, SESSION_CHALLENGES_TIME
     if game_state["play_mode"] == "single": return
     
     if request.sid in game_state["players"]:
@@ -396,7 +470,12 @@ def handle_ready():
         if len(p_ids) == 2 and all(game_state["players"][uid]["ready"] for uid in p_ids):
             game_state["game_started"] = True
             game_state["game_over"] = False
+            
+            # Reset decks:
             SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
+            SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
+            SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
+            SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
             game_state["current_cards"] = {}
             game_state["has_double_turn"] = False
             
@@ -427,6 +506,9 @@ def handle_draw(data):
     fase = data.get('fase')
     tipo = data.get('type') 
     
+    # Se o modo selecionado no início for diferente de cartas, ignora o sorteio padrão
+    if game_state["game_type"] != "cards": return
+
     if game_state["play_mode"] == "single":
         genero_mandante = game_state["single_turn_gender"]
         genero_alvo = "M" if genero_mandante == "H" else "H"
@@ -464,14 +546,11 @@ def handle_draw(data):
         }
         update_all_clients()
 
+# 🎲 BOTÃO ISOLADO DE ROLAR DADOS ERÓTICOS EXCLUSIVO DO SEU MODO
 @socketio.on('roll_dice')
 def handle_roll_dice():
     if not game_state["game_started"] or game_state["game_over"]: return
     global SESSION_DICE
-    if not SESSION_DICE["acoes"]:
-         SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-         
-    acao = random.choice(SESSION_DICE["acoes"])
     
     if game_state["play_mode"] == "single":
         genero_mandante = game_state["single_turn_gender"]
@@ -483,18 +562,92 @@ def handle_roll_dice():
         genero_alvo = game_state["players"][game_state["target_player"]]["gender"]
         nome_mandante = game_state["players"][game_state["current_player"]]["name"]
         nome_alvo = game_state["players"][game_state["target_player"]]["name"]
+
+    # Seleção inteligente da categoria escolhida no Lobby:
+    chosen_cat = game_state["dice_category"]
+    if chosen_cat == "all":
+        chosen_cat = random.choice(["acao_corpo", "posicao_local", "brinquedos_acessorios", "clima_intensidade"])
+
+    resultado = ""
+    if chosen_cat == "acao_corpo":
+        acao = random.choice(ORIGINAL_DICE["acao_corpo"]["acoes"])
+        opcoes_validas = ORIGINAL_DICE["acao_corpo"]["corpo"]["A"] + ORIGINAL_DICE["acao_corpo"]["corpo"][genero_alvo]
+        corpo = random.choice(opcoes_validas)
+        resultado = f"🎲 [AÇÃO & CORPO]\n\n👉 {nome_mandante} deve: {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo} por 45 segundos!"
     
-    opcoes_validas = ORIGINAL_DICE["corpo"]["A"] + ORIGINAL_DICE["corpo"][genero_alvo]
-    corpo = random.choice(opcoes_validas)
-    
-    resultado = f"🎲 {nome_mandante} deve: 👉 {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo}!"
-    
+    elif chosen_cat == "posicao_local":
+        pos = random.choice(ORIGINAL_DICE["posicao_local"]["posicoes"])
+        loc = random.choice(ORIGINAL_DICE["posicao_local"]["locais"])
+        resultado = f"🎲 [POSIÇÃO & LOCAL]\n\n👉 O casal deve iniciar ou simular a posição:\n⚡ {pos.upper()}\n📍 Local: {loc.upper()}!"
+        
+    elif chosen_cat == "brinquedos_acessorios":
+        acao = random.choice(ORIGINAL_DICE["brinquedos_acessorios"]["acoes"])
+        opcoes_validas = ORIGINAL_DICE["brinquedos_acessorios"]["foco"]["A"] + ORIGINAL_DICE["brinquedos_acessorios"]["foco"][genero_alvo]
+        foco = random.choice(opcoes_validas)
+        resultado = f"🎲 [BRINQUEDOS & ACESSÓRIOS]\n\n👉 {nome_mandante} deve:\n⚡ {acao.upper()} ➡️ {foco.upper()} de {nome_alvo}."
+        
+    elif chosen_cat == "clima_intensidade":
+        estilo = random.choice(ORIGINAL_DICE["clima_intensidade"]["estilos"])
+        restricao = random.choice(ORIGINAL_DICE["clima_intensidade"]["restricoes"])
+        resultado = f"🎲 [CLIMA & RESTRIÇÃO]\n\n👉 Realizem as carícias da rodada com o clima:\n🔥 {estilo.upper()}\n⚠️ Regra: {restricao.upper()}!"
+
     game_state["current_cards"] = {
         "fase_key": "dice",
-        "type": "🎲 DADOS ERÓTICOS",
+        "type": "🎲 ROLAR DADOS ERÓTICOS",
         "text": resultado,
-        "duration": 0,  
+        "duration": 45 if game_state["dice_category"] == "acao_corpo" else 0,  
         "points": 2
+    }
+    update_all_clients()
+
+# ⏱️ LANÇADOR DE DESAFIOS DO MODO CONTRA O RELÓGIO:
+@socketio.on('draw_time_challenge')
+def handle_draw_time():
+    if not game_state["game_started"] or game_state["game_over"]: return
+    global SESSION_CHALLENGES_TIME
+    
+    if not SESSION_CHALLENGES_TIME:
+        SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
+        
+    if game_state["play_mode"] == "single":
+        genero_mandante = game_state["single_turn_gender"]
+        genero_alvo = "M" if genero_mandante == "H" else "H"
+        mandante_nome = game_state["single_player_names"][genero_mandante]
+        alvo_nome = game_state["single_player_names"][genero_alvo]
+    else:
+        if request.sid != game_state["current_player"]: return
+        mandante_nome = game_state["players"][game_state["current_player"]]["name"]
+        alvo_nome = game_state["players"][game_state["target_player"]]["name"]
+
+    text = SESSION_CHALLENGES_TIME.pop(random.randint(0, len(SESSION_CHALLENGES_TIME) - 1))
+    text_formatado = text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
+    
+    game_state["current_cards"] = {
+        "fase_key": "time",
+        "type": "⏱️ DESAFIO CONTRA O RELÓGIO",
+        "text": text_formatado,
+        "duration": discover_time(text),
+        "points": 3
+    }
+    update_all_clients()
+
+# 🥂 LANÇADOR DE PERGUNTAS DO MODO "EU NUNCA" PICANTE:
+@socketio.on('draw_never_question')
+def handle_draw_never():
+    if not game_state["game_started"] or game_state["game_over"]: return
+    global SESSION_NEVER
+    
+    if not SESSION_NEVER:
+        SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
+
+    text = SESSION_NEVER.pop(random.randint(0, len(SESSION_NEVER) - 1))
+    
+    game_state["current_cards"] = {
+        "fase_key": "never",
+        "type": "🥂 EU NUNCA PICANTE",
+        "text": f"{text}\n\n👉 Se você já fez isso (ou tem muita vontade de fazer com seu par), DE UM COLAÇO NA BEBIDA E CONFESSE!",
+        "duration": 0,
+        "points": 1
     }
     update_all_clients()
 
@@ -660,6 +813,8 @@ def update_all_clients():
         socketio.emit('game_update', {
             'is_my_turn': True, 
             'mode': 'single',
+            'game_type': game_state["game_type"],
+            'dice_category': game_state["dice_category"],
             'current_player_name': turn_name,
             'card': game_state["current_cards"],
             'game_started': game_state["game_started"],
@@ -691,6 +846,8 @@ def update_all_clients():
             emit('game_update', {
                 'is_my_turn': (uid == game_state["current_player"]),
                 'mode': 'separated',
+                'game_type': game_state["game_type"],
+                'dice_category': game_state["dice_category"],
                 'current_player_name': current_info["name"],
                 'card': game_state["current_cards"],
                 'game_started': game_state["game_started"],
