@@ -66,7 +66,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, puxe {alvo} delicadamente pelo quadril, olhe bem fundo nos olhos dela e sussurre qual lingerie você quer ver ela usando mais tarde.",
                 "{mandante} deve dar uma sequência de beijos lentos e molhados descendo pelo pescoço de {alvo} até a linha da clavícula, parando bem na borda do decote.",
                 "{mandante}, use a ponta dos seus dedos para fazer um carinho leve na parte interna das coxas de {alvo} por cima da roupa por 1 minuto.",
-                "{mandante}, observe bem a lingerie e o salto que {alvo} está usando agora e descreva em 3 frases bem safadas o que você quer fazer com ela quando a fase 3 chegar.",
+                "{mandante}, observe bem a lingerie e o salto que {alvo} está usando agora e onscreen em 3 frases bem safadas o que você quer fazer com ela quando a fase 3 chegar.",
                 "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela.",
                 "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as mãos dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
                 "ADORADOR DE LINGERIE: {mandante} deve fazer {alvo} dar uma volta lenta na sua frente mostrando o visual. Em seguida, dê um beijo cinematográfico nela, aperte a bunda dela com vontade por cima da lingerie e diga o quanto ela está gostosa.",
@@ -127,7 +127,7 @@ ORIGINAL_CARDS = {
                 "Qual toque meu na fase preliminar te faz arrepiar de um jeito que você perde a concentração?",
                 "Qual das cartas focadas em me dar prazer você está mais ansioso para cumprir hoje?",
                 "Confesse: qual a maior loucura erótica que você já teve vontade de fazer com {alvo} usando um de nossos brinquedos?",
-                "O que dá mais tesão na hora das preliminares: ouvir meus gemidos baixos ou ver a minha expressão facial?",
+                "O que dá mais tesão na hora das preliminares: ouvir meus gemidos baixos ou ver a minha expression facial?",
                 "Se eu deixasse você passar óleo ou gel em absolutamente qualquer parte do meu corpo agora, onde você começaria?",
                 "Olhando para mim de calcinha/lingerie e salto alto, qual a primeira coisa proibida que passa na sua mente?"
             ],
@@ -200,16 +200,13 @@ ORIGINAL_CARDS = {
                 "{mandante}, posicione-se atrás de {alvo} com ambos totalmente nus, colando o seu peito direto nas costas dele. Passe as suas mãos para a intimidade dele para o masturbar por trás, mas assuma o controle total do ritmo: dite a velocidade através dos seus gemidos e faça ele virar o rosto para trás para comandar os momentos de beijos intensos e mordidos."
             ],
             "A": [
-                "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
-                "Tire uma peça da sua própria roupa de forma provocante olhando nos olhos do outro.",
-                "Chupe um dos dedos da mão do outro como se estivesse saboreando a coisa mais gostosa do mundo.",
-                "Fiquem de pé, bem colados, e dancem uma música lenta colando os quadris por 1 minuto.",
-                "O jogador do turno deve tirar uma peça de roupa do par usando apenas uma das mãos.",
-                "DIRETOR DE CINEMA: {mandante} ganhou o direito de escolher um momento das próximas fases de hoje para pegar o celular e filmar {alvo} cumprindo um desafio por 15 segundos. O vídeo ficará guardado como um troféu para ser assistido na semana. 🎥👅",
-                "CONEXÃO PROIBIDA: Durante a próxima semana, quando estiverem longe um do outro, {mandante} deve iniciar uma ligação de vídeo intensamente ousada com {alvo}. Regra: o início da chamada deve ser na sala e terminar no quarto de forma explícita. 📹🌶️",
-                "FLAGRANTE PROVOCANTE: Durante o jogo de hoje, quando {alvo} estiver distraído, {mandante} deve tirar uma foto surpresa do par (focando no visual ou nos lábios) e guardar para enviar na semana com a legenda: 'Lembrando de como você estava gostosa(o)'. 📸🍷",
-                "SESSÃO DE FOTOS PRIVADA: O casal deve parar o jogo por 2 minutos agora. {mandante} vai virar o fotógrafo e tirar 3 fotos extremamente sensuais e bem anguladas de {alvo} na cama. Estas fotos pertencem a vocês e servem para atiçar a semana. 🖼️🔥",
-                "CRONÔMETRO REVERSO: {mandante} deve estipular agora um dia e horário da semana que vem para que os dois parem tudo o que estiverem fazendo por 5 minutos para mandar mensagens safadas e explícitas um para o outro. ⏰✉️"
+                "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
+                "Faça uma massagem intensamente sensual na parte interna das coxas do outro por 2 minutos, beijando bem perto da intimidade.",
+                "Tire uma peça de roupa do outro usando apenas os seus dentes.",
+                "{mandante} deve dar 5 palmadas firmes e estaladas na bunda nua de {alvo}, do jeito que faz o corpo arrepiar.",
+                "Deite de costas e deixe o outro usar a língua para traçar uma linha reta desde o seu umbigo até a sua virilha por 1 minuto.",
+                "Fiquem nus da cintura para baixo imediatamente para o restante desta fase.",
+                "Quem sorteou deve lamber os mamilos do outro alternando com os sopros quentes por 1 minuto."
             ]
         }
     },
@@ -274,7 +271,7 @@ ORIGINAL_CARDS = {
                 "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele.",
                 "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de costas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
                 "{mandante} deve prender os braços de {alvo} contra o colchão e ditar um ritmo acelerado e profundo por 1 minuto, sentando até o fim.",
-                "**MASTURBAÇÃO COM OS PÉS**: {alvo} deite de costas. {mandante} deve passar bastante gel ou óleo lubrificante nas **solas dos seus pés** e usá-los para envolver e masturbar o membro ereto dele por 2 minutos. Detalhe: you dita o ritmo usando apenas os pés.",
+                "**MASTURBAÇÃO COM OS PÉS**: {alvo} deite de costas. {mandante} deve passar bastante gel ou óleo lubrificante nas **solas dos seus pés** e usá-los para envolver e masturbar o membro ereto dele por 2 minutos. Detalhe: você dita o ritmo usando apenas os pés.",
                 "COWBOY DOMINANTE: {mandante}, sente por cima de {alvo} usando sua lingerie mais sexy e seus saltos. Prenda as mãos dele no colchão e cavalgue com força, assumindo o controle total do prazer dele."
             ],
             "A": [
@@ -397,8 +394,8 @@ ACTIVE_ROOMS = {}
 
 GAME_LABELS = {
     "cards": "Baralho de Cartas",
-    "dice": "Dados Eroticos",
-    "time": "Contra o Relogio",
+    "dice": "Dados Eróticos",
+    "time": "Contra o Relógio",
     "never": "Eu Nunca Picante"
 }
 
@@ -925,7 +922,6 @@ def handle_next_turn(data):
 
     if game_state["play_mode"] == "single":
         gen_m = game_state["single_turn_gender"] 
-        
         game_state["scores"][gen_m] += points_to_add
         
         if executed and fase_atual in ["fase1", "fase2", "fase3"]:
@@ -940,10 +936,14 @@ def handle_next_turn(data):
         game_state["current_cards"] = {}
         update_all_clients(room_id)
     else:
+        # 💻 MODO MULTIPLAYER (2 CELULARES)
         if request.sid != game_state["current_player"]: return
         game_state["scores"][request.sid] += points_to_add
-        if executed:
-            game_state["rounds_played"][request.sid][fase_atual] = game_state["rounds_played"][request.sid].get(fase_atual, 0) + 1
+        
+        # Puxa o gênero do jogador ativo no multi para salvar o progresso na chave certa
+        gender_key = game_state["players"][request.sid]["gender"]
+        if executed and fase_atual in ["fase1", "fase2", "fase3"]:
+            game_state["rounds_played"][gender_key][fase_atual] = game_state["rounds_played"][gender_key].get(fase_atual, 0) + 1
         
         if game_state["has_double_turn"]:
             game_state["has_double_turn"] = False 
@@ -965,10 +965,10 @@ def update_all_clients(room_id):
         turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
         score_text = f"📊 {game_state['single_player_names']['H']}: {game_state['scores']['H']} pts | {game_state['single_player_names']['M']}: {game_state['scores']['M']} pts"
         
-        # 🌟 ENTREGA EXPLICITAMENTE O GÊNERO ATIVO DO TURNO PARA AFOGAR BUGS DO JAVASCRIPT
         socketio.emit('game_update', {
             'is_my_turn': True, 
             'mode': 'single',
+            'room_id': room_id,
             'game_type': game_state["game_type"],
             'dice_category': game_state["dice_category"],
             'current_player_name': turn_name,
@@ -1000,10 +1000,13 @@ def update_all_clients(room_id):
             r_label = "Pronto" if p["ready"] else "Aguardando..."
             players_status.append(f"{p['name']}: {r_label}")
 
+        # 🌟 LOGICA MULTIPLAYER CALIBRADA: Envia pacotes sintonizados para cada socket id individualmente
         for uid in p_ids:
+            my_gender = game_state["players"][uid]["gender"]
             socketio.emit('game_update', {
                 'is_my_turn': (uid == game_state["current_player"]),
                 'mode': 'separated',
+                'room_id': room_id,
                 'game_type': game_state["game_type"],
                 'dice_category': game_state["dice_category"],
                 'current_player_name': current_info["name"],
@@ -1016,7 +1019,7 @@ def update_all_clients(room_id):
                 'am_i_ready': game_state["players"][uid]["ready"],
                 'is_double_active': game_state["has_double_turn"],
                 'last_chosen_by': game_state["last_chosen_by"],
-                'active_gender': game_state["players"][game_state["current_player"]]["gender"] if game_state["current_player"] else "H"
+                'active_gender': my_gender # Carimba o gênero de quem é o dono desse celular para a contagem do 0/5 bater certo
             }, room=uid)
 
 if __name__ == '__main__':
