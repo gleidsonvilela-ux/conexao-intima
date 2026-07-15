@@ -103,6 +103,7 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
+        <!-- TELA 0: CRIAÇÃO OU SELEÇÃO DE SALA -->
         <div id="room-panel">
             <p style="color: #ccc; margin-bottom: 20px;">Escolha como deseja se conectar esta noite:</p>
             <button onclick="requestNewRoom()" style="background: linear-gradient(90deg, #9b00e8, #ff2a6d); font-weight: bold; padding: 16px;">➕ CRIAR NOVA SALA</button>
@@ -111,6 +112,7 @@
             <button onclick="confirmExistingRoom()" style="background: #222; border: 1px solid #ff2a6d; color: #ff2a6d; font-weight: bold;">➡️ ENTRAR EM SALA COMPARTILHADA</button>
         </div>
 
+        <!-- TELA 1: LOGIN E SELEÇÃO DE JOGOS -->
         <div id="login-screen" style="display: none;">
             <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
             
@@ -118,16 +120,23 @@
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
                 <button type="button" class="selector-btn" id="mode-single" onclick="setMode('single')">📺 1 Celular Só</button>
             </div>
-            <div class="gender-selector">
+            
+            <!-- Seleção de gênero oculta no modo celular único -->
+            <div class="gender-selector" id="gender-btn-container">
                 <button type="button" class="selector-btn" id="btn-H" onclick="setGender('H')">Homem</button>
                 <button type="button" class="selector-btn" id="btn-M" onclick="setGender('M')">Mulher</button>
             </div>
             
-            <input type="text" id="username" placeholder="">
-            <input type="text" id="partnername" placeholder="" style="display: none;">
+            <!-- 🔥 CAMPOS DE TEXTO COM IDENTIFICAÇÃO DINÂMICA CLARA -->
+            <div id="inputs-wrapper">
+                <input type="text" id="username" placeholder="Digite seu Nome">
+                <input type="text" id="partnername" placeholder="Digite o Nome do Parceiro(a)" style="display: none;">
+            </div>
 
+            <!-- ABA DE INDICAÇÃO DO QUE O OUTRO ESCOLHEU -->
             <div id="sync-warning" style="display: none;">Aguardando escolha do parceiro...</div>
 
+            <!-- CENTRAL DE JOGOS (Fica oculta se for o convidado entrando na sala) -->
             <div id="game-selection-wrapper">
                 <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
                 <select id="game-type" onchange="toggleGameSetup()">
@@ -144,6 +153,7 @@
                         <option value="acao_corpo">🎯 Ação & Corpo</option>
                         <option value="posicao_local">📍 Posição & Local</option>
                         <option value="brinquedos_acessorios">🧸 Brinquedos & Acessórios</option>
+                        <option value="clima_intensidade">⚠️ Clima & Restrições</option>
                     </select>
                 </div>
             </div>
@@ -151,6 +161,7 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
+        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -175,16 +186,19 @@
             <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
+        <!-- TELA DE LOBBY -->
         <div id="lobby-screen" style="display: none;">
             <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
             <div class="status-box" id="lobby-status-container"></div>
             <button id="ready-btn" onclick="setReady()">Estou Pronto ✓</button>
         </div>
 
+        <!-- TELA DO JOGO PRINCIPAL -->
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
 
+            <!-- PAINEL DE SELEÇÃO -->
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
@@ -237,6 +251,7 @@
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
+            <!-- TELA DO EDITOR REAL -->
             <div id="card-editor-screen" class="editor-container" style="display: none;">
                 <div class="editor-header">
                     <h4 class="editor-title">🛠️ Editor de Baralho</h4>
@@ -272,6 +287,7 @@
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;"></div>
             </div>
 
+            <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
             <div id="card-view-screen" style="display: none;">
                 <div class="card-box" id="card-display">
                     <div class="card-type" id="card-title">DESAFIO</div>
@@ -306,7 +322,6 @@
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
-        let localAllowedClick = false; // 🔥 Variável de controle visual para cliques unificados
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag && activeRoomId !== "") {
@@ -336,6 +351,7 @@
             document.getElementById('login-screen').style.display = 'block';
             document.getElementById('game-selection-wrapper').style.display = 'block'; 
             document.getElementById('room-badge-display').innerText = `SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`;
+            setMode('separated'); // Padrão inicial
         });
 
         function confirmExistingRoom() {
@@ -352,19 +368,45 @@
                 document.getElementById('login-screen').style.display = 'block';
                 document.getElementById('game-selection-wrapper').style.display = 'none'; 
                 document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
+                setMode('separated'); 
             } else {
-                alert("Essa sala não existe ou já foi finalizada pelo parceiro!");
+                alert("Essa sala não existe ou já foi finalizada!");
                 activeRoomId = "";
             }
         });
 
+        // 🔥 LÓGICA REESTRUTURADA PARA ADAPTAR OS CAMPOS DE TEXTO NA HORA
         function setMode(mode) {
             selectedMode = mode;
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
-            const pField = document.getElementById('partnername');
-            if(pField) pField.style.display = (mode === 'single') ? 'block' : 'none';
+            
+            const genderBox = document.getElementById('gender-btn-container');
+            const userInp = document.getElementById('username');
+            const partInp = document.getElementById('partnername');
+
+            if (mode === 'single') {
+                // 📺 No modo Celular Único: pede os dois nomes sem precisar escolher gênero
+                if(genderBox) genderBox.style.display = 'none';
+                userInp.style.display = 'block';
+                userInp.placeholder = "Nome do Homem 🧠";
+                partInp.style.display = 'block';
+                partInp.placeholder = "Nome da Mulher 👑";
+                selectedGender = "H"; // Fixa um gênero mestre inicial para o Socket.io
+            } else {
+                // 📱 No modo Separado clássico: abre a escolha de gênero e adapta o placeholder
+                if(genderBox) genderBox.style.display = 'flex';
+                partInp.style.display = 'none';
+                userInp.style.display = 'block';
+                if (selectedGender === "H") {
+                    userInp.placeholder = "Digite o Nome do Homem 🧠";
+                } else if (selectedGender === "M") {
+                    userInp.placeholder = "Digite o Nome da Mulher 👑";
+                } else {
+                    userInp.placeholder = "Selecione seu Gênero nos botões acima";
+                }
+            }
         }
 
         function setGender(gender) {
@@ -373,6 +415,13 @@
             document.getElementById('btn-M').classList.remove('active');
             const targetBtn = document.getElementById(`btn-${gender}`);
             if(targetBtn) targetBtn.classList.add('active');
+
+            // Atualiza dinamicamente o placeholder se estiver no modo de celulares separados
+            if (selectedMode === 'separated') {
+                const userInp = document.getElementById('username');
+                if (gender === 'H') userInp.placeholder = "Digite o Nome do Homem 🧠";
+                if (gender === 'M') userInp.placeholder = "Digite o Nome da Mulher 👑";
+            }
         }
 
         function toggleGameSetup() {
@@ -383,10 +432,16 @@
 
         function showInstructions() {
             const uField = document.getElementById('username');
+            const pField = document.getElementById('partnername');
             myName = uField && uField.value ? uField.value.trim() : "";
+            let pName = pField && pField.value ? pField.value.trim() : "";
             
-            if (!myName) { alert("Por favor, digite o seu nome!"); return; }
-            if (!selectedGender) { alert("Por favor, selecione nos botões acima se você é Homem ou Mulher!"); return; }
+            if (selectedMode === 'single') {
+                if (!myName || !pName) { alert("Por favor, preencha os nomes do Homem e da Mulher para jogar!"); return; }
+            } else {
+                if (!selectedGender) { alert("Por favor, clique em um dos botões: 'Homem' ou 'Mulher' antes de continuar!"); return; }
+                if (!myName) { alert("Por favor, insira o seu nome de jogador!"); return; }
+            }
             
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('instruction-screen').style.display = 'block';
@@ -407,12 +462,11 @@
             });
         }
 
-        // 🔥 CORREÇÃO CIRÚRGICA DE ENTRADA DE CLIQUE: Libera a barreira do javascript se localAllowedClick for real
         function setReady() { socket.emit('player_ready', { room_id: activeRoomId }); }
-        function draw(fase, tipo) { if(!localAllowedClick) return; socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); }
-        function rollDice() { if(!localAllowedClick) return; socket.emit('roll_dice', { room_id: activeRoomId }); }
-        function drawTime() { if(!localAllowedClick) return; socket.emit('draw_time_challenge', { room_id: activeRoomId }); }
-        function drawNever() { if(!localAllowedClick) return; socket.emit('draw_never_question', { room_id: activeRoomId }); }
+        function draw(fase, tipo) { socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); }
+        function rollDice() { socket.emit('roll_dice', { room_id: activeRoomId }); }
+        function drawTime() { socket.emit('draw_time_challenge', { room_id: activeRoomId }); }
+        function drawNever() { socket.emit('draw_never_question', { room_id: activeRoomId }); }
         function triggerPunishment() { socket.emit('trigger_punishment', { room_id: activeRoomId }); }
         function finishTurn(executed) { socket.emit('next_turn', { room_id: activeRoomId, executed: executed }); }
         
@@ -505,8 +559,24 @@
             `;
         }
 
+        function addNewCardToArray() {
+            let txt = document.getElementById('new-card-text').value.trim();
+            if(!txt) { alert("Escreva o texto!"); return; }
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            let exec = document.getElementById('new-card-executor').value; 
+            socket.emit('add_custom_card', { room_id: activeRoomId, phase: phase, type: type, executor: exec, text: txt });
+            document.getElementById('new-card-text').value = "";
+        }
+
+        function deleteCardFromServer(phase, type, origin, index) {
+            if(confirm("Tem certeza que deseja apagar?")) {
+                socket.emit('delete_custom_card', { room_id: activeRoomId, phase: phase, type: type, origin: origin, index: index });
+            }
+        }
+
         function startCountdownFromServer() {
-            socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
+            if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
 
         socket.on('start_roulette_animation', function(data) {
@@ -538,6 +608,8 @@
             }, 1000);
         });
 
+        document.getElementById('ready-btn').addEventListener('click', setReady);
+
         socket.on('game_update', function(state) {
             if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
@@ -550,9 +622,10 @@
                 localGameOverFlag = true;
             }
 
+            // 🌟 LOGICA ATUALIZADA DO LETREIRO DO LOBBY: Mostra o jogo escolhido em tempo real
             const warningBox = document.getElementById('sync-warning');
             if (state.last_chosen_by && selectedMode === "separated" && !state.game_started) {
-                warningBox.innerText = state.last_chosen_by;
+                warningBox.innerText = `💬 PARCEIRO(A) DEFINIU:\n${state.last_chosen_by.toUpperCase()}`;
                 warningBox.style.display = 'block';
             } else {
                 warningBox.style.display = 'none';
@@ -579,17 +652,10 @@
 
                 document.getElementById('label-f1-count').innerText = `Seu progresso: ${f1}/5 cumpridas`;
                 
-                // 🔥 ALINHAMENTO DA TRAVA DO SMARTPHONE:
-                localAllowedClick = (state.mode === 'single' || state.is_my_turn);
-
-                // Força os botões HTML a refletirem o estado clicável
-                document.getElementById('btn-f1-v').disabled = !localAllowedClick;
-                document.getElementById('btn-f1-d').disabled = !localAllowedClick;
-                
                 if(f1 >= 5) {
                     document.getElementById('label-f2-count').innerText = `Liberado ✓`;
-                    document.getElementById('btn-f2-v').disabled = !localAllowedClick;
-                    document.getElementById('btn-f2-d').disabled = !localAllowedClick;
+                    document.getElementById('btn-f2-v').disabled = false;
+                    document.getElementById('btn-f2-d').disabled = false;
                 } else {
                     document.getElementById('label-f2-count').innerText = `Bloqueado (Falta ${5-f1} na F1)`;
                     document.getElementById('btn-f2-v').disabled = true;
@@ -598,8 +664,8 @@
 
                 if(f2 >= 5 && f1 >= 5) {
                     document.getElementById('label-f3-count').innerText = `Liberado ✓`;
-                    document.getElementById('btn-f3-v').disabled = !localAllowedClick;
-                    document.getElementById('btn-f3-d').disabled = !localAllowedClick;
+                    document.getElementById('btn-f3-v').disabled = false;
+                    document.getElementById('btn-f3-d').disabled = false;
                 } else {
                     document.getElementById('label-f3-count').innerText = f1 < 5 ? `Bloqueado` : `Bloqueado (Falta ${5-f2} na F2)`;
                     document.getElementById('btn-f3-v').disabled = true;
@@ -611,10 +677,6 @@
                 document.getElementById("controls-time").style.display = (state.game_type === "time") ? "block" : "none";
                 document.getElementById("controls-never").style.display = (state.game_type === "never") ? "block" : "none";
                 document.getElementById("btn-open-editor").style.display = (state.game_type === "cards") ? "block" : "none";
-
-                document.querySelectorAll('#controls-dice button, #controls-time button, #controls-never button').forEach(btn => {
-                    btn.disabled = !localAllowedClick;
-                });
 
                 if (state.card && state.card.text) {
                     document.getElementById('category-selection-screen').style.display = 'none';
@@ -641,7 +703,7 @@
                     if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment' && state.card.fase_key !== 'game_over') {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
-                        document.getElementById('trigger-timer-btn').style.display = localAllowedClick ? 'inline-block' : 'none';
+                        document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
                         let m = Math.floor(currentCardDuration / 60); let s = currentCardDuration % 60;
                         document.getElementById('timer-display').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
                     } else {
@@ -649,7 +711,7 @@
                         document.getElementById('timer-container').style.display = 'none';
                     }
 
-                    document.getElementById('finish-turn-controls').style.display = (localAllowedClick || state.card.fase_key === 'game_over') ? 'block' : 'none';
+                    document.getElementById('finish-turn-controls').style.display = (state.mode === 'single' || state.is_my_turn || state.card.fase_key === 'game_over') ? 'block' : 'none';
                     document.getElementById('turn-text').innerText = state.card.fase_key === 'game_over' ? "🏁 NOITE CONCLUÍDA" : `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                 } else {
                     if(document.getElementById('card-editor-screen').style.display !== 'block') {
@@ -660,7 +722,7 @@
 
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                     
-                    if (localAllowedClick) {
+                    if (state.is_my_turn || state.mode === 'single') {
                         document.getElementById('action-instruction').innerText = `Escolha sua dinâmica na fase liberada desejada:`;
                         document.getElementById('end-game-btn').style.display = 'block';
                     } else {
