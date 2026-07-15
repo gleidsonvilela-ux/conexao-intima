@@ -104,6 +104,7 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
+        <!-- TELA 0: CRIAÇÃO OU SELEÇÃO DE SALA -->
         <div id="room-panel">
             <p style="color: #ccc; margin-bottom: 20px;">Escolha como deseja se conectar esta noite:</p>
             <button onclick="requestNewRoom()" style="background: linear-gradient(90deg, #9b00e8, #ff2a6d); font-weight: bold; padding: 16px;">➕ CRIAR NOVA SALA</button>
@@ -112,6 +113,7 @@
             <button onclick="confirmExistingRoom()" style="background: #222; border: 1px solid #ff2a6d; color: #ff2a6d; font-weight: bold;">➡️ ENTRAR EM SALA COMPARTILHADA</button>
         </div>
 
+        <!-- TELA 1: LOGIN E SELEÇÃO DE JOGOS -->
         <div id="login-screen" style="display: none;">
             <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
             
@@ -156,6 +158,7 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
+        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -180,16 +183,19 @@
             <button onclick="joinGame()" style="background: #27ae60; font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
+        <!-- TELA DE LOBBY -->
         <div id="lobby-screen" style="display: none;">
             <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
             <div class="status-box" id="lobby-status-container"></div>
             <button id="ready-btn" onclick="setReady()">Estou Pronto ✓</button>
         </div>
 
+        <!-- TELA DO JOGO PRINCIPAL -->
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
 
+            <!-- PAINEL DE SELEÇÃO -->
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
@@ -242,6 +248,7 @@
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
+            <!-- TELA DO EDITOR REAL -->
             <div id="card-editor-screen" class="editor-container" style="display: none;">
                 <div class="editor-header">
                     <h4 class="editor-title">🛠️ Editor de Baralho</h4>
@@ -277,6 +284,7 @@
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;"></div>
             </div>
 
+            <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
             <div id="card-view-screen" style="display: none;">
                 <div class="card-box" id="card-display">
                     <div class="card-type" id="card-title">DESAFIO</div>
@@ -619,6 +627,9 @@
         });
 
         socket.on('game_update', function(state) {
+            if (state && state.mode === 'single' && activeRoomId === "") {
+                activeRoomId = `SINGLE_${socket.id.substring(0, 6).toUpperCase()}`;
+            }
             if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
         });
@@ -643,10 +654,8 @@
 
                 let rounds = state.rounds_played;
                 
-                // 🌟 DINÂMICA DE MONITORAMENTO DAS FASES SEPARADA POR JOGADOR ATIVO NO MODO SINGLE
                 let activeGender = "H";
                 if(state.mode === 'single') {
-                    // Descobre quem é o mandante atual pelo nome do cabeçalho
                     if(state.current_player_name === state.single_player_names["M"]) activeGender = "M";
                 } else {
                     activeGender = selectedGender;
