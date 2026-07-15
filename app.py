@@ -3,10 +3,11 @@ eventlet.monkey_patch()
 
 import os
 from flask import Flask, render_template, request
-from flask_socketio import SocketIO, emit
+from flask_socketio import SocketIO, emit, join_room, leave_room
 import random
 import copy
 import re
+import string
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'conexao_intima_secreta_2026_prod'
@@ -67,7 +68,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, use a ponta dos seus dedos para fazer um carinho leve na parte interna das coxas de {alvo} por cima da roupa por 1 minuto.",
                 "{mandante}, observe bem a lingerie e o salto que {alvo} está usando agora e descreva em 3 frases bem safadas o que você quer fazer com ela quando a fase 3 chegar.",
                 "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela.",
-                "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as mãos dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
+                "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as hands dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
                 "ADORADOR DE LINGERIE: {mandante} deve fazer {alvo} dar uma volta lenta na sua frente mostrando o visual. Em seguida, dê um beijo cinematográfico nela, aperte a bunda dela com vontade por cima da lingerie e diga o quanto ela está gostosa.",
                 "MASSAGEM DE AQUECIMENTO: {alvo} deite de bruços. {mandante} deve usar um hidratante ou óleo para fazer uma massagem relaxante nos ombros, costas e glúteos dela por 2 minutos.",
                 "PEGADA DE IMPACTO: {mandante} deve enviar uma mensagem de voz (áudio) no meio da semana com o tom de voz bem grave e sussurrado, descrevendo exatamente como vai puxar o cabelo, segurar os braços e dominar o corpo de {alvo} no próximo final de semana. 🎙️🔥",
@@ -103,7 +104,7 @@ ORIGINAL_CARDS = {
                 "O DESEJO DA SEMANA: {mandante} ganhou o direito de estipular um 'Vale-Desejo' para a semana. Pode ser uma janta especial, um filme que você quer muito assistir junta, ou um passeio. {alvo} deve concordar e planejar isso com você.",
                 "ADIVINHAÇÃO TÁTIL: {mandante} deve pedir para {alvo} fechar os olhos. Use a ponta dos seus dedos para desenhar uma palavra simples ou um formato de coração nas costas ou na palma da mão dele. Ele tem duas chances para adivinhar o que você escreveu.",
                 "SINTONIA MUSICAL: {mandante} deve cantarolar baixinho no ouvido de {alvo} os primeiros segundos de uma música que lembre o relacionamento de vocês ou um momento marcante que viveram juntos. Ele deve adivinhar que música é.",
-                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apertando las palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
+                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apertando as palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
             ],
             "A": [
                 "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
@@ -114,7 +115,7 @@ ORIGINAL_CARDS = {
                 "DIRETOR DE CINEMA: {mandante} ganhou o direito de escolher um momento das próximas fases de hoje para pegar o celular e filmar {alvo} cumprindo um desafio por 15 segundos. O vídeo ficará guardado como um troféu para ser assistido na semana. 🎥👅",
                 "CONEXÃO PROIBIDA: Durante a próxima semana, quando estiverem longe um do outro, {mandante} deve iniciar uma ligação de vídeo intensamente ousada com {alvo}. Regra: o início da chamada deve ser na sala e terminar no quarto de forma explícita. 📹🌶️",
                 "FLAGRANTE PROVOCANTE: Durante o jogo de hoje, quando {alvo} estiver distraído, {mandante} deve tirar uma foto surpresa do par (focando no visual ou nos lábios) e guardar para enviar na semana com a legenda: 'Lembrando de como você estava gostosa(o)'. 📸🍷",
-                "SESSÃO DE FOTOS PRIVADA: O casal deve parar o jogo por 2 minutos agora. {mandante} vai virar o fotógrafo e tirar 3 fotos extremamente sensuais e bem anguladas de {alvo} na cama. Essas fotos pertencem a vocês e servem para atiçar a semana. 🖼️🔥",
+                "SESSÃO DE FOTOS PRIVADA: O casal deve parar o jogo por 2 minutos agora. {mandante} vai virar o fotógrafo e tirar 3 fotos extremamente sensuais e bem anguladas de {alvo} na cama. Estas fotos pertencem a vocês e servem para atiçar a semana. 🖼️🔥",
                 "CRONÔMETRO REVERSO: {mandante} deve estipular agora um dia e horário da semana que vem para que os dois parem tudo o que estiverem fazendo por 5 minutos para mandar mensagens safadas e explícitas um para o outro. ⏰✉️"
             ]
         }
@@ -150,7 +151,7 @@ ORIGINAL_CARDS = {
             "H": [
                 "{mandante}, use seus dedos e sua boca para excitar intensamente a intimidade de {alvo} por 2 minutos, parando apenas se ela mandar.",
                 "Tire a calça e a cueca agora. {mandante} vai jogar o resto desta rodada completamente nu.",
-                "{mandante}, vá até la cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
+                "{mandante}, vá até a cozinha e traga uma pedra de gelo. Use sua boca para passar esse gelo nos mamilos e na barriga de {alvo} por 1 minuto.",
                 "{mandante}, tire a calcinha de {alvo} usando apenas os seus dentes, sem usar as mãos.",
                 "{mandante}, sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
                 "{mandante}, fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
@@ -292,7 +293,7 @@ ORIGINAL_DICE = {
             "Soprar suavemente após lamber", "Passar a ponta da língua bem devagar por", 
             "Passar gel / óleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", 
             "Estimular com a ponta dos dedos", "Massagear de forma firme e sensual", 
-            "Dar mordidas leves e puxadinhas em", "Fazer um biquinho quente e sugar"
+            "Dar morder leves e puxadinhas em", "Fazer um biquinho quente e sugar"
         ],
         "corpo": {
             "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
@@ -350,7 +351,7 @@ ORIGINAL_CHALLENGES_TIME = [
     "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido dele por 45 segundos.",
     "{mandante} deve fique de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
     "{mandante} deve acariciar lentamente a intimidade de {alvo} usando apenas a ponta das unhas por cima do tecido por 60 segundos. Não vale tirar a roupa!",
-    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e mordidinhas sem parar por 45 segundos.",
+    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e morderinhas sem parar por 45 segundos.",
     "{mandante} deve ficar por cima de {alvo} em conchinha e masturbá-la de forma firme por 60 segundos. Ela deve ditar o ritmo puxando os seus braços."
 ]
 
@@ -374,11 +375,8 @@ ORIGINAL_PUNISHMENTS = [
     "Lamber lentamente o pescoço de {alvo} de baixo para cima como um pedido de desculpas."
 ]
 
-SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
-SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
-SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
-SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
+# DICIONÁRIO DE SALAS MULTIPLAYER EM TEMPO REAL
+ACTIVE_ROOMS = {}
 
 GAME_LABELS = {
     "cards": "Baralho de Cartas",
@@ -387,23 +385,37 @@ GAME_LABELS = {
     "never": "Eu Nunca Picante"
 }
 
-game_state = {
-    "players": {}, 
-    "current_player": None,
-    "target_player": None,
-    "current_cards": {},
-    "game_started": False,
-    "play_mode": "separated", 
-    "game_type": "cards", 
-    "dice_category": "all", 
-    "single_player_names": {"H": "Homem", "M": "Mulher"},
-    "single_turn_gender": "H",
-    "scores": {},
-    "has_double_turn": False,
-    "game_over": False,
-    "rounds_played": {},
-    "last_chosen_by": "" 
-}
+def generate_room_id():
+    while True:
+        room_id = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+        if room_id not in ACTIVE_ROOMS:
+            return room_id
+
+def get_initial_room_state():
+    return {
+        "state": {
+            "players": {}, 
+            "current_player": None,
+            "target_player": None,
+            "current_cards": {},
+            "game_started": False,
+            "play_mode": "separated", 
+            "game_type": "cards", 
+            "dice_category": "all", 
+            "single_player_names": {"H": "Homem", "M": "Mulher"},
+            "single_turn_gender": "H",
+            "scores": {},
+            "has_double_turn": False,
+            "game_over": False,
+            "rounds_played": {},
+            "last_chosen_by": ""
+        },
+        "session_cards": copy.deepcopy(ORIGINAL_CARDS),
+        "session_dice": copy.deepcopy(ORIGINAL_DICE),
+        "session_never": list(ORIGINAL_NEVER_CARDS),
+        "session_time": list(ORIGINAL_CHALLENGES_TIME),
+        "session_punishments": copy.deepcopy(ORIGINAL_PUNISHMENTS)
+    }
 
 def discover_time(text):
     text_lower = text.lower()
@@ -419,14 +431,34 @@ def discover_time(text):
 def index():
     return render_template('index.html')
 
+@socketio.on('create_room')
+def handle_create_room():
+    room_id = generate_room_id()
+    ACTIVE_ROOMS[room_id] = get_initial_room_state()
+    emit('room_created', {'room_id': room_id})
+
 @socketio.on('join_game')
 def handle_join(data):
+    room_id = data.get('room_id', '').strip().upper()
     player_name = data.get('name', 'Anonimo').strip()
     gender = data.get('gender')
     mode = data.get('mode', 'separated')
     partner_name = data.get('partner_name', '').strip()
     game_type = data.get('game_type', 'cards')
     dice_category = data.get('dice_category', 'all')
+    
+    if mode == "single":
+        room_id = f"SINGLE_{request.sid[:6].upper()}"
+        ACTIVE_ROOMS[room_id] = get_initial_room_state()
+        
+    if room_id not in ACTIVE_ROOMS:
+        emit('error', {'msg': 'Codigo de sala invalido ou expirado!'})
+        return
+
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
+    join_room(room_id)
     
     if len(game_state["players"]) == 0 and mode == "separated":
         game_state["game_type"] = game_type
@@ -455,12 +487,12 @@ def handle_join(data):
         }
         game_state["has_double_turn"] = False
         
-        socketio.emit('start_roulette_animation', {
+        emit('start_roulette_animation', {
             'winner_id': request.sid,
             'winner_name': game_state["single_player_names"][gender],
             'is_double': False
         })
-        update_all_clients()
+        update_all_clients(room_id)
     else:
         existing_pid = None
         for pid, p in game_state["players"].items():
@@ -476,19 +508,23 @@ def handle_join(data):
                 game_state["scores"][request.sid] = game_state["scores"].pop(existing_pid)
             if existing_pid in game_state["rounds_played"]:
                 game_state["rounds_played"][request.sid] = game_state["rounds_played"].pop(existing_pid)
-            update_all_clients()
+            update_all_clients(room_id)
         else:
             if len(game_state["players"]) < 2:
                 game_state["players"][request.sid] = {"name": player_name, "gender": gender, "ready": False}
                 game_state["scores"][request.sid] = 0
                 game_state["rounds_played"][request.sid] = {"fase1": 0, "fase2": 0, "fase3": 0}
-                update_all_clients()
+                update_all_clients(room_id)
             else:
                 emit('error', {'msg': 'O casal ja esta na sala!'})
 
 @socketio.on('player_ready')
-def handle_ready():
-    global SESSION_CARDS, SESSION_DICE, SESSION_NEVER, SESSION_CHALLENGES_TIME
+def handle_ready(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
     if game_state["play_mode"] == "single": return
     
     if request.sid in game_state["players"]:
@@ -499,10 +535,10 @@ def handle_ready():
             game_state["game_started"] = True
             game_state["game_over"] = False
             
-            SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
-            SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-            SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
-            SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
+            room["session_cards"] = copy.deepcopy(ORIGINAL_CARDS)
+            room["session_dice"] = copy.deepcopy(ORIGINAL_DICE)
+            room["session_never"] = list(ORIGINAL_NEVER_CARDS)
+            room["session_time"] = list(ORIGINAL_CHALLENGES_TIME)
             game_state["current_cards"] = {}
             game_state["has_double_turn"] = False
             
@@ -521,14 +557,19 @@ def handle_ready():
                 'winner_id': game_state["current_player"],
                 'winner_name': game_state["players"][game_state["current_player"]]["name"],
                 'is_double': is_double
-            })
-            update_all_clients()
+            }, to=room_id)
+            update_all_clients(room_id)
             return
             
-        update_all_clients()
+        update_all_clients(room_id)
 
 @socketio.on('draw_card')
 def handle_draw(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
     if not game_state["game_started"] or game_state["game_over"]: return
     fase = data.get('fase')
     tipo = data.get('type') 
@@ -546,15 +587,16 @@ def handle_draw(data):
         alvo_nome = game_state["players"][game_state["target_player"]]["name"]
         genero_mandante = game_state["players"][request.sid]["gender"]
 
-    if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
-        available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][tipo][k]]
+    session_cards = room["session_cards"]
+    if fase in session_cards and tipo in session_cards[fase]:
+        available_pools = [k for k in ["A", genero_mandante] if session_cards[fase][tipo][k]]
         
         if not available_pools:
-            SESSION_CARDS[fase][tipo] = copy.deepcopy(ORIGINAL_CARDS[fase][tipo])
-            available_pools = [k for k in ["A", genero_mandante] if SESSION_CARDS[fase][tipo][k]]
+            session_cards[fase][tipo] = copy.deepcopy(ORIGINAL_CARDS[fase][tipo])
+            available_pools = [k for k in ["A", genero_mandante] if session_cards[fase][tipo][k]]
             
         chosen_pool = random.choice(available_pools)
-        text = SESSION_CARDS[fase][tipo][chosen_pool].pop(random.randint(0, len(SESSION_CARDS[fase][tipo][chosen_pool]) - 1))
+        text = session_cards[fase][tipo][chosen_pool].pop(random.randint(0, len(session_cards[fase][tipo][chosen_pool]) - 1))
         
         text_formatado = text.replace("{mandante}", mandante_nome).replace("{MANDANTE}", mandante_nome.upper())
         text_formatado = text_formatado.replace("{alvo}", alvo_nome).replace("{ALVO}", alvo_nome.upper())
@@ -571,10 +613,15 @@ def handle_draw(data):
             "duration": discover_time(text),
             "points": pontos_fase
         }
-        update_all_clients()
+        update_all_clients(room_id)
 
 @socketio.on('roll_dice')
-def handle_roll_dice():
+def handle_roll_dice(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
     if not game_state["game_started"] or game_state["game_over"]: return
     
     if game_state["play_mode"] == "single":
@@ -623,15 +670,19 @@ def handle_roll_dice():
         "duration": 45 if game_state["dice_category"] == "acao_corpo" else 0,  
         "points": 2
     }
-    update_all_clients()
+    update_all_clients(room_id)
 
 @socketio.on('draw_time_challenge')
-def handle_draw_time():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_CHALLENGES_TIME
+def handle_draw_time(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
     
-    if not SESSION_CHALLENGES_TIME:
-        SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
+    if not game_state["game_started"] or game_state["game_over"]: return
+    
+    if not room["session_time"]:
+        room["session_time"] = list(ORIGINAL_CHALLENGES_TIME)
         
     if game_state["play_mode"] == "single":
         genero_mandante = game_state["single_turn_gender"]
@@ -643,7 +694,7 @@ def handle_draw_time():
         mandante_nome = game_state["players"][request.sid]["name"]
         alvo_nome = game_state["players"][game_state["target_player"]]["name"]
 
-    text = SESSION_CHALLENGES_TIME.pop(random.randint(0, len(SESSION_CHALLENGES_TIME) - 1))
+    text = room["session_time"].pop(random.randint(0, len(room["session_time"]) - 1))
     text_formatado = text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
     
     game_state["current_cards"] = {
@@ -654,17 +705,21 @@ def handle_draw_time():
         "duration": discover_time(text),
         "points": 3
     }
-    update_all_clients()
+    update_all_clients(room_id)
 
 @socketio.on('draw_never_question')
-def handle_draw_never():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_NEVER
+def handle_draw_never(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
     
-    if not SESSION_NEVER:
-        SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
+    if not game_state["game_started"] or game_state["game_over"]: return
+    
+    if not room["session_never"]:
+        room["session_never"] = list(ORIGINAL_NEVER_CARDS)
 
-    text = SESSION_NEVER.pop(random.randint(0, len(SESSION_NEVER) - 1))
+    text = room["session_never"].pop(random.randint(0, len(room["session_never"]) - 1))
     
     game_state["current_cards"] = {
         "fase_key": "never",
@@ -674,15 +729,19 @@ def handle_draw_never():
         "duration": 0,
         "points": 1
     }
-    update_all_clients()
+    update_all_clients(room_id)
 
 @socketio.on('trigger_punishment')
-def handle_punishment():
-    if not game_state["game_started"] or game_state["game_over"]: return
-    global SESSION_PUNISHMENTS
+def handle_punishment(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
     
-    if not SESSION_PUNISHMENTS:
-        SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
+    if not game_state["game_started"] or game_state["game_over"]: return
+    
+    if not room["session_punishments"]:
+        room["session_punishments"] = copy.deepcopy(ORIGINAL_PUNISHMENTS)
         
     if game_state["play_mode"] == "single":
         genero_mandante = game_state["single_turn_gender"]
@@ -693,7 +752,7 @@ def handle_punishment():
         mandante_nome = game_state["players"][request.sid]["name"]
         alvo_nome = game_state["players"][game_state["target_player"]]["name"]
 
-    punish_text = SESSION_PUNISHMENTS.pop(random.randint(0, len(SESSION_PUNISHMENTS) - 1))
+    punish_text = room["session_punishments"].pop(random.randint(0, len(room["session_punishments"]) - 1))
     formatted_punish = punish_text.replace("{mandante}", mandante_nome).replace("{alvo}", alvo_nome)
     
     game_state["current_cards"] = {
@@ -704,46 +763,17 @@ def handle_punishment():
         "duration": 0,  
         "points": 0
     }
-    update_all_clients()
+    update_all_clients(room_id)
 
-@socketio.on('request_cards_dataset')
-def handle_request_dataset():
-    update_all_clients()
-    emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
-
-@socketio.on('add_custom_card')
-def handle_add_custom(data):
-    fase = data.get('phase')
-    tipo = data.get('type')
-    executor = data.get('executor')
-    text = data.get('text', '').strip()
-    
-    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and executor in ['H', 'M', 'A'] and text:
-        ORIGINAL_CARDS[fase][tipo][executor].append(text)
-        if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase]:
-            SESSION_CARDS[fase][tipo][executor].append(text)
-        handle_request_dataset()
-
-@socketio.on('delete_custom_card')
-def handle_delete_custom(data):
-    fase = data.get('phase')
-    tipo = data.get('type')
-    origin = data.get('origin')
-    idx = data.get('index')
-    
-    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and origin in ['H', 'M', 'A']:
-        try:
-            removed = ORIGINAL_CARDS[fase][tipo][origin].pop(idx)
-            if fase in SESSION_CARDS and tipo in SESSION_CARDS[fase] and removed in SESSION_CARDS[fase][tipo][origin]:
-                SESSION_CARDS[fase][tipo][origin].remove(removed)
-            handle_request_dataset()
-        except IndexError: pass
-
-# 🌟 RESET COMPLETO DE MEMÓRIA DA SALA AO TERMINAR:
 @socketio.on('end_game')
-def handle_end_game():
-    global game_state, SESSION_CARDS, SESSION_DICE, SESSION_NEVER, SESSION_CHALLENGES_TIME, SESSION_PUNISHMENTS
+def handle_end_game(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
     if not game_state["game_started"]: return
+    game_state["game_over"] = True
     
     if game_state["play_mode"] == "single":
         p1_name = game_state["single_player_names"]["H"]
@@ -767,44 +797,55 @@ def handle_end_game():
         vencedor = "EMPATE ARDENTE!"
         sub = f"Ambos terminaram com {p1_pts} pontos! Resolvam na cama quem ganha!"
         
-    game_state["current_cards"] = {
-        "fase_key": "game_over",
-        "real_fase": "fase3",
-        "type": "FIM DE JOGO",
-        "text": f"{vencedor}\n\n{sub}",
-        "duration": 0,
-        "points": 0
-    }
+    socketio.emit('game_update', {
+        'is_my_turn': False,
+        'card': {
+            "fase_key": "game_over",
+            "real_fase": "fase3",
+            "type": "FIM DE JOGO",
+            "text": f"{vencedor}\n\n{sub}",
+            "duration": 0,
+            "points": 0
+        },
+        'game_started': True,
+        'game_over': True,
+        'score_board': "Fim de jogo!",
+        'rounds_played': game_state["rounds_played"]
+    }, to=room_id)
     
-    # Notifica o resultado final antes de limpar
-    update_all_clients()
-    
-    # 🏁 Limpa o estado global do servidor para liberar o Lobby totalmente limpo
-    game_state = {
-        "players": {}, "current_player": None, "target_player": None, "current_cards": {},
-        "game_started": False, "play_mode": "separated", "game_type": "cards", "dice_category": "all",
-        "single_player_names": {"H": "Homem", "M": "Mulher"}, "single_turn_gender": "H",
-        "scores": {}, "has_double_turn": False, "game_over": False, "rounds_played": {}, "last_chosen_by": ""
-    }
-    SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
-    SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
-    SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
-    SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
-    SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
+    # 🏁 DESTROI A SALA IMEDIATAMENTE APÓS O FIM: O ID DA SALA SOME DO SERVIDOR!
+    ACTIVE_ROOMS.pop(room_id, None)
+
+@socketio.on('request_cards_dataset')
+def handle_request_dataset(data):
+    room_id = data.get('room_id', '').strip().upper()
+    update_all_clients(room_id)
+    emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
 
 @socketio.on('change_category')
-def handle_change_category():
+def handle_change_category(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
     if not game_state["game_started"]: return
     if game_state["play_mode"] != "single" and request.sid != game_state["current_player"]: return
     game_state["current_cards"] = {}
-    update_all_clients()
+    update_all_clients(room_id)
 
 @socketio.on('start_synced_timer')
 def handle_start_timer(data):
-    socketio.emit('trigger_visual_timer', {'duration': data.get('duration')})
+    room_id = data.get('room_id', '').strip().upper()
+    socketio.emit('trigger_visual_timer', {'duration': data.get('duration')}, to=room_id)
 
 @socketio.on('next_turn')
 def handle_next_turn(data):
+    room_id = data.get('room_id', '').strip().upper()
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
     if not game_state["game_started"] or game_state["game_over"]: return
     executed = data.get('executed', False)
     points_to_add = game_state["current_cards"].get('points', 0) if executed else 0
@@ -826,7 +867,7 @@ def handle_next_turn(data):
             
         game_state["has_double_turn"] = random.random() < 0.15
         game_state["current_cards"] = {}
-        update_all_clients()
+        update_all_clients(room_id)
     else:
         if request.sid != game_state["current_player"]: return
         game_state["scores"][request.sid] += points_to_add
@@ -842,9 +883,13 @@ def handle_next_turn(data):
             game_state["current_cards"] = {}
             game_state["has_double_turn"] = random.random() < 0.15
             
-        update_all_clients()
+        update_all_clients(room_id)
 
-def update_all_clients():
+def update_all_clients(room_id):
+    if room_id not in ACTIVE_ROOMS: return
+    room = ACTIVE_ROOMS[room_id]
+    game_state = room["state"]
+    
     if game_state["play_mode"] == "single":
         turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
         score_text = f"📊 {game_state['single_player_names']['H']}: {game_state['scores']['H']} pts | {game_state['single_player_names']['M']}: {game_state['scores']['M']} pts"
@@ -862,7 +907,7 @@ def update_all_clients():
             'rounds_played': game_state["rounds_played"],
             'is_double_active': game_state["has_double_turn"],
             'last_chosen_by': game_state["last_chosen_by"]
-        })
+        }, to=room_id)
     else:
         p_ids = list(game_state["players"].keys())
         current_info = game_state["players"].get(game_state["current_player"], {"name": "Aguardando par..."})
@@ -883,7 +928,7 @@ def update_all_clients():
             players_status.append(f"{p['name']}: {r_label}")
 
         for uid in p_ids:
-            emit('game_update', {
+            socketio.emit('game_update', {
                 'is_my_turn': (uid == game_state["current_player"]),
                 'mode': 'separated',
                 'game_type': game_state["game_type"],
