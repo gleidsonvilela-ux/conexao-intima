@@ -73,8 +73,9 @@
         .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
         
         #sync-warning {
-            background: #2b0213; border: 1px solid #ff2a6d; border-radius: 8px; padding: 12px; margin: 15px 0;
+            background: #2b0213; border: 2px solid #ff2a6d; border-radius: 8px; padding: 12px; margin: 15px 0;
             font-size: 14px; color: #ffb7b2; font-weight: bold; text-align: center; box-shadow: 0 0 10px rgba(255,42,109,0.2);
+            white-space: pre-line;
         }
 
         #timer-container { display: none; margin: 15px 0; background: #1a0209; border-radius: 8px; padding: 10px; border: 1px solid #ff2a6d;}
@@ -116,25 +117,23 @@
         <div id="login-screen" style="display: none;">
             <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
             
+            <!-- ALERTA DE JOGO ESCOLHIDO PELO PARCEIRO -->
+            <div id="sync-warning" style="display: none;"></div>
+
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
                 <button type="button" class="selector-btn" id="mode-single" onclick="setMode('single')">📺 1 Celular Só</button>
             </div>
             
-            <!-- Seleção de gênero oculta no modo celular único -->
             <div class="gender-selector" id="gender-btn-container">
                 <button type="button" class="selector-btn" id="btn-H" onclick="setGender('H')">Homem</button>
                 <button type="button" class="selector-btn" id="btn-M" onclick="setGender('M')">Mulher</button>
             </div>
             
-            <!-- 🔥 CAMPOS DE TEXTO COM IDENTIFICAÇÃO DINÂMICA CLARA -->
             <div id="inputs-wrapper">
-                <input type="text" id="username" placeholder="Digite seu Nome">
-                <input type="text" id="partnername" placeholder="Digite o Nome do Parceiro(a)" style="display: none;">
+                <input type="text" id="username" placeholder="Selecione seu Gênero nos botões acima">
+                <input type="text" id="partnername" placeholder="Digite o Nome da Mulher 👑" style="display: none;">
             </div>
-
-            <!-- ABA DE INDICAÇÃO DO QUE O OUTRO ESCOLHEU -->
-            <div id="sync-warning" style="display: none;">Aguardando escolha do parceiro...</div>
 
             <!-- CENTRAL DE JOGOS (Fica oculta se for o convidado entrando na sala) -->
             <div id="game-selection-wrapper">
@@ -323,22 +322,10 @@
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
 
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag && activeRoomId !== "") {
-                let partnerName = document.getElementById('partnername').value.trim();
-                let gameType = document.getElementById('game-type').value;
-                let diceCategory = document.getElementById('dice-category').value;
-                socket.emit('join_game', { 
-                    room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, 
-                    partner_name: partnerName, game_type: gameType, dice_category: diceCategory
-                });
-            }
+        // 🔥 GARANTE EXECUTAR APENAS DEPOIS QUE O COMPONENTES DO HTML ESTÃO RENDERIZADOS
+        window.addEventListener('DOMContentLoaded', () => {
+            setMode('separated'); 
         });
-
-        setInterval(() => {
-            if(document.getElementById('login-screen').style.display === 'none' || localGameOverFlag || activeRoomId === "") return;
-            socket.emit('request_cards_dataset', { room_id: activeRoomId });
-        }, 2000);
 
         function requestNewRoom() {
             isRoomCreator = true;
@@ -351,7 +338,7 @@
             document.getElementById('login-screen').style.display = 'block';
             document.getElementById('game-selection-wrapper').style.display = 'block'; 
             document.getElementById('room-badge-display').innerText = `SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`;
-            setMode('separated'); // Padrão inicial
+            setMode('separated'); 
         });
 
         function confirmExistingRoom() {
@@ -362,12 +349,23 @@
             socket.emit('check_room_status', { room_id: activeRoomId });
         }
 
+        // 🔥 ATUALIZADO: Mostra dinamicamente o letreiro do jogo selecionado assim que digita o código
         socket.on('room_status_checked', (data) => {
             if(data.valid) {
                 document.getElementById('room-panel').style.display = 'none';
                 document.getElementById('login-screen').style.display = 'block';
                 document.getElementById('game-selection-wrapper').style.display = 'none'; 
                 document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
+                
+                // Mapeia o nome do jogo
+                const nomesAmigaveis = { "cards": "Baralho de Cartas", "dice": "Dados Eróticos", "time": "Contra o Relógio", "never": "Eu Nunca" };
+                const jogoNome = nomesAmigaveis[data.game_type] || data.game_type;
+                
+                // Força a exibição do letreiro destacado acima de tudo
+                const warnBox = document.getElementById('sync-warning');
+                warnBox.innerText = `💬 PARCEIRO(A) JÁ DEFINIU O JOGO:\n🎯 ${jogoNome.toUpperCase()}`;
+                warnBox.style.display = 'block';
+                
                 setMode('separated'); 
             } else {
                 alert("Essa sala não existe ou já foi finalizada!");
@@ -375,36 +373,36 @@
             }
         });
 
-        // 🔥 LÓGICA REESTRUTURADA PARA ADAPTAR OS CAMPOS DE TEXTO NA HORA
+        // 🔥 LOGICA 100% CORRIGIDA CONTRA CONFLITOS DE CLIQUE DO TIMING
         function setMode(mode) {
             selectedMode = mode;
-            document.getElementById('mode-separated').classList.remove('active');
-            document.getElementById('mode-single').classList.remove('active');
-            document.getElementById(`mode-${mode}`).classList.add('active');
+            
+            const btnSep = document.getElementById('mode-separated');
+            const btnSin = document.getElementById('mode-single');
+            if(btnSep) btnSep.classList.remove('active');
+            if(btnSin) btnSin.classList.remove('active');
+            
+            const activeBtn = document.getElementById(`mode-${mode}`);
+            if(activeBtn) activeBtn.classList.add('active');
             
             const genderBox = document.getElementById('gender-btn-container');
             const userInp = document.getElementById('username');
             const partInp = document.getElementById('partnername');
 
             if (mode === 'single') {
-                // 📺 No modo Celular Único: pede os dois nomes sem precisar escolher gênero
-                if(genderBox) genderBox.style.display = 'none';
-                userInp.style.display = 'block';
-                userInp.placeholder = "Nome do Homem 🧠";
-                partInp.style.display = 'block';
-                partInp.placeholder = "Nome da Mulher 👑";
-                selectedGender = "H"; // Fixa um gênero mestre inicial para o Socket.io
+                if(genderBox) genderBox.style.style.display = 'none';
+                if(userInp) { userInp.style.display = 'block'; userInp.placeholder = "Nome do Homem 🧠"; userInp.value = ""; }
+                if(partInp) { partInp.style.display = 'block'; partInp.placeholder = "Nome da Mulher 👑"; partInp.value = ""; }
+                selectedGender = "H"; 
             } else {
-                // 📱 No modo Separado clássico: abre a escolha de gênero e adapta o placeholder
                 if(genderBox) genderBox.style.display = 'flex';
-                partInp.style.display = 'none';
-                userInp.style.display = 'block';
-                if (selectedGender === "H") {
-                    userInp.placeholder = "Digite o Nome do Homem 🧠";
-                } else if (selectedGender === "M") {
-                    userInp.placeholder = "Digite o Nome da Mulher 👑";
-                } else {
-                    userInp.placeholder = "Selecione seu Gênero nos botões acima";
+                if(partInp) partInp.style.display = 'none';
+                if(userInp) {
+                    userInp.style.display = 'block';
+                    userInp.value = "";
+                    if (selectedGender === "H") userInp.placeholder = "Digite o Nome do Homem 🧠";
+                    else if (selectedGender === "M") userInp.placeholder = "Digite o Nome da Mulher 👑";
+                    else userInp.placeholder = "Selecione seu Gênero nos botões acima";
                 }
             }
         }
@@ -416,11 +414,12 @@
             const targetBtn = document.getElementById(`btn-${gender}`);
             if(targetBtn) targetBtn.classList.add('active');
 
-            // Atualiza dinamicamente o placeholder se estiver no modo de celulares separados
             if (selectedMode === 'separated') {
                 const userInp = document.getElementById('username');
-                if (gender === 'H') userInp.placeholder = "Digite o Nome do Homem 🧠";
-                if (gender === 'M') userInp.placeholder = "Digite o Nome da Mulher 👑";
+                if(userInp) {
+                    if (gender === 'H') userInp.placeholder = "Digite o Nome do Homem 🧠";
+                    if (gender === 'M') userInp.placeholder = "Digite o Nome da Mulher 👑";
+                }
             }
         }
 
@@ -431,16 +430,16 @@
         }
 
         function showInstructions() {
-            const uField = document.getElementById('username');
-            const pField = document.getElementById('partnername');
-            myName = uField && uField.value ? uField.value.trim() : "";
-            let pName = pField && pField.value ? pField.value.trim() : "";
+            const userInp = document.getElementById('username');
+            const partInp = document.getElementById('partnername');
+            myName = userInp && userInp.value ? userInp.value.trim() : "";
+            let pName = partInp && partInp.value ? partInp.value.trim() : "";
             
             if (selectedMode === 'single') {
-                if (!myName || !pName) { alert("Por favor, preencha os nomes do Homem e da Mulher para jogar!"); return; }
+                if (!myName || !pName) { alert("Por favor, preencha os nomes do Homem e da Mulher para começar!"); return; }
             } else {
-                if (!selectedGender) { alert("Por favor, clique em um dos botões: 'Homem' ou 'Mulher' antes de continuar!"); return; }
-                if (!myName) { alert("Por favor, insira o seu nome de jogador!"); return; }
+                if (!selectedGender) { alert("Por favor, selecione se você é Homem ou Mulher nos botões!"); return; }
+                if (!myName) { alert("Por favor, digite o seu nome!"); return; }
             }
             
             document.getElementById('login-screen').style.display = 'none';
@@ -448,8 +447,8 @@
         }
 
         function joinGame() {
-            const pField = document.getElementById('partnername');
-            let partnerName = pField && pField.value ? pField.value.trim() : "";
+            const partInp = document.getElementById('partnername');
+            let partnerName = partInp && partInp.value ? partInp.value.trim() : "";
             let gameType = document.getElementById('game-type').value;
             let diceCategory = document.getElementById('dice-category').value;
             
@@ -608,8 +607,6 @@
             }, 1000);
         });
 
-        document.getElementById('ready-btn').addEventListener('click', setReady);
-
         socket.on('game_update', function(state) {
             if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
@@ -622,13 +619,11 @@
                 localGameOverFlag = true;
             }
 
-            // 🌟 LOGICA ATUALIZADA DO LETREIRO DO LOBBY: Mostra o jogo escolhido em tempo real
-            const warningBox = document.getElementById('sync-warning');
-            if (state.last_chosen_by && selectedMode === "separated" && !state.game_started) {
-                warningBox.innerText = `💬 PARCEIRO(A) DEFINIU:\n${state.last_chosen_by.toUpperCase()}`;
+            // O letreiro só atualiza dinamicamente em segundo plano se o jogo NÃO iniciou e for o criador
+            if (state.last_chosen_by && selectedMode === "separated" && !state.game_started && isRoomCreator) {
+                const warningBox = document.getElementById('sync-warning');
+                warningBox.innerText = `💬 CONFIGURAÇÕES DEFINIDAS:\n${state.last_chosen_by.toUpperCase()}`;
                 warningBox.style.display = 'block';
-            } else {
-                warningBox.style.display = 'none';
             }
 
             if (state.game_started) {
