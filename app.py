@@ -69,7 +69,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, observe bem a lingerie e o salto que {alvo} está usando agora e descreva em 3 frases bem safadas o que você quer fazer com ela quando a fase 3 chegar.",
                 "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela.",
                 "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as mãos dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
-                "ADORADOR DE LINGERIE: {mandante} deve fazer {alvo} dar uma volta lenta na sua frente mostrando o visual. Em seguida, dê um beijo cinematográfico nela, aperte a bunda dela com vontade por cima da lingerie e diga o quanto ela está gostosa.",
+                "ADORADOR DE LINGERIE: {mandante} deve fazer {alvo} dar uma volta lenta na sua frente mostrando o visual. Em seguida, dê um beijo cinematográfico nela, aperte a bunda dela com vontade por cima della lingerie e diga o quanto ela está gostosa.",
                 "MASSAGEM DE AQUECIMENTO: {alvo} deite de bruços. {mandante} deve usar um hidratante ou óleo para fazer uma massagem relaxante nos ombros, costas e glúteos dela por 2 minutos.",
                 "PEGADA DE IMPACTO: {mandante} deve enviar uma mensagem de voz (áudio) no meio da semana com o tom de voz bem grave e sussurrado, descrevendo exatamente como vai puxar o cabelo, segurar os braços e dominar o corpo de {alvo} no próximo final de semana. 🎙️🔥",
                 "SURPRESA NO BANHO: Em um dia da semana à noite, {mandante} deve enviar uma foto saindo do banho, com a toalha amarrada na cintura e o corpo ainda molhado, atiçando {alvo} e dizendo qual a primeira coisa ousada que vai fazer quando a encontrar. 🚿😏",
@@ -188,7 +188,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
                 "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto.",
                 "{mandante}, use as unhas com cuidado para arrastar e fazer cócegas eróticas na virilha de {alvo} por cima da cueca, subindo até o abdômen.",
-                "{mandante} deve abrir a calça de {alvo} e usar um creme ou hidratante corporal para fazer uma massagem intensamente lenta na base do membro dele.",
+                "{mandante} deve abrir a calça de {alvo} e usar um creme ou hidratante corporal para make uma massagem intensamente lenta na base do membro dele.",
                 "{mandante}, fique de pé na frente de {alvo}, tire uma peça da sua própria roupa de forma provocante e jogue em cima dele.",
                 "{mandante}, deite {alvo} no chão ou na cama. Fique por cima dele usando apenas os seus saltos altos e sua lingerie, e use **a sola do seu pé** para acariciar o membro dele por cima da cueca com movimentos lentos.",
                 "CONTINUAÇÃO DO CONTO: {mandante} deve sussurrar no ouvido de {alvo} a continuação da história erótica que começaram, descrevendo exatamente como você quer ser despida por ele agora.",
@@ -200,16 +200,13 @@ ORIGINAL_CARDS = {
                 "{mandante}, posicione-se atrás de {alvo} com ambos totalmente nus, colando o seu peito direto nas costas dele. Passe as suas mãos para a intimidade dele para o masturbar por trás, mas assuma o controle total do ritmo: dite a velocidade através dos seus gemidos e faça ele virar o rosto para trás para comandar os momentos de beijos intensos e mordidos."
             ],
             "A": [
-                "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
-                "Tire uma peça da sua própria roupa de forma provocante olhando nos olhos do outro.",
-                "Chupe um dos dedos da mão do outro como se estivesse saboreando a coisa mais gostosa do mundo.",
-                "Fiquem de pé, bem colados, e dancem uma música lenta colando os quadris por 1 minuto.",
-                "O jogador do turno deve tirar uma peça de roupa do par usando apenas uma das mãos.",
-                "DIRETOR DE CINEMA: {mandante} ganhou o direito de escolher um momento das próximas fases de hoje para pegar o celular e filmar {alvo} cumprindo um desafio por 15 segundos. O vídeo ficará guardado como um troféu para ser assistido na semana. 🎥👅",
-                "CONEXÃO PROIBIDA: Durante a próxima semana, quando estiverem longe um do outro, {mandante} deve iniciar uma ligação de vídeo intensamente ousada com {alvo}. Regra: o início da chamada deve ser na sala e terminar no quarto de forma explícita. 📹🌶️",
-                "FLAGRANTE PROVOCANTE: Durante o jogo de hoje, quando {alvo} estiver distraído, {mandante} deve tirar uma foto surpresa do par (focando no visual ou nos lábios) e guardar para enviar na semana com a legenda: 'Lembrando de como você estava gostosa(o)'. 📸🍷",
-                "SESSÃO DE FOTOS PRIVADA: O casal deve parar o jogo por 2 minutos agora. {mandante} vai virar o fotógrafo e tirar 3 fotos extremamente sensuais e bem anguladas de {alvo} na cama. Estas fotos pertencem a vocês e servem para atiçar a semana. 🖼️🔥",
-                "CRONÔMETRO REVERSO: {mandante} deve estipular agora um dia e horário da semana que vem para que os dois parem tudo o que estiverem fazendo por 5 minutos para mandar mensagens safadas e explícitas um para o outro. ⏰✉️"
+                "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
+                "Faça uma massagem intensamente sensual na parte interna das coxas do outro por 2 minutos, beijando bem perto da intimidade.",
+                "Tire uma peça de roupa do outro usando apenas os seus dentes.",
+                "{mandante} deve dar 5 palmadas firmes e estaladas na bunda nua de {alvo}, do jeito que faz o corpo arrepiar.",
+                "Deite de costas e deixe o outro usar a língua para traçar uma linha reta desde o seu umbigo até a sua virilha por 1 minuto.",
+                "Fiquem nus da cintura para baixo imediatamente para o restante desta fase.",
+                "Quem sorteou deve lamber os mamilos do outro alternando com sopros quentes por 1 minuto."
             ]
         }
     },
@@ -263,7 +260,7 @@ ORIGINAL_CARDS = {
                 "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
                 "POSIÇÃO: {mandante}, deite na cama com as pernas jogadas por cima dos ombros de {alvo} (Frango Assado) para que ele consiga ir o mais fundo possível.",
                 "{alvo}, deite-se de costas imediatamente e deixe {mandante} sentar com tudo no seu rosto. Ela quer sentir a sua língua na intimidade dela trabalhando forte por 1 minuto.",
-                "{mandante}, toque-se na frente de {alvo} na cama enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
+                "{mandante}, toque-se na frente de {alvo} na camashift enquanto ele te penetra. Ele quer ver seus dedos trabalhando junto com o ritmo dele por 2 minutos.",
                 "{mandante}, sente-se na ponta da cama e abra bem as pernas, deixando sua intimidade exposta para {alvo} penetrar enquanto você assiste.",
                 "{mandante}, abaixe-se e chupe o membro de {alvo} intensamente até ele sentir que vai receber o controle, parando apenas no último segundo.",
                 "COWBOY COM SALTO: {mandante}, sente no colo de {alvo} e assuma o controle por cima dele. Detalhe obrigatório: continue usando apenas os saltos altos.",
@@ -313,7 +310,7 @@ ORIGINAL_DICE = {
                 "Frango Assado (pernas elevadas nos ombros)", "De lado (posicao de conchinha)"
             ],
             "no tapete do quarto": [
-                "De quatro (com pegada firme nas coxas)", "Missionario classico", 
+                "De quatro (com pegada firme nas coxas)", "Missionário clássico", 
                 "Cowboy / Cavalgada de frente", "De lado (posicao de conchinha)"
             ],
             "no chuveiro com agua morna": [
@@ -357,7 +354,7 @@ ORIGINAL_DICE = {
             "sem poder emitir absolutamente nenhum gemido alto (apenas sussurros)",
             "mantendo contato visual ininterrupto nos olhos do outro",
             "com as maos do parceiro presas ou seguras para tras",
-            "enquanto fala palavras sujas e confissoes safadas no ouvido",
+            "enquanto fala palavras sujas e confissões safadas no ouvido",
             "mantendo o corpo completamente colado ao do parceiro"
         ]
     }
@@ -397,8 +394,8 @@ ACTIVE_ROOMS = {}
 
 GAME_LABELS = {
     "cards": "Baralho de Cartas",
-    "dice": "Dados Eróticos",
-    "time": "Contra o Relógio",
+    "dice": "Dados Eroticos",
+    "time": "Contra o Relogio",
     "never": "Eu Nunca Picante"
 }
 
@@ -480,7 +477,7 @@ def handle_join(data):
     game_type = data.get('game_type', 'cards')
     dice_category = data.get('dice_category', 'all')
     
-    # 🌟 TRAVA SESSÃO VIRTUAL SE ESTIVER EM CELULAR ÚNICO
+    # 🌟 SESSÃO VIRTUAL EXCLUSIVA DO SINGLE PLAYER
     if mode == "single":
         room_id = f"SINGLE_{request.sid[:6].upper()}"
         if room_id not in ACTIVE_ROOMS:
@@ -613,7 +610,6 @@ def handle_draw(data):
     
     if game_state["game_type"] != "cards": return
 
-    # 🌟 DINÂMICA DE GENEROS DO TURNO ATUAL NO SINGLE VS MULTIPLAYER
     if game_state["play_mode"] == "single":
         genero_mandante = game_state["single_turn_gender"]
         genero_alvo = "M" if genero_mandante == "H" else "H"
@@ -640,8 +636,8 @@ def handle_draw(data):
         text_formatado = text_formatado.replace("{alvo}", alvo_nome).replace("{ALVO}", alvo_nome.upper())
         
         pontos_fase = {"fase1": 1, "fase2": 2, "fase3": 4}[fase]
-        fase_labels = {"fase1": "🧊 AQUECIMENTO", "fase2": "🔥 PRELIMINAR", "fase3": "👅 O ATO"}
-        tipo_label = "VERDADE 🤔" if tipo == "verdade" else "DESAFIO 😈"
+        fase_labels = {"fase1": "AQUECIMENTO", "fase2": "PRELIMINAR", "fase3": "O ATO"}
+        tipo_label = "VERDADE" if tipo == "verdade" else "DESAFIO"
         
         game_state["current_cards"] = {
             "fase_key": f"cards_{fase}_{tipo}",
@@ -807,6 +803,12 @@ def handle_punishment(data):
     }
     update_all_clients(room_id)
 
+@socketio.on('request_cards_dataset')
+def handle_request_dataset(data):
+    room_id = data.get('room_id', '').strip().upper()
+    update_all_clients(room_id)
+    emit('receive_cards_dataset', {'deck': ORIGINAL_CARDS})
+
 @socketio.on('add_custom_card')
 def handle_add_custom(data):
     fase = data.get('phase')
@@ -904,7 +906,7 @@ def handle_start_timer(data):
     room_id = data.get('room_id', '').strip().upper()
     socketio.emit('trigger_visual_timer', {'duration': data.get('duration')}, to=room_id)
 
-# 🌟 ALGLORITMO REMODELADO: Garante a troca síncrona de turnos no modo single
+# 🌟 ALGORITMO INTEGRAL: Sincroniza e alterna mandante/alvo no modo Celular Único
 @socketio.on('next_turn')
 def handle_next_turn(data):
     room_id = data.get('room_id', '').strip().upper()
@@ -927,7 +929,7 @@ def handle_next_turn(data):
         if game_state["has_double_turn"]:
             game_state["has_double_turn"] = False 
         else:
-            # 🔄 TROCA O GÊNERO ATIVO A CADA TURNO NO CELULAR ÚNICO
+            # 🔄 TROCA SÍNCRONA DE GÊNEROS E PRONOMES NO PRÓXIMO TURNO
             game_state["single_turn_gender"] = "M" if gen_m == "H" else "H"
             
         game_state["has_double_turn"] = random.random() < 0.15
