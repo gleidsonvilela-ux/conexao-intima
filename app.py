@@ -61,7 +61,7 @@ ORIGINAL_CARDS = {
             "H": [
                 "{mandante}, tire a sua camisa de forma bem lenta, fazendo uma pose provocante só para {alvo}.",
                 "{mandante}, chupe e morda o lóbulo da orelha de {alvo} enquanto sussurra a coisa mais suja que quer fazer com ela hoje.",
-                "{mandante}, venha por trás de {alvo}, puxe o corpo dela contra o seu e aperte os seios dela por cima da roupa com firmeza.",
+                "{mandante}, venha por trás de {alvo}, puxe o corpo dela contra o seu e aprete os seios dela por cima da roupa com firmeza.",
                 "{mandante} deve dar 3 beijos demorados na virilha de {alvo} por cima da calcinha/lingerie.",
                 "{mandante}, puxe {alvo} delicadamente pelo quadril, olhe bem fundo nos olhos dela e sussurre qual lingerie você quer ver ela usando mais tarde.",
                 "{mandante} deve dar uma sequência de beijos lentos e molhados descendo pelo pescoço de {alvo} até a linha da clavícula, parando bem na borda do decote.",
@@ -104,7 +104,7 @@ ORIGINAL_CARDS = {
                 "O DESEJO DA SEMANA: {mandante} ganhou o direito de estipular um 'Vale-Desejo' para a semana. Pode ser uma janta especial, um filme que você quer muito assistir junta, ou um passeio. {alvo} deve concordar e planejar isso com você.",
                 "ADIVINHAÇÃO TÁTIL: {mandante} deve pedir para {alvo} fechar os olhos. Use a ponta dos seus dedos para desenhar uma palavra simples ou um formato de coração nas costas ou na palma da mão dele. Ele tem duas chances para adivinhar o que você escreveu.",
                 "SINTONIA MUSICAL: {mandante} deve cantarolar baixinho no ouvido de {alvo} os primeiros segundos de uma música que lembre o relacionamento de vocês ou um momento marcante que viveram juntos. Ele deve adivinhar que música é.",
-                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apresentando as palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
+                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apertando as palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
             ],
             "A": [
                 "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
@@ -143,7 +143,7 @@ ORIGINAL_CARDS = {
             "A": [
                 "Qual é a parte oculta do corpo do outro que você sente um tesão secreto em olhar ou tocar?",
                 "Se vocês tivessem que escolher um brinquedo erótico do estoque para usar obrigatoriamente até o fim da noite, qual seria?",
-                "Qual de vocês fica mais ousado e sem limites quando o clima das preliminares começa a engenhar de verdade?",
+                "Qual de vocês fica mais ousado e sem limites quando o clima das preliminares começa a esquentar de verdade?",
                 "Vocês preferem o toque suave com as pontas dos dedos ou uma pegada muito mais firme e dominante nessa fase?"
             ]
         },
@@ -156,7 +156,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, sente-se na frente de {alvo} e comece a se masturbar olhando nos olhos dela até ela mandar você parar.",
                 "{mandante}, fique de joelhos e lamba as pernas de {alvo} subindo devagar até a borda da calcinha dela por 1 minuto.",
                 "{mandante}, pegue o sugador de clitóris (a rosa), velocidade média e use na intimidade de {alvo} por 2 minutos seguidos.",
-                "{mandante}, passe un pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
+                "{mandante}, passe um pouco de gel lubrificante ou de aquecimento na intimidade de {alvo} e use o vibrador para massagear toda a região externa por 2 minutos.",
                 "{mandante}, sente-se aos pés de {alvo}. Pegue o óleo ou gel, faça uma massagem bem caprichada e firme nos pés dela, subindo os beijos pelas pernas por 2 minutos.",
                 "{mandante} deve lamber os seios de {alvo} enquanto ela dita o ritmo puxando seu cabelo por 1 minuto.",
                 "{mandante}, deite {alvo} na cama e use sua língua para desenhar um caminho molhado desde os mamilos dela até o umbigo por 1 minuto.",
@@ -185,7 +185,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, coloque o seu pé direito na boca de {alvo}. Ele vai lamber e chupar os seus dedos e o arco do seu pé por 1 minuto enquanto você assiste.",
                 "{mandante}, deite-se na cama usando apenas os saltos altos. Pegue o vibrador, passe gel nele e use na sua intimidade por 1 minuto enquanto {alvo} apenas assiste.",
                 "{mandante}, sente-se na frente de {alvo}. Segure o membro ereto dele com uma das mãos e use as unhas da outra mão para contornar e arrastar bem de leve toda a extensão da cabeça do pênis (glande) por 45 segundos.",
-                "{mandante}, abra a calça de {alvo} e dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
+                "{mandante}, abra a calça de {alvo} Dê uma lambida provocante por toda a extensão do membro dele, parando antes que ele perca o controle.",
                 "{mandante} deve prender as mãos de {alvo} na cabeceira da cama e dar mordidas leves por todo o peitoral dele por 1 minuto.",
                 "{mandante}, use as unhas com cuidado para arrastar e fazer cócegas eróticas na virilha de {alvo} por cima da cueca, subindo até o abdômen.",
                 "{mandante} deve abrir a calça de {alvo} e usar um creme ou hidratante corporal para fazer uma massagem intensamente lenta na base do membro dele.",
@@ -232,7 +232,7 @@ ORIGINAL_CARDS = {
             ],
             "A": [
                 "Qual é a sensação física ou fetiche do sexo que te faz perder completamente a cabeça?",
-                "Diga, sem rodeios: qual posição do kama sutra deixa os dois mais conectados visualmente e fisicamente?",
+                "Diga, sem rodeios: qual posição do kama sutra deixa los dois mais conectados visualmente e fisicamente?",
                 "Qual foi a noite mais inesquecível e exaustiva de sexo que vocês já tiveram e o que a tornou tão perfeita?",
                 "Se a noite terminasse agora com um desejo totalmente livre e sem regras, o que vocês fariam na cama?"
             ]
@@ -286,79 +286,61 @@ ORIGINAL_CARDS = {
     }
 }
 
-# 🌟 BANCO DE DADOS ERÓTICOS REORGANIZADO PARA FAZER SENTIDO LOGICO
 ORIGINAL_DICE = {
     "acao_corpo": {
         "acoes": [
             "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em", 
-            "Soprar suavemente apos lamber", "Passar a ponta da lingua bem devagar por", 
-            "Passar gel / oleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", 
+            "Soprar suavemente após lamber", "Passar a ponta da língua bem devagar por", 
+            "Passar gel / óleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por", 
             "Estimular com a ponta dos dedos", "Massagear de forma firme e sensual", 
             "Dar mordidas leves e puxadinhas em", "Fazer um biquinho quente e sugar"
         ],
         "corpo": {
-            "H": ["a cabeca do penis (glande)", "o saco escrotal"],
-            "M": ["o clitoris e os grandes labios", "os mamilos"],
-            "A": ["o pescoco", "a sola do pe", "os dedos do pe", "as costas", "a nuca", "o abdomen / barriga", "a virilha", "a bunda nua", "a coxa interna", "as orelhas"]
+            "H": ["a cabeça do pênis (glande)", "o saco escrotal"],
+            "M": ["o clitóris e os grandes lábios", "os mamilos"],
+            "A": ["o pescoço", "a sola do pé", "os dedos do pé", "as costas", "a nuca", "o abdômen / barriga", "a virilha", "a bunda nua", "a coxa interna", "as orelhas"]
         }
     },
-    # Segmentação inteligente para evitar deitar na cama dentro do chuveiro
     "posicao_local": {
-        "locais": ["na cama principal", "no tapete do quarto", "no chuveiro com agua morna", "contra a parede", "na cadeira ou poltrona"],
+        "locais": ["na cama principal", "no tapete do quarto", "no chuveiro com água morna", "contra a parede", "na cadeira ou poltrona"],
         "posicoes_por_local": {
             "na cama principal": [
-                "Deitados na transversal da cama", "Missionario classico (olhos nos olhos)", 
+                "Deitados na transversal da cama", "Missionário clássico (olhos nos olhos)", 
                 "Cowboy / Cavalgada de frente", "Cowboy Invertido (de costas para o par)", 
-                "Frango Assado (pernas elevadas nos ombros)", "De lado (posicao de conchinha)"
+                "Frango Assado (pernas elevadas nos ombros)", "De lado (posição de conchinha)"
             ],
             "no tapete do quarto": [
-                "De quatro (com pegada firme nas coxas)", "Missionario classico", 
-                "Cowboy / Cavalgada de frente", "De lado (posicao de conchinha)"
+                "De quatro (com pegada firme nas coxas)", "Missionário clássico", 
+                "Cowboy / Cavalgada de frente", "De lado (posição de conchinha)"
             ],
-            "no chuveiro com agua morna": [
-                "De pe (homem penetra ou estimula por tras)", "Apoiados contra o azulejo do box", 
-                "De pe com uma das pernas erguida e apoiada", "Abraco colado recebendo as caricias"
+            "no chuveiro com água morna": [
+                "De pé (homem penetra ou estimula por trás)", "Apoiados contra o azulejo do box", 
+                "De pé com uma das pernas erguida e apoiada", "Abraço colado recebendo as carícias"
             ],
             "contra a parede": [
                 "O homem deve segurar a mulher pelas coxas no ar", "Mulher de costas encostada na parede", 
-                "Homem encostado e mulher controlando pela frente", "Prensa erotica com os corpos colados"
+                "Homem encostado e mulher controlando pela frente", "Prensa erótica com os corpos colados"
             ],
             "na cadeira ou poltrona": [
-                "Homem sentado e mulher cavalgando por cima", "Mulher sentada de costas e homem dominando por tras", 
+                "Homem sentado e mulher cavalgando por cima", "Mulher sentada de costas e homem dominando por trás", 
                 "Sentados de frente se beijando intensamente", "Encaixe perfeito usando o encosto de apoio"
             ]
         }
     },
     "brinquedos_acessorios": {
         "acoes": [
-            "Usar o sugador de clitoris (a rosa) na velocidade progressiva em",
-            "Usar o vibrador classico com bastante gel lubrificante em",
-            "Passar oleo de massagem morno e espalhar usando o proprio peito em",
+            "Usar o sugador de clitóris (a rosa) na velocidade progressiva em",
+            "Usar o vibrador clássico com bastante gel lubrificante em",
+            "Passar óleo de massagem morno e espalhar usando o próprio peito em",
             "Usar uma gravata, cinto ou venda para limitar os movimentos e focar em",
-            "Usar uma lingerie ou salto alto especifico e focar o estimulo em",
+            "Usar uma lingerie ou salto alto específico e focar o estímulo em",
             "Passar um cubo de gelo de forma lenta e arrepiante por"
         ],
         "foco": {
-            "H": ["o membro erete", "a base do tronco e abdomen"],
-            "M": ["o clitoris", "os mamilos"],
-            "A": ["o pescoco", "a barriga", "a parte interna das coxas", "a bunda nua", "as costas"]
+            "H": ["o membro ereto", "a base do tronco e abdômen"],
+            "M": ["o clitóris", "os mamilos"],
+            "A": ["o pescoço", "a barriga", "a parte interna das coxas", "a bunda nua", "as costas"]
         }
-    },
-    "clima_intensidade": {
-        "estilos": [
-            "Pegada firme, sussurrada e extremamente dominante",
-            "Toque extremamente lento, suave e carinhoso",
-            "Provocacao total: estimule o par por 1 minuto, mas pare antes que ele chegue ao limite",
-            "Fazer o estimulo de olhos vendados, guiando-se apenas pelo som dos gemidos",
-            "Movimentos rapidos e profundos, focando na intensidade"
-        ],
-        "restricoes": [
-            "sem poder emitir absolutamente nenhum gemido alto (apenas sussurros)",
-            "mantendo contato visual ininterrupto nos olhos do outro",
-            "com as maos do parceiro presas ou seguras para tras",
-            "enquanto fala palavras sujas e confissoes safadas no ouvido",
-            "mantendo o corpo completamente colado ao do parceiro"
-        ]
     }
 }
 
@@ -368,7 +350,7 @@ ORIGINAL_CHALLENGES_TIME = [
     "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido dele por 45 segundos.",
     "{mandante} deve fique de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
     "{mandante} deve acariciar lentamente a intimidade de {alvo} usando apenas a ponta das unhas por cima do tecido por 60 segundos. Não vale tirar a roupa!",
-    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e morderinhas sem parar por 45 segundos.",
+    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e mordidinhas sem parar por 45 segundos.",
     "{mandante} deve ficar por cima de {alvo} em conchinha e masturbá-la de forma firme por 60 segundos. Ela deve ditar o ritmo puxando os seus braços."
 ]
 
@@ -396,8 +378,8 @@ ACTIVE_ROOMS = {}
 
 GAME_LABELS = {
     "cards": "Baralho de Cartas",
-    "dice": "Dados Eroticos",
-    "time": "Contra o Relogio",
+    "dice": "Dados Eróticos",
+    "time": "Contra o Relógio",
     "never": "Eu Nunca Picante"
 }
 
@@ -431,7 +413,7 @@ def get_initial_room_state():
         "session_never": list(ORIGINAL_NEVER_CARDS),
         "session_time": list(ORIGINAL_CHALLENGES_TIME),
         "session_punishments": copy.deepcopy(ORIGINAL_PUNISHMENTS),
-        "dice_pool_shuffle": [] # 🔥 Fila para evitar repetições no misturar tudo
+        "dice_pool_shuffle": [] 
     }
 
 def discover_time(text):
@@ -454,7 +436,6 @@ def handle_create_room():
     ACTIVE_ROOMS[room_id] = get_initial_room_state()
     emit('room_created', {'room_id': room_id, 'game_type': 'cards'})
 
-# Rota para o segundo celular descobrir as configs ao digitar o código
 @socketio.on('check_room_status')
 def handle_check_room(data):
     room_id = data.get('room_id', '').strip().upper()
@@ -481,7 +462,7 @@ def handle_join(data):
         ACTIVE_ROOMS[room_id] = get_initial_room_state()
         
     if room_id not in ACTIVE_ROOMS:
-        emit('error', {'msg': 'Codigo de sala invalido ou expirado!'})
+        emit('error', {'msg': 'Código de sala inválido!'})
         return
 
     room = ACTIVE_ROOMS[room_id]
@@ -489,7 +470,6 @@ def handle_join(data):
     
     join_room(room_id)
     
-    # Se for o criador, define as diretrizes. Se for o parceiro, herda automaticamente sem perguntar.
     if len(game_state["players"]) == 0 and mode == "separated":
         game_state["game_type"] = game_type
         game_state["dice_category"] = dice_category
@@ -544,7 +524,7 @@ def handle_join(data):
                 game_state["rounds_played"][request.sid] = {"fase1": 0, "fase2": 0, "fase3": 0}
                 update_all_clients(room_id)
             else:
-                emit('error', {'msg': 'O casal ja esta na sala!'})
+                emit('error', {'msg': 'O casal já está na sala!'})
 
 @socketio.on('player_ready')
 def handle_ready(data):
@@ -665,10 +645,10 @@ def handle_roll_dice(data):
 
     chosen_cat = game_state["dice_category"]
     
-    # 🔥 LÓGICA DE EMBALHAMENTO ANTI-REPETIÇÃO PARA O "MISTURAR TUDO"
+    # 🔥 EMBALHAMENTO SEGURO DA FILA: Roda apenas as 3 categorias válidas agora
     if chosen_cat == "all":
         if not room.get("dice_pool_shuffle"):
-            room["dice_pool_shuffle"] = ["acao_corpo", "posicao_local", "brinquedos_acessorios", "clima_intensidade"]
+            room["dice_pool_shuffle"] = ["acao_corpo", "posicao_local", "brinquedos_acessorios"]
             random.shuffle(room["dice_pool_shuffle"])
         chosen_cat = room["dice_pool_shuffle"].pop(0)
 
@@ -680,7 +660,6 @@ def handle_roll_dice(data):
         resultado = f"🎲 [AÇÃO & CORPO]\n\n👉 {nome_mandante} deve: {acao.upper()} ➡️ {corpo.upper()} de {nome_alvo} por 45 segundos!"
     
     elif chosen_cat == "posicao_local":
-        # 🔥 LÓGICA CORRIGIDA: Sorteia primeiro o local, e depois uma posição que faça sentido nele
         loc = random.choice(ORIGINAL_DICE["posicao_local"]["locais"])
         pos = random.choice(ORIGINAL_DICE["posicao_local"]["posicoes_por_local"][loc])
         resultado = f"🎲 [POSIÇÃO & LOCAL]\n\n👉 O casal deve iniciar ou simular a posição:\n⚡ {pos.upper()}\n📍 Local: {loc.upper()}!"
@@ -690,11 +669,6 @@ def handle_roll_dice(data):
         opcoes_validas = ORIGINAL_DICE["brinquedos_acessorios"]["foco"]["A"] + ORIGINAL_DICE["brinquedos_acessorios"]["foco"][genero_alvo]
         foco = random.choice(opcoes_validas)
         resultado = f"🎲 [BRINQUEDOS & ACESSÓRIOS]\n\n👉 {nome_mandante} deve:\n⚡ {acao.upper()} ➡️ {foco.upper()} de {nome_alvo}."
-        
-    elif chosen_cat == "clima_intensidade":
-        estilo = random.choice(ORIGINAL_DICE["clima_intensidade"]["estilos"])
-        restricao = random.choice(ORIGINAL_DICE["clima_intensidade"]["restricoes"])
-        resultado = f"🎲 [CLIMA & RESTRIÇÃO]\n\n👉 Realizem as carícias da rodada com o clima:\n🔥 {estilo.upper()}\n⚠️ Regra: {restricao.upper()}!"
 
     game_state["current_cards"] = {
         "fase_key": "dice",
@@ -837,6 +811,7 @@ def handle_delete_custom(data):
 
 @socketio.on('end_game')
 def handle_end_game(data):
+    global ORIGINAL_CARDS
     room_id = data.get('room_id', '').strip().upper()
     if room_id not in ACTIVE_ROOMS: return
     room = ACTIVE_ROOMS[room_id]
