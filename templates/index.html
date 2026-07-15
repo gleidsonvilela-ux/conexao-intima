@@ -393,7 +393,6 @@
             }
         });
 
-        // 🌟 CAPTURA E FIXA O ID DA SALA VIRTUAL DEVOLVIDO PELO BACKEND NO MODO SINGLE
         socket.on('single_room_ready', (data) => {
             activeRoomId = data.room_id;
         });
@@ -627,9 +626,6 @@
         });
 
         socket.on('game_update', function(state) {
-            if (state && state.mode === 'single' && activeRoomId === "") {
-                activeRoomId = `SINGLE_${socket.id.substring(0, 6).toUpperCase()}`;
-            }
             if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
         });
@@ -654,12 +650,8 @@
 
                 let rounds = state.rounds_played;
                 
-                let activeGender = "H";
-                if(state.mode === 'single') {
-                    if(state.current_player_name === state.single_player_names["M"]) activeGender = "M";
-                } else {
-                    activeGender = selectedGender;
-                }
+                // 🌟 CORREÇÃO CIRÚRGICA DE DUAS LINHAS: Puxa o gênero mapeado diretamente do servidor Python
+                let activeGender = state.active_gender || "H";
                 
                 let f1 = 0, f2 = 0;
                 if(rounds && rounds[activeGender]){
