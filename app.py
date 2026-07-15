@@ -74,7 +74,7 @@ ORIGINAL_CARDS = {
                 "PEGADA DE IMPACTO: {mandante} deve enviar uma mensagem de voz (áudio) no meio da semana com o tom de voz bem grave e sussurrado, descrevendo exatamente como vai puxar o cabelo, segurar os braços e dominar o corpo de {alvo} no próximo final de semana. 🎙️🔥",
                 "SURPRESA NO BANHO: Em um dia da semana à noite, {mandante} deve enviar uma foto saindo do banho, com a toalha amarrada na cintura e o corpo ainda molhado, atiçando {alvo} e dizendo qual a primeira coisa ousada que vai fazer quando a encontrar. 🚿😏",
                 "ÁUDIO PROIBIDO: {mandante} deve mandar um áudio de madrugada no meio da semana contando qual fetiche ou posição do jogo de hoje ficou gravado na mente dele e que ele não está conseguindo parar de pensar. 🌌👅",
-                "OLHAR DE CUMPLICIDADE: {mandante}, Sente-se de frente para {alvo} e segure as mãos dela. Vocês devem fique 1 minuto olhando fixamente nos olhos um do outro sem falar absolutamente nenhuma palavra e sem rir. Quem quebrar o silêncio primeiro paga prenda decidida pelo par.",
+                "OLHAR DE CUMPLICIDADE: {mandante}, sente-se de frente para {alvo} e segure as mãos dela. Vocês devem fique 1 minuto olhando fixamente nos olhos um do outro sem falar absolutamente nenhuma palavra e sem rir. Quem quebrar o silêncio primeiro paga prenda decidida pelo par.",
                 "VALE-MASSAGEM NO PÉ: {mandante} deve tirar 2 minutos agora para fazer uma massagem relaxante e caprichada nos pés de {alvo} usando um hidratante. Capriche nos movimentos para ela relaxar e entrar no clima.",
                 "MOMENTO DJ da NOITE: {mandante} ganhou o direito de escolher a próxima música que vai tocar no quarto. Escolha aquela que você sente que combina perfeitamente com a energia e o romance de vocês dois agora.",
                 "O GUARDIÃO DOS PLANOS: {mandante} deve fechar os olhos e listar 3 coisas ou passeios que {alvo} comentou recentemente que gostaria de fazer ou comprar. Se você acertar pelo menos duas, ganha um beijo caprichado; se errar, está devendo um café na cama nesta semana.",
@@ -257,7 +257,7 @@ ORIGINAL_CARDS = {
                 "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
                 "DESFECHO DO CONTO: Enquanto penetra {alvo}, {mandante} deve narrar no ouvido dela o final do conto erótico de vocês, dizendo exatamente o quão gostoso está sendo possuíla.",
                 "ESTÍMULO DUPLO (Foco Nela): Na posição de missionário ou de lado, enquanto penetra {alvo}, {mandante} deve usar os dedos ou o sugador/vibrador diretamente no clitóris dela durante todo o ato pelas próximas duas rodadas para garantir que ela atinja o ápice.",
-                "MÁXIMO PRAZER DELA: {mandante}, coloque {alvo} deitada de costas na beira da cama e apoie as pernas dela nos seus osombros. Penetre-a de forma profunda e contínua, mantendo contato visual fixo e dizendo o quanto ama ver a carinha de prazer que ela faz."
+                "MÁXIMO PRAZER DELA: {mandante}, coloque {alvo} deitada de costas na beira da cama e apoie as pernas dela nos seus ombros. Penetre-a de forma profunda e contínua, mantendo contato visual fixo e dizendo o quanto ama ver a carinha de prazer que ela faz."
             ],
             "M": [
                 "POSIÇÃO: {mandante}, fique de quatro na cama. {alvo} vai subir atrás de você para te pegar no estilo 'estocada profunda', enquanto você olha para trás para ver entrar.",
@@ -274,7 +274,7 @@ ORIGINAL_CARDS = {
                 "{alvo} deite de costas e deixe {mandante} assumir o controle total por cima. Você vai sentar com tudo no membro dele e cavalgar ditando a velocidade, enquanto arrasta suas unhas pelo peito dele.",
                 "POSIÇÃO (Cowboy Invertido): {mandante}, sente por cima de {alvo} de costas para o rosto dele. Segure o quadril dele para ditar a profundidade e rebole devagar.",
                 "{mandante} deve prender os braços de {alvo} contra o colchão e ditar um ritmo acelerado e profundo por 1 minuto, sentando até o fim.",
-                "**MASTURBAÇÃO COM OS PÉS**: {alvo} deite de costas. {mandante} deve passar bastante gel ou óleo lubrificante nas **solas dos seus pés** e usá-los para envolver e masturbar o membro ereto dele por 2 minutos. Detalhe: você dita o ritmo usando apenas os pés.",
+                "**MASTURBAÇÃO COM OS PÉS**: {alvo} deite de costas. {mandante} deve passar bastante gel ou óleo lubrificante nas **solas dos seus pés** e usá-los para envolver e masturbar o membro ereto dele por 2 minutos. Detalhe: you dita o ritmo usando apenas os pés.",
                 "COWBOY DOMINANTE: {mandante}, sente por cima de {alvo} usando sua lingerie mais sexy e seus saltos. Prenda as mãos dele no colchão e cavalgue com força, assumindo o controle total do prazer dele."
             ],
             "A": [
@@ -887,7 +887,8 @@ def handle_end_game(data):
         'game_started': True,
         'game_over': True,
         'score_board': "Partida Encerrada!",
-        'rounds_played': game_state["rounds_played"]
+        'rounds_played': game_state["rounds_played"],
+        'active_gender': "H"
     }, to=room_id)
     
     ACTIVE_ROOMS.pop(room_id, None)
@@ -909,7 +910,6 @@ def handle_start_timer(data):
     room_id = data.get('room_id', '').strip().upper()
     socketio.emit('trigger_visual_timer', {'duration': data.get('duration')}, to=room_id)
 
-# 🌟 ALGORITMO CORRIGIDO: Incrementa com precisão síncrona o rounds_played (H/M) no celular único
 @socketio.on('next_turn')
 def handle_next_turn(data):
     room_id = data.get('room_id', '').strip().upper()
@@ -924,18 +924,16 @@ def handle_next_turn(data):
     fase_atual = game_state["current_cards"].get('real_fase', 'fase1')
 
     if game_state["play_mode"] == "single":
-        gen_m = game_state["single_turn_gender"] # "H" ou "M"
+        gen_m = game_state["single_turn_gender"] 
         
         game_state["scores"][gen_m] += points_to_add
         
-        # Incrementa rigorosamente as chaves estritas na memória
         if executed and fase_atual in ["fase1", "fase2", "fase3"]:
             game_state["rounds_played"][gen_m][fase_atual] += 1
         
         if game_state["has_double_turn"]:
             game_state["has_double_turn"] = False 
         else:
-            # 🔄 Troca síncrona de turnos no aparelho único
             game_state["single_turn_gender"] = "M" if gen_m == "H" else "H"
             
         game_state["has_double_turn"] = random.random() < 0.15
@@ -967,6 +965,7 @@ def update_all_clients(room_id):
         turn_name = game_state["single_player_names"][game_state["single_turn_gender"]]
         score_text = f"📊 {game_state['single_player_names']['H']}: {game_state['scores']['H']} pts | {game_state['single_player_names']['M']}: {game_state['scores']['M']} pts"
         
+        # 🌟 ENTREGA EXPLICITAMENTE O GÊNERO ATIVO DO TURNO PARA AFOGAR BUGS DO JAVASCRIPT
         socketio.emit('game_update', {
             'is_my_turn': True, 
             'mode': 'single',
@@ -979,7 +978,8 @@ def update_all_clients(room_id):
             'score_board': score_text,
             'rounds_played': game_state["rounds_played"],
             'is_double_active': game_state["has_double_turn"],
-            'last_chosen_by': game_state["last_chosen_by"]
+            'last_chosen_by': game_state["last_chosen_by"],
+            'active_gender': game_state["single_turn_gender"] 
         }, to=room_id)
     else:
         p_ids = list(game_state["players"].keys())
@@ -1015,7 +1015,8 @@ def update_all_clients(room_id):
                 'players_status': players_status,
                 'am_i_ready': game_state["players"][uid]["ready"],
                 'is_double_active': game_state["has_double_turn"],
-                'last_chosen_by': game_state["last_chosen_by"]
+                'last_chosen_by': game_state["last_chosen_by"],
+                'active_gender': game_state["players"][game_state["current_player"]]["gender"] if game_state["current_player"] else "H"
             }, room=uid)
 
 if __name__ == '__main__':
