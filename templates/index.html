@@ -130,13 +130,13 @@
                 <button type="button" class="selector-btn" id="btn-M" onclick="setGender('M')">Mulher</button>
             </div>
             
-            <!-- CONTÊINER DOS INPUTS DE TEXTO ATUALIZADOS -->
+            <!-- INPUTS COM LABELS CONTROLADOS SEPARADAMENTE -->
             <div id="inputs-wrapper">
                 <input type="text" id="username" placeholder="Selecione seu Gênero nos botões acima">
                 <input type="text" id="partnername" placeholder="Digite o Nome da Mulher 👑" style="display: none;">
             </div>
 
-            <!-- CENTRAL DE JOGOS (Fica oculta se for o convidado entrando na sala) -->
+            <!-- CENTRAL DE JOGOS -->
             <div id="game-selection-wrapper">
                 <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
                 <select id="game-type" onchange="toggleGameSetup()">
@@ -323,6 +323,10 @@
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
 
+        window.addEventListener('DOMContentLoaded', () => {
+            setMode('separated'); 
+        });
+
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag && activeRoomId !== "") {
                 let partnerName = document.getElementById('partnername').value.trim();
@@ -342,6 +346,9 @@
 
         function requestNewRoom() {
             isRoomCreator = true;
+            // Destrava os botões de controle de modo caso estivessem bloqueados de uma partida anterior
+            document.getElementById('mode-separated').disabled = false;
+            document.getElementById('mode-single').disabled = false;
             socket.emit('create_room');
         }
 
@@ -362,7 +369,6 @@
             socket.emit('check_room_status', { room_id: activeRoomId });
         }
 
-        // 🌟 ATUALIZADO: Mostra o letreiro usando o NOME do parceiro e força a regra de gênero oposta
         socket.on('room_status_checked', (data) => {
             if(data.valid) {
                 document.getElementById('room-panel').style.display = 'none';
@@ -373,19 +379,23 @@
                 const nomesAmigaveis = { "cards": "Baralho de Cartas", "dice": "Dados Eróticos", "time": "Contra o Relógio", "never": "Eu Nunca" };
                 const jogoNome = nomesAmigaveis[data.game_type] || data.game_type;
                 
-                // Exibe o nome exato digitado pelo criador no letreiro dinâmico
                 const warnBox = document.getElementById('sync-warning');
                 const criadorNome = data.creator_name ? data.creator_name.toUpperCase() : "PARCEIRO(A)";
                 warnBox.innerText = `💬 ${criadorNome} JÁ DEFINIU O JOGO:\n🎯 { ${jogoNome.toUpperCase()} }`;
                 warnBox.style.display = 'block';
                 
-                // 🌟 REGRA OBRIGATÓRIA DE GÊNERO OPOSTO
+                // 🌟 TRAVA OBRIGATÓRIA: Bloqueia o botão "1 Celular Só" se entrou por código compartilhado
+                document.getElementById('mode-single').disabled = true;
+                document.getElementById('mode-separated').classList.add('active');
+                
                 if(data.creator_gender === 'H') {
-                    setGender('M'); // Força mulher
-                    document.getElementById('btn-H').style.display = 'none'; // Some o botão homem
+                    setGender('M'); 
+                    document.getElementById('btn-H').style.display = 'none'; 
+                    document.getElementById('btn-M').style.display = 'block';
                 } else if(data.creator_gender === 'M') {
-                    setGender('H'); // Força homem
-                    document.getElementById('btn-M').style.display = 'none'; // Some o botão mulher
+                    setGender('H'); 
+                    document.getElementById('btn-M').style.display = 'none'; 
+                    document.getElementById('btn-H').style.display = 'block';
                 }
                 
                 setMode('separated'); 
@@ -395,7 +405,7 @@
             }
         });
 
-        // 🌟 FORÇANDO EXIBIÇÃO ABSOLUTA DOS INPUTS SEM CONFLITOS DE ENGINE
+        // 🔥 ENGINE CORRIGIDA: Manipula a árvore visível forçando o display a redesenhar na hora
         function setMode(mode) {
             selectedMode = mode;
             
@@ -408,16 +418,16 @@
             const partInp = document.getElementById('partnername');
 
             if (mode === 'single') {
-                genderBox.style.setProperty('display', 'none', 'important');
-                userInp.style.setProperty('display', 'block', 'important');
-                partInp.style.setProperty('display', 'block', 'important');
+                genderBox.style.display = 'none';
+                userInp.style.display = 'block';
+                partInp.style.display = 'block';
                 userInp.placeholder = "Nome do Homem 🧠";
                 partInp.placeholder = "Nome da Mulher 👑";
                 selectedGender = "H"; 
             } else {
-                genderBox.style.setProperty('display', 'flex', 'important');
-                partInp.style.setProperty('display', 'none', 'important');
-                userInp.style.setProperty('display', 'block', 'important');
+                genderBox.style.display = 'flex';
+                partInp.style.display = 'none';
+                userInp.style.display = 'block';
                 if (selectedGender === "H") userInp.placeholder = "Digite o Nome do Homem 🧠";
                 else if (selectedGender === "M") userInp.placeholder = "Digite o Nome da Mulher 👑";
                 else userInp.placeholder = "Selecione seu Gênero nos botões acima";
