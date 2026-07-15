@@ -130,7 +130,6 @@
                 <button type="button" class="selector-btn" id="btn-M" onclick="setGender('M')">Mulher</button>
             </div>
             
-            <!-- INPUTS COM LABELS CONTROLADOS SEPARADAMENTE -->
             <div id="inputs-wrapper">
                 <input type="text" id="username" placeholder="Selecione seu Gênero nos botões acima">
                 <input type="text" id="partnername" placeholder="Digite o Nome da Mulher 👑" style="display: none;">
@@ -161,7 +160,7 @@
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
-        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO -->
+        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO (AGORA COM O BOTÃO DE PRONTO EMBUTIDO DIRETO NO FINAL) -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -183,14 +182,12 @@
                     <li>Se "Pular" uma rodada, um <strong>Castigo 🛑</strong> aleatório será aplicado!</li>
                 </ul>
             </div>
-            <button onclick="joinGame()" style="background: #27ae60; font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
-        </div>
-
-        <!-- TELA DE LOBBY -->
-        <div id="lobby-screen" style="display: none;">
-            <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
-            <div class="status-box" id="lobby-status-container"></div>
-            <button id="ready-btn" onclick="setReady()">Estou Pronto ✓</button>
+            
+            <!-- 🔥 REDUÇÃO DE TELAS: O botão de login já serve como gatilho do Pronto oficial! -->
+            <button id="final-ready-trigger-btn" onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">ESTOU PRONTO, ENTRAR! 🚀</button>
+            <div id="lobby-wait-status" style="display:none; margin-top:15px; color:#ffb7b2; font-size:14px; font-weight:bold; border:1px dashed #ff2a6d; padding:10px; border-radius:6px;">
+                Aguardando prontidão do par...
+            </div>
         </div>
 
         <!-- TELA DO JOGO PRINCIPAL -->
@@ -346,7 +343,6 @@
 
         function requestNewRoom() {
             isRoomCreator = true;
-            // Destrava os botões de controle de modo caso estivessem bloqueados de uma partida anterior
             document.getElementById('mode-separated').disabled = false;
             document.getElementById('mode-single').disabled = false;
             socket.emit('create_room');
@@ -384,18 +380,18 @@
                 warnBox.innerText = `💬 ${criadorNome} JÁ DEFINIU O JOGO:\n🎯 { ${jogoNome.toUpperCase()} }`;
                 warnBox.style.display = 'block';
                 
-                // 🌟 TRAVA OBRIGATÓRIA: Bloqueia o botão "1 Celular Só" se entrou por código compartilhado
+                // Trava o botão de modo de jogo para forçar multiplayer
                 document.getElementById('mode-single').disabled = true;
                 document.getElementById('mode-separated').classList.add('active');
                 
                 if(data.creator_gender === 'H') {
                     setGender('M'); 
-                    document.getElementById('btn-H').style.display = 'none'; 
-                    document.getElementById('btn-M').style.display = 'block';
+                    document.getElementById('btn-H').style.setProperty('display', 'none', 'important'); 
+                    document.getElementById('btn-M').style.setProperty('display', 'block', 'important');
                 } else if(data.creator_gender === 'M') {
                     setGender('H'); 
-                    document.getElementById('btn-M').style.display = 'none'; 
-                    document.getElementById('btn-H').style.display = 'block';
+                    document.getElementById('btn-M').style.setProperty('display', 'none', 'important'); 
+                    document.getElementById('btn-H').style.setProperty('display', 'block', 'important');
                 }
                 
                 setMode('separated'); 
@@ -405,7 +401,7 @@
             }
         });
 
-        // 🔥 ENGINE CORRIGIDA: Manipula a árvore visível forçando o display a redesenhar na hora
+        // 🔥 EXTRAÇÃO COMPLETA: Força a árvore HTML a redesenhar na hora do clique sem falhar
         function setMode(mode) {
             selectedMode = mode;
             
@@ -418,16 +414,16 @@
             const partInp = document.getElementById('partnername');
 
             if (mode === 'single') {
-                genderBox.style.display = 'none';
-                userInp.style.display = 'block';
-                partInp.style.display = 'block';
+                genderBox.style.setProperty('display', 'none', 'important');
+                userInp.style.setProperty('display', 'block', 'important');
+                partInp.style.setProperty('display', 'block', 'important');
                 userInp.placeholder = "Nome do Homem 🧠";
                 partInp.placeholder = "Nome da Mulher 👑";
                 selectedGender = "H"; 
             } else {
-                genderBox.style.display = 'flex';
-                partInp.style.display = 'none';
-                userInp.style.display = 'block';
+                genderBox.style.setProperty('display', 'flex', 'important');
+                partInp.style.setProperty('display', 'none', 'important');
+                userInp.style.setProperty('display', 'block', 'important');
                 if (selectedGender === "H") userInp.placeholder = "Digite o Nome do Homem 🧠";
                 else if (selectedGender === "M") userInp.placeholder = "Digite o Nome da Mulher 👑";
                 else userInp.placeholder = "Selecione seu Gênero nos botões acima";
@@ -469,6 +465,14 @@
             
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('instruction-screen').style.display = 'block';
+            
+            // Se for modo de celular único, altera o texto do botão final para pular o lobby
+            const btn = document.getElementById('final-ready-trigger-btn');
+            if (selectedMode === 'single') {
+                btn.innerText = "INICIAR PARTIDA DIRECTO! 🚀";
+            } else {
+                btn.innerText = "TUDO PRONTO, ESTOU PRONTO! ✓";
+            }
         }
 
         function joinGame() {
@@ -477,16 +481,24 @@
             let gameType = document.getElementById('game-type').value;
             let diceCategory = document.getElementById('dice-category').value;
             
-            document.getElementById('instruction-screen').style.display = 'none';
-            localGameOverFlag = false; 
+            // Oculta o botão e avisa que está aguardando o par
+            document.getElementById('final-ready-trigger-btn').style.display = 'none';
+            if(selectedMode === 'separated') {
+                document.getElementById('lobby-wait-status').style.display = 'block';
+            }
             
+            // Dispara a conexão e a prontidão unificada de uma vez só!
             socket.emit('join_game', { 
                 room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, 
                 partner_name: partnerName, game_type: gameType, dice_category: diceCategory
             });
+            
+            // No modo multiplayer, avisa o servidor que esse aparelho já leu e está pronto
+            if(selectedMode === 'separated') {
+                socket.emit('player_ready', { room_id: activeRoomId });
+            }
         }
 
-        function setReady() { socket.emit('player_ready', { room_id: activeRoomId }); }
         function draw(fase, tipo) { socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); }
         function rollDice() { socket.emit('roll_dice', { room_id: activeRoomId }); }
         function drawTime() { socket.emit('draw_time_challenge', { room_id: activeRoomId }); }
@@ -605,6 +617,9 @@
 
         socket.on('start_roulette_animation', function(data) {
             isAnimating = true; pendingState = null;
+            document.getElementById('roulette-overlay').style.display = 'none';
+            document.getElementById('instruction-screen').style.display = 'none';
+            
             document.getElementById('roulette-title').innerText = data.is_double ? "🚀 TURNO DUPLO!" : "GIRANDO A GARRAFA...";
             document.getElementById('roulette-overlay').style.display = 'flex';
             document.getElementById('category-selection-screen').style.display = 'none';
@@ -651,7 +666,7 @@
             }
 
             if (state.game_started) {
-                document.getElementById('lobby-screen').style.display = 'none';
+                document.getElementById('instruction-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
                 let rounds = state.rounds_played;
@@ -748,20 +763,6 @@
                         document.getElementById('action-instruction').innerText = `${state.current_player_name} está decidindo seu destino...`;
                         document.getElementById('end-game-btn').style.display = 'none';
                     }
-                }
-            } else {
-                if (document.getElementById('login-screen').style.display === 'none' && document.getElementById('instruction-screen').style.display === 'none') {
-                    document.getElementById('game-screen').style.display = 'none';
-                    document.getElementById('lobby-screen').style.display = 'block';
-                    
-                    let container = document.getElementById('lobby-status-container');
-                    if(container && state.players_status){
-                        container.innerHTML = "";
-                        state.players_status.forEach(t => container.innerHTML += `<div>${t}</div>`);
-                    }
-                    
-                    let btn = document.getElementById('ready-btn');
-                    if(state.am_i_ready) { btn.disabled = true; btn.innerText = "Aguardando par... ✓"; }
                 }
             }
         }
