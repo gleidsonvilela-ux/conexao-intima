@@ -92,6 +92,13 @@
             animation: spin 1s linear infinite; margin-bottom: 20px;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* 🌟 PAINEL FIXO NO TOPO DO JOGO INTEIRO */
+        .room-sticky-badge {
+            background: #1c0510; padding: 10px; border-radius: 8px; font-weight: bold; color: #ff2a6d; 
+            border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 15px; box-shadow: 0 0 8px rgba(255,42,109,0.2);
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -104,6 +111,9 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
+        <!-- 🌟 INDICADOR PERSISTENTE PARA TODAS AS TELAS -->
+        <div class="room-sticky-badge" id="persistent-room-badge">CONECTANDO...</div>
+
         <!-- TELA 0: CRIAÇÃO OU SELEÇÃO DE SALA -->
         <div id="room-panel">
             <p style="color: #ccc; margin-bottom: 20px;">Escolha como deseja se conectar esta noite:</p>
@@ -115,8 +125,6 @@
 
         <!-- TELA 1: LOGIN E SELEÇÃO DE JOGOS -->
         <div id="login-screen" style="display: none;">
-            <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
-            
             <div id="sync-warning" style="display: none;"></div>
 
             <div class="mode-selector">
@@ -351,7 +359,9 @@
             document.getElementById('room-panel').style.display = 'none';
             document.getElementById('login-screen').style.display = 'block';
             document.getElementById('game-selection-wrapper').style.display = 'block'; 
-            document.getElementById('room-badge-display').innerText = `SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`;
+            
+            // 🔥 Imprime no topo fixo de fabricação
+            showStickyBadge(`SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`);
             setMode('separated'); 
         });
 
@@ -368,7 +378,9 @@
                 document.getElementById('room-panel').style.display = 'none';
                 document.getElementById('login-screen').style.display = 'block';
                 document.getElementById('game-selection-wrapper').style.display = 'none'; 
-                document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
+                
+                // 🔥 Imprime no topo fixo do convidado
+                showStickyBadge(`SALA CONECTADA: ${activeRoomId} ✓`);
                 
                 const nomesAmigaveis = { "cards": "Baralho de Cartas", "dice": "Dados Eróticos", "time": "Contra o Relógio", "never": "Eu Nunca" };
                 const jogoNome = nomesAmigaveis[data.game_type] || data.game_type;
@@ -393,8 +405,17 @@
             }
         });
 
+        function showStickyBadge(text) {
+            const badge = document.getElementById('persistent-room-badge');
+            if(badge) {
+                badge.innerText = text;
+                badge.style.display = 'block';
+            }
+        }
+
         socket.on('single_room_ready', (data) => {
             activeRoomId = data.room_id;
+            showStickyBadge("MODO DISPOSITIVO ÚNICO CELULAR ✓");
         });
 
         function setMode(mode) {
@@ -576,22 +597,6 @@
             `;
         }
 
-        function addNewCardToArray() {
-            let txt = document.getElementById('new-card-text').value.trim();
-            if(!txt) { alert("Escreva o texto!"); return; }
-            let phase = document.getElementById('editor-phase').value;
-            let type = document.getElementById('editor-type').value;
-            let exec = document.getElementById('new-card-executor').value; 
-            socket.emit('add_custom_card', { room_id: activeRoomId, phase: phase, type: type, executor: exec, text: txt });
-            document.getElementById('new-card-text').value = "";
-        }
-
-        function deleteCardFromServer(phase, type, origin, index) {
-            if(confirm("Tem certeza que deseja apagar?")) {
-                socket.emit('delete_custom_card', { room_id: activeRoomId, phase: phase, type: type, origin: origin, index: index });
-            }
-        }
-
         function startCountdownFromServer() {
             if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
@@ -637,6 +642,16 @@
                 localGameOverFlag = true;
             }
 
+            // 🔥 Sincroniza dinamicamente o letreiro superior com o código persistente da sala ativa
+            if (state.room_id) {
+                activeRoomId = state.room_id;
+                if(state.mode === 'separated') {
+                    showStickyBadge(`SALA ATIVA CONECTADA: ${activeRoomId} 🗝️`);
+                } else {
+                    showStickyBadge("MODO DISPOSITIVO ÚNICO CELULAR ✓");
+                }
+            }
+
             if (state.last_chosen_by && selectedMode === "separated" && !state.game_started && isRoomCreator) {
                 const warningBox = document.getElementById('sync-warning');
                 warningBox.innerText = `💬 CONFIGURAÇÕES DEFINIDAS:\n${state.last_chosen_by.toUpperCase()}`;
@@ -645,12 +660,13 @@
 
             if (state.game_started) {
                 document.getElementById('room-panel').style.display = 'none';
+                document.getElementById('login-screen').style.display = 'none';
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
                 let rounds = state.rounds_played;
                 
-                // 🌟 CORREÇÃO CIRÚRGICA DE DUAS LINHAS: Puxa o gênero mapeado diretamente do servidor Python
+                // 🌟 Puxa o gênero ativo mapeado de forma isolada e síncrona pelo servidor
                 let activeGender = state.active_gender || "H";
                 
                 let f1 = 0, f2 = 0;
