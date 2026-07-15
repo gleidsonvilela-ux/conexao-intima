@@ -393,6 +393,11 @@
             }
         });
 
+        // 🌟 ESCUTA SINAL DO SERVIDOR PARA FIXAR O ID DA SALA VIRTUAL NO MODO SINGLE
+        socket.on('single_room_ready', (data) => {
+            activeRoomId = data.room_id;
+        });
+
         function setMode(mode) {
             selectedMode = mode;
             
@@ -622,10 +627,6 @@
         });
 
         socket.on('game_update', function(state) {
-            // 🌟 ATUALIZADO: Intercepta e captura dinamicamente a sala gerada no modo "single" para o JavaScript bater as rotas certas!
-            if (state && state.mode === 'single' && activeRoomId === "") {
-                activeRoomId = `SINGLE_${socket.id.substring(0, 6).toUpperCase()}`;
-            }
             if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
         });
