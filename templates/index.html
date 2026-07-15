@@ -131,7 +131,7 @@
             <!-- ABA DE INDICAÇÃO DO QUE O OUTRO ESCOLHEU -->
             <div id="sync-warning" style="display: none;">Aguardando escolha do parceiro...</div>
 
-            <!-- CENTRAL DE JOGOS (Fica oculta se for o convidado entrando na sala compartilhada) -->
+            <!-- CENTRAL DE JOGOS -->
             <div id="game-selection-wrapper">
                 <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
                 <select id="game-type" onchange="toggleGameSetup()">
@@ -148,7 +148,6 @@
                         <option value="acao_corpo">🎯 Ação & Corpo</option>
                         <option value="posicao_local">📍 Posição & Local</option>
                         <option value="brinquedos_acessorios">🧸 Brinquedos & Acessórios</option>
-                        <option value="clima_intensidade">⚠️ Clima & Restrições</option>
                     </select>
                 </div>
             </div>
@@ -344,7 +343,7 @@
             activeRoomId = data.room_id;
             document.getElementById('room-panel').style.display = 'none';
             document.getElementById('login-screen').style.display = 'block';
-            document.getElementById('game-selection-wrapper').style.display = 'block'; // Criador escolhe o jogo
+            document.getElementById('game-selection-wrapper').style.display = 'block'; 
             document.getElementById('room-badge-display').innerText = `SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`;
         });
 
@@ -353,8 +352,6 @@
             if(code.length !== 4) { alert("O código de sala deve ter exatamente 4 dígitos!"); return; }
             activeRoomId = code;
             isRoomCreator = false;
-            
-            // 🔥 Valida no servidor se a sala existe e esconde a seleção de jogos se for convidado
             socket.emit('check_room_status', { room_id: activeRoomId });
         }
 
@@ -362,7 +359,7 @@
             if(data.valid) {
                 document.getElementById('room-panel').style.display = 'none';
                 document.getElementById('login-screen').style.display = 'block';
-                document.getElementById('game-selection-wrapper').style.display = 'none'; // Convidado herda e não escolhe
+                document.getElementById('game-selection-wrapper').style.display = 'none'; 
                 document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
             } else {
                 alert("Essa sala não existe ou já foi finalizada pelo parceiro!");
@@ -434,6 +431,7 @@
             } 
         }
 
+        // Restante das funções do editor e animações preservadas exatamente iguais
         function openCardEditor() {
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-editor-screen').style.display = 'block';
