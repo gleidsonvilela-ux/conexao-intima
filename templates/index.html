@@ -306,6 +306,7 @@
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
+        let localAllowedClick = false; // 🔥 Variável de controle visual para cliques unificados
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag && activeRoomId !== "") {
@@ -406,11 +407,12 @@
             });
         }
 
+        // 🔥 CORREÇÃO CIRÚRGICA DE ENTRADA DE CLIQUE: Libera a barreira do javascript se localAllowedClick for real
         function setReady() { socket.emit('player_ready', { room_id: activeRoomId }); }
-        function draw(fase, tipo) { socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); }
-        function rollDice() { socket.emit('roll_dice', { room_id: activeRoomId }); }
-        function drawTime() { socket.emit('draw_time_challenge', { room_id: activeRoomId }); }
-        function drawNever() { socket.emit('draw_never_question', { room_id: activeRoomId }); }
+        function draw(fase, tipo) { if(!localAllowedClick) return; socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); }
+        function rollDice() { if(!localAllowedClick) return; socket.emit('roll_dice', { room_id: activeRoomId }); }
+        function drawTime() { if(!localAllowedClick) return; socket.emit('draw_time_challenge', { room_id: activeRoomId }); }
+        function drawNever() { if(!localAllowedClick) return; socket.emit('draw_never_question', { room_id: activeRoomId }); }
         function triggerPunishment() { socket.emit('trigger_punishment', { room_id: activeRoomId }); }
         function finishTurn(executed) { socket.emit('next_turn', { room_id: activeRoomId, executed: executed }); }
         
@@ -503,24 +505,8 @@
             `;
         }
 
-        function addNewCardToArray() {
-            let txt = document.getElementById('new-card-text').value.trim();
-            if(!txt) { alert("Escreva o texto!"); return; }
-            let phase = document.getElementById('editor-phase').value;
-            let type = document.getElementById('editor-type').value;
-            let exec = document.getElementById('new-card-executor').value; 
-            socket.emit('add_custom_card', { room_id: activeRoomId, phase: phase, type: type, executor: exec, text: txt });
-            document.getElementById('new-card-text').value = "";
-        }
-
-        function deleteCardFromServer(phase, type, origin, index) {
-            if(confirm("Tem certeza que deseja apagar?")) {
-                socket.emit('delete_custom_card', { room_id: activeRoomId, phase: phase, type: type, origin: origin, index: index });
-            }
-        }
-
         function startCountdownFromServer() {
-            if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
+            socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
 
         socket.on('start_roulette_animation', function(data) {
@@ -593,10 +579,17 @@
 
                 document.getElementById('label-f1-count').innerText = `Seu progresso: ${f1}/5 cumpridas`;
                 
+                // 🔥 ALINHAMENTO DA TRAVA DO SMARTPHONE:
+                localAllowedClick = (state.mode === 'single' || state.is_my_turn);
+
+                // Força os botões HTML a refletirem o estado clicável
+                document.getElementById('btn-f1-v').disabled = !localAllowedClick;
+                document.getElementById('btn-f1-d').disabled = !localAllowedClick;
+                
                 if(f1 >= 5) {
                     document.getElementById('label-f2-count').innerText = `Liberado ✓`;
-                    document.getElementById('btn-f2-v').disabled = false;
-                    document.getElementById('btn-f2-d').disabled = false;
+                    document.getElementById('btn-f2-v').disabled = !localAllowedClick;
+                    document.getElementById('btn-f2-d').disabled = !localAllowedClick;
                 } else {
                     document.getElementById('label-f2-count').innerText = `Bloqueado (Falta ${5-f1} na F1)`;
                     document.getElementById('btn-f2-v').disabled = true;
@@ -605,8 +598,8 @@
 
                 if(f2 >= 5 && f1 >= 5) {
                     document.getElementById('label-f3-count').innerText = `Liberado ✓`;
-                    document.getElementById('btn-f3-v').disabled = false;
-                    document.getElementById('btn-f3-d').disabled = false;
+                    document.getElementById('btn-f3-v').disabled = !localAllowedClick;
+                    document.getElementById('btn-f3-d').disabled = !localAllowedClick;
                 } else {
                     document.getElementById('label-f3-count').innerText = f1 < 5 ? `Bloqueado` : `Bloqueado (Falta ${5-f2} na F2)`;
                     document.getElementById('btn-f3-v').disabled = true;
@@ -619,25 +612,8 @@
                 document.getElementById("controls-never").style.display = (state.game_type === "never") ? "block" : "none";
                 document.getElementById("btn-open-editor").style.display = (state.game_type === "cards") ? "block" : "none";
 
-                // 🔥 CORREÇÃO CRÍTICA DO MODO REVEZAMENTO (1 CELULAR SÓ):
-                // Se for o modo 'single', os botões ficam sempre clicáveis para permitir o revezamento físico do aparelho.
-                let canClickButtons = (state.mode === 'single' || state.is_my_turn);
-
-                // Desabilita fisicamente as ações de sorteio se não for o turno do jogador (somente no modo separated)
-                document.getElementById('btn-f1-v').disabled = !canClickButtons;
-                document.getElementById('btn-f1-d').disabled = !canClickButtons;
-                if(f1 >= 5) {
-                    document.getElementById('btn-f2-v').disabled = !canClickButtons;
-                    document.getElementById('btn-f2-d').disabled = !canClickButtons;
-                }
-                if(f2 >= 5 && f1 >= 5) {
-                    document.getElementById('btn-f3-v').disabled = !canClickButtons;
-                    document.getElementById('btn-f3-d').disabled = !canClickButtons;
-                }
-                
-                // Desabilita os botões dos modos extras
                 document.querySelectorAll('#controls-dice button, #controls-time button, #controls-never button').forEach(btn => {
-                    btn.disabled = !canClickButtons;
+                    btn.disabled = !localAllowedClick;
                 });
 
                 if (state.card && state.card.text) {
@@ -665,7 +641,7 @@
                     if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment' && state.card.fase_key !== 'game_over') {
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
-                        document.getElementById('trigger-timer-btn').style.display = canClickButtons ? 'inline-block' : 'none';
+                        document.getElementById('trigger-timer-btn').style.display = localAllowedClick ? 'inline-block' : 'none';
                         let m = Math.floor(currentCardDuration / 60); let s = currentCardDuration % 60;
                         document.getElementById('timer-display').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
                     } else {
@@ -673,7 +649,7 @@
                         document.getElementById('timer-container').style.display = 'none';
                     }
 
-                    document.getElementById('finish-turn-controls').style.display = (canClickButtons || state.card.fase_key === 'game_over') ? 'block' : 'none';
+                    document.getElementById('finish-turn-controls').style.display = (localAllowedClick || state.card.fase_key === 'game_over') ? 'block' : 'none';
                     document.getElementById('turn-text').innerText = state.card.fase_key === 'game_over' ? "🏁 NOITE CONCLUÍDA" : `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                 } else {
                     if(document.getElementById('card-editor-screen').style.display !== 'block') {
@@ -684,7 +660,7 @@
 
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                     
-                    if (canClickButtons) {
+                    if (localAllowedClick) {
                         document.getElementById('action-instruction').innerText = `Escolha sua dinâmica na fase liberada desejada:`;
                         document.getElementById('end-game-btn').style.display = 'block';
                     } else {
