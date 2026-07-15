@@ -73,7 +73,7 @@
         .status-box { background: #1c0510; border: 1px dashed #ff2a6d; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px;}
         
         #sync-warning {
-            background: #2b0213; border: 2px solid #ff2a6d; border-radius: 8px; padding: 12px; margin: 15px 0;
+            background: #2b0213; border: 1px solid #ff2a6d; border-radius: 8px; padding: 12px; margin: 15px 0;
             font-size: 14px; color: #ffb7b2; font-weight: bold; text-align: center; box-shadow: 0 0 10px rgba(255,42,109,0.2);
             white-space: pre-line;
         }
@@ -117,7 +117,7 @@
         <div id="login-screen" style="display: none;">
             <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
             
-            <!-- ALERTA DE JOGO ESCOLHIDO PELO PARCEIRO -->
+            <!-- ALERTA DE JOGO ESCOLHIDO COM NOME DO PARCEIRO -->
             <div id="sync-warning" style="display: none;"></div>
 
             <div class="mode-selector">
@@ -130,6 +130,7 @@
                 <button type="button" class="selector-btn" id="btn-M" onclick="setGender('M')">Mulher</button>
             </div>
             
+            <!-- CONTÊINER DOS INPUTS DE TEXTO ATUALIZADOS -->
             <div id="inputs-wrapper">
                 <input type="text" id="username" placeholder="Selecione seu Gênero nos botões acima">
                 <input type="text" id="partnername" placeholder="Digite o Nome da Mulher 👑" style="display: none;">
@@ -182,7 +183,7 @@
                     <li>Se "Pular" uma rodada, um <strong>Castigo 🛑</strong> aleatório será aplicado!</li>
                 </ul>
             </div>
-            <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
+            <button onclick="joinGame()" style="background: #27ae60; font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
         <!-- TELA DE LOBBY -->
@@ -322,10 +323,22 @@
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
 
-        // 🔥 GARANTE EXECUTAR APENAS DEPOIS QUE O COMPONENTES DO HTML ESTÃO RENDERIZADOS
-        window.addEventListener('DOMContentLoaded', () => {
-            setMode('separated'); 
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag && activeRoomId !== "") {
+                let partnerName = document.getElementById('partnername').value.trim();
+                let gameType = document.getElementById('game-type').value;
+                let diceCategory = document.getElementById('dice-category').value;
+                socket.emit('join_game', { 
+                    room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, 
+                    partner_name: partnerName, game_type: gameType, dice_category: diceCategory
+                });
+            }
         });
+
+        setInterval(() => {
+            if(document.getElementById('login-screen').style.display === 'none' || localGameOverFlag || activeRoomId === "") return;
+            socket.emit('request_cards_dataset', { room_id: activeRoomId });
+        }, 2000);
 
         function requestNewRoom() {
             isRoomCreator = true;
@@ -349,7 +362,7 @@
             socket.emit('check_room_status', { room_id: activeRoomId });
         }
 
-        // 🔥 ATUALIZADO: Mostra dinamicamente o letreiro do jogo selecionado assim que digita o código
+        // 🌟 ATUALIZADO: Mostra o letreiro usando o NOME do parceiro e força a regra de gênero oposta
         socket.on('room_status_checked', (data) => {
             if(data.valid) {
                 document.getElementById('room-panel').style.display = 'none';
@@ -357,14 +370,23 @@
                 document.getElementById('game-selection-wrapper').style.display = 'none'; 
                 document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
                 
-                // Mapeia o nome do jogo
                 const nomesAmigaveis = { "cards": "Baralho de Cartas", "dice": "Dados Eróticos", "time": "Contra o Relógio", "never": "Eu Nunca" };
                 const jogoNome = nomesAmigaveis[data.game_type] || data.game_type;
                 
-                // Força a exibição do letreiro destacado acima de tudo
+                // Exibe o nome exato digitado pelo criador no letreiro dinâmico
                 const warnBox = document.getElementById('sync-warning');
-                warnBox.innerText = `💬 PARCEIRO(A) JÁ DEFINIU O JOGO:\n🎯 ${jogoNome.toUpperCase()}`;
+                const criadorNome = data.creator_name ? data.creator_name.toUpperCase() : "PARCEIRO(A)";
+                warnBox.innerText = `💬 ${criadorNome} JÁ DEFINIU O JOGO:\n🎯 { ${jogoNome.toUpperCase()} }`;
                 warnBox.style.display = 'block';
+                
+                // 🌟 REGRA OBRIGATÓRIA DE GÊNERO OPOSTO
+                if(data.creator_gender === 'H') {
+                    setGender('M'); // Força mulher
+                    document.getElementById('btn-H').style.display = 'none'; // Some o botão homem
+                } else if(data.creator_gender === 'M') {
+                    setGender('H'); // Força homem
+                    document.getElementById('btn-M').style.display = 'none'; // Some o botão mulher
+                }
                 
                 setMode('separated'); 
             } else {
@@ -373,37 +395,32 @@
             }
         });
 
-        // 🔥 LOGICA 100% CORRIGIDA CONTRA CONFLITOS DE CLIQUE DO TIMING
+        // 🌟 FORÇANDO EXIBIÇÃO ABSOLUTA DOS INPUTS SEM CONFLITOS DE ENGINE
         function setMode(mode) {
             selectedMode = mode;
             
-            const btnSep = document.getElementById('mode-separated');
-            const btnSin = document.getElementById('mode-single');
-            if(btnSep) btnSep.classList.remove('active');
-            if(btnSin) btnSin.classList.remove('active');
-            
-            const activeBtn = document.getElementById(`mode-${mode}`);
-            if(activeBtn) activeBtn.classList.add('active');
+            document.getElementById('mode-separated').classList.remove('active');
+            document.getElementById('mode-single').classList.remove('active');
+            document.getElementById(`mode-${mode}`).classList.add('active');
             
             const genderBox = document.getElementById('gender-btn-container');
             const userInp = document.getElementById('username');
             const partInp = document.getElementById('partnername');
 
             if (mode === 'single') {
-                if(genderBox) genderBox.style.style.display = 'none';
-                if(userInp) { userInp.style.display = 'block'; userInp.placeholder = "Nome do Homem 🧠"; userInp.value = ""; }
-                if(partInp) { partInp.style.display = 'block'; partInp.placeholder = "Nome da Mulher 👑"; partInp.value = ""; }
+                genderBox.style.setProperty('display', 'none', 'important');
+                userInp.style.setProperty('display', 'block', 'important');
+                partInp.style.setProperty('display', 'block', 'important');
+                userInp.placeholder = "Nome do Homem 🧠";
+                partInp.placeholder = "Nome da Mulher 👑";
                 selectedGender = "H"; 
             } else {
-                if(genderBox) genderBox.style.display = 'flex';
-                if(partInp) partInp.style.display = 'none';
-                if(userInp) {
-                    userInp.style.display = 'block';
-                    userInp.value = "";
-                    if (selectedGender === "H") userInp.placeholder = "Digite o Nome do Homem 🧠";
-                    else if (selectedGender === "M") userInp.placeholder = "Digite o Nome da Mulher 👑";
-                    else userInp.placeholder = "Selecione seu Gênero nos botões acima";
-                }
+                genderBox.style.setProperty('display', 'flex', 'important');
+                partInp.style.setProperty('display', 'none', 'important');
+                userInp.style.setProperty('display', 'block', 'important');
+                if (selectedGender === "H") userInp.placeholder = "Digite o Nome do Homem 🧠";
+                else if (selectedGender === "M") userInp.placeholder = "Digite o Nome da Mulher 👑";
+                else userInp.placeholder = "Selecione seu Gênero nos botões acima";
             }
         }
 
@@ -416,10 +433,8 @@
 
             if (selectedMode === 'separated') {
                 const userInp = document.getElementById('username');
-                if(userInp) {
-                    if (gender === 'H') userInp.placeholder = "Digite o Nome do Homem 🧠";
-                    if (gender === 'M') userInp.placeholder = "Digite o Nome da Mulher 👑";
-                }
+                if (gender === 'H') userInp.placeholder = "Digite o Nome do Homem 🧠";
+                if (gender === 'M') userInp.placeholder = "Digite o Nome da Mulher 👑";
             }
         }
 
@@ -438,7 +453,7 @@
             if (selectedMode === 'single') {
                 if (!myName || !pName) { alert("Por favor, preencha os nomes do Homem e da Mulher para começar!"); return; }
             } else {
-                if (!selectedGender) { alert("Por favor, selecione se você é Homem ou Mulher nos botões!"); return; }
+                if (!selectedGender) { alert("Por favor, selecione seu gênero nos botões antes de avançar!"); return; }
                 if (!myName) { alert("Por favor, digite o seu nome!"); return; }
             }
             
@@ -619,7 +634,6 @@
                 localGameOverFlag = true;
             }
 
-            // O letreiro só atualiza dinamicamente em segundo plano se o jogo NÃO iniciou e for o criador
             if (state.last_chosen_by && selectedMode === "separated" && !state.game_started && isRoomCreator) {
                 const warningBox = document.getElementById('sync-warning');
                 warningBox.innerText = `💬 CONFIGURAÇÕES DEFINIDAS:\n${state.last_chosen_by.toUpperCase()}`;
