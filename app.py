@@ -38,7 +38,7 @@ ORIGINAL_CARDS = {
             ],
             "M": [
                 "Diga para {alvo} o que {mandante} faz na cama que te dá tanto tesão a ponto de te fazer perder o controle?",
-                "Qual é o seu maior fetiche visual? Diga para {alvo} o que ele veste ou faz que liga o seu mode ninfomaníaca na hora.",
+                "Qual é o seu maior fetiche visual? Diga para {alvo} o que ele veste ou faz que liga o seu modo ninfomaníaca na hora.",
                 "Diga para {alvo} se existe algum lugar público ou inusitado onde você ainda tem desejo de transar com ele.",
                 "Se você pudesse fazer um pedido proibido para {alvo} agora, sem julgamentos, qual seria?",
                 "Qual brinquedo erótico nosso você tem mais desejo de usar de uma forma totalmente nova?",
@@ -73,7 +73,7 @@ ORIGINAL_CARDS = {
                 "PEGADA DE IMPACTO: {mandante} deve enviar uma mensagem de voz (áudio) no meio da semana com o tom de voz bem grave e sussurrado, descrevendo exatamente como vai puxar o cabelo, segurar os braços e dominar o corpo de {alvo} no próximo final de semana. 🎙️🔥",
                 "SURPRESA NO BANHO: Em um dia da semana à noite, {mandante} deve enviar uma foto saindo do banho, com a toalha amarrada na cintura e o corpo ainda molhado, atiçando {alvo} e dizendo qual a primeira coisa ousada que vai fazer quando a encontrar. 🚿😏",
                 "ÁUDIO PROIBIDO: {mandante} deve mandar um áudio de madrugada no meio da semana contando qual fetiche ou posição do jogo de hoje ficou gravado na mente dele e que ele não está conseguindo parar de pensar. 🌌👅",
-                "OLHAR DE CUMPLICIDADE: {mandante}, sente-se de frente para {alvo} e segure as mãos dela. Vocês devem ficar 1 minuto olhando fixamente nos olhos um do outro sem falar absolutamente nenhuma palavra e sem rir. Quem quebrar o silêncio primeiro paga prenda decidida pelo par.",
+                "OLHAR DE CUMPLICIDADE: {mandante}, sente-se de frente para {alvo} e segure as mãos dela. Vocês devem fique 1 minuto olhando fixamente nos olhos um do outro sem falar absolutamente nenhuma palavra e sem rir. Quem quebrar o silêncio primeiro paga prenda decidida pelo par.",
                 "VALE-MASSAGEM NO PÉ: {mandante} deve tirar 2 minutos agora para fazer uma massagem relaxante e caprichada nos pés de {alvo} usando um hidratante. Capriche nos movimentos para ela relaxar e entrar no clima.",
                 "MOMENTO DJ da NOITE: {mandante} ganhou o direito de escolher a próxima música que vai tocar no quarto. Escolha aquela que você sente que combina perfeitamente com a energia e o romance de vocês dois agora.",
                 "O GUARDIÃO DOS PLANOS: {mandante} deve fechar os olhos e listar 3 coisas ou passeios que {alvo} comentou recentemente que gostaria de fazer ou comprar. Se você acertar pelo menos duas, ganha um beijo caprichado; se errar, está devendo um café na cama nesta semana.",
@@ -103,7 +103,7 @@ ORIGINAL_CARDS = {
                 "O DESEJO DA SEMANA: {mandante} ganhou o direito de estipular um 'Vale-Desejo' para a semana. Pode ser uma janta especial, um filme que você quer muito assistir junta, ou um passeio. {alvo} deve concordar e planejar isso com você.",
                 "ADIVINHAÇÃO TÁTIL: {mandante} deve pedir para {alvo} fechar os olhos. Use a ponta dos seus dedos para desenhar uma palavra simples ou um formato de coração nas costas ou na palma da mão dele. Ele tem duas chances para adivinhar o que você escreveu.",
                 "SINTONIA MUSICAL: {mandante} deve cantarolar baixinho no ouvido de {alvo} os primeiros segundos de uma música que lembre o relacionamento de vocês ou um momento marcante que viveram juntos. Ele deve adivinhar que música é.",
-                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apertando as palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
+                "ALÍVIO DE TENSÃO: {mandante}, peça para {alvo} esticar as mãos e faça uma massagem relaxante apertando las palmas e os punhos dele por 1 minuto e meio, ajudando a descarregar o cansaço do trabalho."
             ],
             "A": [
                 "Aproxime-se e dê uma mordida de leve no lábio inferior do outro, puxando antes de soltar com um beijo.",
@@ -247,7 +247,7 @@ ORIGINAL_CARDS = {
                 "{mandante}, pegue o plug anal, passe bastante lubrificante e, com muito cuidado, introduza-o em {alvo}. Deixe a pedra à mostra enquanto transam de quatro.",
                 "{mandante}, enquanto penetra em {alvo} por trás, segure o vibrador com uma das mãos e use-o para estimulá-la pela frente ao mesmo tempo por 2 minutos.",
                 "POSIÇÃO: {mandante}, coloque {alvo} na beirada da cama com as pernas bem abertas e penetre-a em pé, mantendo um ritmo forte por 2 minutos.",
-                "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta las unhas pelas suas costas.",
+                "{alvo} deite de costas e deixe {mandante} assumir o controle total. Você vai penetrá-la por cima no ritmo que quiser, enquanto ela arrasta as unhas pelas suas costas.",
                 "POSIÇÃO (O Trigo): {mandante}, deite {alvo} na cama com uma das pernas dobrada para cima. Penetre-a de lado de forma lenta e profunda, mudando o ritmo como ela pedir.",
                 "{mandante} deve erguer o quadril de {alvo} usando almofadas e assumir o controle total na posição de missionário, mantendo contato visual fixo a cada estocada.",
                 "POSIÇÃO COM SALTO: {mandante}, coloque {alvo} deitada de costas na beira da cama, erga as pernas dela até os ombros dela. Detalhe: ela deve continuar de salto alto enquanto você a penetra com força.",
@@ -308,7 +308,7 @@ ORIGINAL_DICE = {
         ],
         "locais": [
             "na cama principal", "no tapete do quarto", "no chuveiro com água morna", 
-            "apoiados contra a parede do quarto", "na cadeira ou poltrona mais próxima", "em cima del lençol totalmente nus"
+            "apoiados contra a parede do quarto", "na cadeira ou poltrona mais próxima", "em cima do lençol totalmente nus"
         ]
     },
     "brinquedos_acessorios": {
@@ -348,9 +348,9 @@ ORIGINAL_CHALLENGES_TIME = [
     "{mandante} deve chupar e massagear o mamilo de {alvo} de forma ininterrupta por 60 segundos. Se ela gemer alto antes do tempo acabar, você ganha 1 ponto!",
     "{mandante} deve usar a sola dos pés para massagear e provocar o membro de {alvo} por 60 segundos sem rir. Ele deve manter contato visual.",
     "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido dele por 45 segundos.",
-    "{mandante} deve ficar de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
+    "{mandante} deve fique de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
     "{mandante} deve acariciar lentamente a intimidade de {alvo} usando apenas a ponta das unhas por cima do tecido por 60 segundos. Não vale tirar a roupa!",
-    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e morderinhas sem parar por 45 segundos.",
+    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e mordidinhas sem parar por 45 segundos.",
     "{mandante} deve ficar por cima de {alvo} em conchinha e masturbá-la de forma firme por 60 segundos. Ela deve ditar o ritmo puxando os seus braços."
 ]
 
@@ -706,7 +706,6 @@ def handle_punishment():
     }
     update_all_clients()
 
-# 🌟 CORREÇÃO COMPLETA AQUI: Força a chamada da rota unificada de clients
 @socketio.on('request_cards_dataset')
 def handle_request_dataset():
     update_all_clients()
@@ -739,11 +738,12 @@ def handle_delete_custom(data):
                 SESSION_CARDS[fase][tipo][origin].remove(removed)
             handle_request_dataset()
         except IndexError: pass
-            
+
+# 🌟 RESET COMPLETO DE MEMÓRIA DA SALA AO TERMINAR:
 @socketio.on('end_game')
 def handle_end_game():
+    global game_state, SESSION_CARDS, SESSION_DICE, SESSION_NEVER, SESSION_CHALLENGES_TIME, SESSION_PUNISHMENTS
     if not game_state["game_started"]: return
-    game_state["game_over"] = True
     
     if game_state["play_mode"] == "single":
         p1_name = game_state["single_player_names"]["H"]
@@ -775,7 +775,22 @@ def handle_end_game():
         "duration": 0,
         "points": 0
     }
+    
+    # Notifica o resultado final antes de limpar
     update_all_clients()
+    
+    # 🏁 Limpa o estado global do servidor para liberar o Lobby totalmente limpo
+    game_state = {
+        "players": {}, "current_player": None, "target_player": None, "current_cards": {},
+        "game_started": False, "play_mode": "separated", "game_type": "cards", "dice_category": "all",
+        "single_player_names": {"H": "Homem", "M": "Mulher"}, "single_turn_gender": "H",
+        "scores": {}, "has_double_turn": False, "game_over": False, "rounds_played": {}, "last_chosen_by": ""
+    }
+    SESSION_CARDS = copy.deepcopy(ORIGINAL_CARDS)
+    SESSION_DICE = copy.deepcopy(ORIGINAL_DICE)
+    SESSION_NEVER = list(ORIGINAL_NEVER_CARDS)
+    SESSION_CHALLENGES_TIME = list(ORIGINAL_CHALLENGES_TIME)
+    SESSION_PUNISHMENTS = copy.deepcopy(ORIGINAL_PUNISHMENTS)
 
 @socketio.on('change_category')
 def handle_change_category():
