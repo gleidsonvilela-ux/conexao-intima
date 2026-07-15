@@ -103,6 +103,7 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
+        <!-- TELA 0: CRIAÇÃO OU SELEÇÃO DE SALA -->
         <div id="room-panel">
             <p style="color: #ccc; margin-bottom: 20px;">Escolha como deseja se conectar esta noite:</p>
             <button onclick="requestNewRoom()" style="background: linear-gradient(90deg, #9b00e8, #ff2a6d); font-weight: bold; padding: 16px;">➕ CRIAR NOVA SALA</button>
@@ -111,6 +112,7 @@
             <button onclick="confirmExistingRoom()" style="background: #222; border: 1px solid #ff2a6d; color: #ff2a6d; font-weight: bold;">➡️ ENTRAR EM SALA COMPARTILHADA</button>
         </div>
 
+        <!-- TELA 1: LOGIN E SELEÇÃO DE JOGOS -->
         <div id="login-screen" style="display: none;">
             <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
             
@@ -126,30 +128,35 @@
             <input type="text" id="username" placeholder="">
             <input type="text" id="partnername" placeholder="" style="display: none;">
 
+            <!-- ABA DE INDICAÇÃO DO QUE O OUTRO ESCOLHEU -->
             <div id="sync-warning" style="display: none;">Aguardando escolha do parceiro...</div>
 
-            <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
-            <select id="game-type" onchange="toggleGameSetup()">
-                <option value="cards">📄 Baralho de Cartas (Verdade/Desafio)</option>
-                <option value="dice">🎲 Dados Eróticos</option>
-                <option value="time">⏱️ Contra o Relógio (Resistência)</option>
-                <option value="never">🥂 Eu Nunca Picante (Bebidas)</option>
-            </select>
-
-            <div id="dice-category-setup" style="display: none;">
-                <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 10px 0 2px 0; text-transform: uppercase; font-weight: bold;">Categoria do Dado:</label>
-                <select id="dice-category">
-                    <option value="all">🔀 Misturar Todos (Aleatório)</option>
-                    <option value="acao_corpo">🎯 Ação & Corpo</option>
-                    <option value="posicao_local">📍 Posição & Local</option>
-                    <option value="brinquedos_acessorios">🧸 Brinquedos & Acessórios</option>
-                    <option value="clima_intensidade">⚠️ Clima & Restrições</option>
+            <!-- CENTRAL DE JOGOS (Fica oculta se for o convidado entrando na sala compartilhada) -->
+            <div id="game-selection-wrapper">
+                <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 15px 0 2px 0; text-transform: uppercase; font-weight: bold;">Selecione o Jogo da Noite:</label>
+                <select id="game-type" onchange="toggleGameSetup()">
+                    <option value="cards">📄 Baralho de Cartas (Verdade/Desafio)</option>
+                    <option value="dice">🎲 Dados Eróticos</option>
+                    <option value="time">⏱️ Contra o Relógio (Resistência)</option>
+                    <option value="never">🥂 Eu Nunca Picante (Bebidas)</option>
                 </select>
+
+                <div id="dice-category-setup" style="display: none;">
+                    <label style="font-size: 11px; color:#aaa; display:block; text-align:left; margin: 10px 0 2px 0; text-transform: uppercase; font-weight: bold;">Categoria do Dado:</label>
+                    <select id="dice-category">
+                        <option value="all">🔀 Misturar Todos (Aleatório)</option>
+                        <option value="acao_corpo">🎯 Ação & Corpo</option>
+                        <option value="posicao_local">📍 Posição & Local</option>
+                        <option value="brinquedos_acessorios">🧸 Brinquedos & Acessórios</option>
+                        <option value="clima_intensidade">⚠️ Clima & Restrições</option>
+                    </select>
+                </div>
             </div>
 
             <button onclick="showInstructions()" style="margin-top: 20px; background: linear-gradient(90deg, #ff2a6d, #9b00e8)">Avançar ➡️</button>
         </div>
 
+        <!-- TELA 2: INSTRUÇÕES DE PREPARAÇÃO -->
         <div id="instruction-screen" style="display: none;">
             <div class="instruction-box">
                 <h3>🎒 PREPARAÇÃO DO AMBIENTE</h3>
@@ -174,16 +181,19 @@
             <button onclick="joinGame()" style="background: linear-gradient(90deg, #27ae60, #2ecc71); font-weight: bold; font-size: 18px;">TUDO PRONTO, ENTRAR! 🚀</button>
         </div>
 
+        <!-- TELA DE LOBBY -->
         <div id="lobby-screen" style="display: none;">
             <p style="color: #ffb7b2;">Aguardando prontidão do casal:</p>
             <div class="status-box" id="lobby-status-container"></div>
-            <button id="ready-btn" onclick="setReady()" style="background: linear-gradient(90deg, #27ae60, #2ecc71)">Estou Pronto ✓</button>
+            <button id="ready-btn" onclick="setReady()">Estou Pronto ✓</button>
         </div>
 
+        <!-- TELA DO JOGO PRINCIPAL -->
         <div id="game-screen" style="display: none;">
             <div class="score-indicator" id="live-score-board">📊 Carregando placar...</div>
             <div class="turn-indicator" id="turn-text">Carregando...</div>
 
+            <!-- PAINEL DE SELEÇÃO -->
             <div id="category-selection-screen" style="display: none;">
                 <p id="action-instruction" style="color: #ccc; font-size: 15px;"></p>
                 
@@ -236,6 +246,7 @@
                 <button class="btn-abort" id="end-game-btn" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
             </div>
 
+            <!-- TELA DO EDITOR REAL -->
             <div id="card-editor-screen" class="editor-container" style="display: none;">
                 <div class="editor-header">
                     <h4 class="editor-title">🛠️ Editor de Baralho</h4>
@@ -271,6 +282,7 @@
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;"></div>
             </div>
 
+            <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
             <div id="card-view-screen" style="display: none;">
                 <div class="card-box" id="card-display">
                     <div class="card-type" id="card-title">DESAFIO</div>
@@ -300,13 +312,12 @@
             reconnectionDelay: 1000
         });
 
-        let myName = "", selectedGender = "", selectedMode = "separated", activeRoomId = ""; 
+        let myName = "", selectedGender = "", selectedMode = "separated", activeRoomId = "", isRoomCreator = false; 
         let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
 
-        // RECUPERAÇÃO DA SESSÃO POR MINIMIZAÇÃO
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag && activeRoomId !== "") {
                 let partnerName = document.getElementById('partnername').value.trim();
@@ -324,8 +335,8 @@
             socket.emit('request_cards_dataset', { room_id: activeRoomId });
         }, 2000);
 
-        // 🔥 FUNÇÕES DE CONTROLE DE SALA POR ID:
         function requestNewRoom() {
+            isRoomCreator = true;
             socket.emit('create_room');
         }
 
@@ -333,6 +344,7 @@
             activeRoomId = data.room_id;
             document.getElementById('room-panel').style.display = 'none';
             document.getElementById('login-screen').style.display = 'block';
+            document.getElementById('game-selection-wrapper').style.display = 'block'; // Criador escolhe o jogo
             document.getElementById('room-badge-display').innerText = `SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`;
         });
 
@@ -340,10 +352,23 @@
             const code = document.getElementById('input-room-code').value.trim().toUpperCase();
             if(code.length !== 4) { alert("O código de sala deve ter exatamente 4 dígitos!"); return; }
             activeRoomId = code;
-            document.getElementById('room-panel').style.display = 'none';
-            document.getElementById('login-screen').style.display = 'block';
-            document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
+            isRoomCreator = false;
+            
+            // 🔥 Valida no servidor se a sala existe e esconde a seleção de jogos se for convidado
+            socket.emit('check_room_status', { room_id: activeRoomId });
         }
+
+        socket.on('room_status_checked', (data) => {
+            if(data.valid) {
+                document.getElementById('room-panel').style.display = 'none';
+                document.getElementById('login-screen').style.display = 'block';
+                document.getElementById('game-selection-wrapper').style.display = 'none'; // Convidado herda e não escolhe
+                document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
+            } else {
+                alert("Essa sala não existe ou já foi finalizada pelo parceiro!");
+                activeRoomId = "";
+            }
+        });
 
         function setMode(mode) {
             selectedMode = mode;
@@ -373,7 +398,7 @@
             myName = uField && uField.value ? uField.value.trim() : "";
             
             if (!myName) { alert("Por favor, digite o seu nome!"); return; }
-            if (!selectedGender) { alert("Por favor, selecione se você é Homem ou Mulher nos botões acima!"); return; }
+            if (!selectedGender) { alert("Por favor, selecione nos botões acima se você é Homem ou Mulher!"); return; }
             
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('instruction-screen').style.display = 'block';
