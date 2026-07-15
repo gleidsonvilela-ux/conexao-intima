@@ -103,7 +103,17 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
-        <div id="login-screen">
+        <div id="room-panel">
+            <p style="color: #ccc; margin-bottom: 20px;">Escolha como deseja se conectar esta noite:</p>
+            <button onclick="requestNewRoom()" style="background: linear-gradient(90deg, #9b00e8, #ff2a6d); font-weight: bold; padding: 16px;">➕ CRIAR NOVA SALA</button>
+            <div style="margin: 20px 0; color: #555; font-weight: bold;">OU</div>
+            <input type="text" id="input-room-code" placeholder="DIGITE O CÓDIGO DA SALA (EX: ABCD)" maxlength="4" style="text-transform: uppercase; text-align: center; font-weight: bold; border-style: dashed;">
+            <button onclick="confirmExistingRoom()" style="background: #222; border: 1px solid #ff2a6d; color: #ff2a6d; font-weight: bold;">➡️ ENTRAR EM SALA COMPARTILHADA</button>
+        </div>
+
+        <div id="login-screen" style="display: none;">
+            <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
+            
             <div class="mode-selector">
                 <button type="button" class="selector-btn active" id="mode-separated" onclick="setMode('separated')">📱 2 Celulares</button>
                 <button type="button" class="selector-btn" id="mode-single" onclick="setMode('single')">📺 1 Celular Só</button>
@@ -255,7 +265,6 @@
                     <label style="font-size:11px; color:#bbb;">Quem deve executar esse desafio/responder?</label>
                     <select id="new-card-executor" style="padding: 10px; margin: 5px 0 10px 0;"></select>
                     <textarea id="new-card-text" placeholder=""></textarea>
-                    <textarea id="new-card-text" placeholder=""></textarea>
                     <button onclick="addNewCardToArray()" style="background:linear-gradient(90deg, #9b00e8, #ff2a6d); margin-top:5px; padding:10px;">Salvar Carta</button>
                 </div>
                 <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Visíveis:</div>
@@ -291,28 +300,50 @@
             reconnectionDelay: 1000
         });
 
-        let myName = "", selectedGender = "", selectedMode = "separated"; 
+        let myName = "", selectedGender = "", selectedMode = "separated", activeRoomId = ""; 
         let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
 
+        // RECUPERAÇÃO DA SESSÃO POR MINIMIZAÇÃO
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag) {
+            if (document.visibilityState === 'visible' && myName !== "" && !localGameOverFlag && activeRoomId !== "") {
                 let partnerName = document.getElementById('partnername').value.trim();
                 let gameType = document.getElementById('game-type').value;
                 let diceCategory = document.getElementById('dice-category').value;
                 socket.emit('join_game', { 
-                    name: myName, gender: selectedGender, mode: selectedMode, 
+                    room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, 
                     partner_name: partnerName, game_type: gameType, dice_category: diceCategory
                 });
             }
         });
 
         setInterval(() => {
-            if(document.getElementById('login-screen').style.display !== 'none' || localGameOverFlag) return;
-            socket.emit('request_cards_dataset');
-        }, 2000); // Frequência ajustada para atualizar o lobby de forma instantânea
+            if(document.getElementById('login-screen').style.display === 'none' || localGameOverFlag || activeRoomId === "") return;
+            socket.emit('request_cards_dataset', { room_id: activeRoomId });
+        }, 2000);
+
+        // 🔥 FUNÇÕES DE CONTROLE DE SALA POR ID:
+        function requestNewRoom() {
+            socket.emit('create_room');
+        }
+
+        socket.on('room_created', (data) => {
+            activeRoomId = data.room_id;
+            document.getElementById('room-panel').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            document.getElementById('room-badge-display').innerText = `SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`;
+        });
+
+        function confirmExistingRoom() {
+            const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if(code.length !== 4) { alert("O código de sala deve ter exatamente 4 dígitos!"); return; }
+            activeRoomId = code;
+            document.getElementById('room-panel').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            document.getElementById('room-badge-display').innerText = `SALA CONECTADA: ${activeRoomId} ✓`;
+        }
 
         function setMode(mode) {
             selectedMode = mode;
@@ -342,7 +373,7 @@
             myName = uField && uField.value ? uField.value.trim() : "";
             
             if (!myName) { alert("Por favor, digite o seu nome!"); return; }
-            if (!selectedGender) { alert("Por favor, selecione nos botões acima se você é Homem ou Mulher!"); return; }
+            if (!selectedGender) { alert("Por favor, selecione se você é Homem ou Mulher nos botões acima!"); return; }
             
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('instruction-screen').style.display = 'block';
@@ -358,19 +389,25 @@
             localGameOverFlag = false; 
             
             socket.emit('join_game', { 
-                name: myName, gender: selectedGender, mode: selectedMode, 
+                room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, 
                 partner_name: partnerName, game_type: gameType, dice_category: diceCategory
             });
         }
 
-        function setReady() { socket.emit('player_ready'); }
-        function draw(fase, tipo) { socket.emit('draw_card', { fase: fase, type: tipo }); }
-        function rollDice() { socket.emit('roll_dice'); }
-        function drawTime() { socket.emit('draw_time_challenge'); }
-        function drawNever() { socket.emit('draw_never_question'); }
-        function triggerPunishment() { socket.emit('trigger_punishment'); }
-        function finishTurn(executed) { socket.emit('next_turn', { executed: executed }); }
-        function endGame() { if(confirm("Deseja ver o resultado do jogo?")) { localGameOverFlag = true; socket.emit('end_game'); } }
+        function setReady() { socket.emit('player_ready', { room_id: activeRoomId }); }
+        function draw(fase, tipo) { socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); }
+        function rollDice() { socket.emit('roll_dice', { room_id: activeRoomId }); }
+        function drawTime() { socket.emit('draw_time_challenge', { room_id: activeRoomId }); }
+        function drawNever() { socket.emit('draw_never_question', { room_id: activeRoomId }); }
+        function triggerPunishment() { socket.emit('trigger_punishment', { room_id: activeRoomId }); }
+        function finishTurn(executed) { socket.emit('next_turn', { room_id: activeRoomId, executed: executed }); }
+        
+        function endGame() { 
+            if(confirm("Deseja ver o resultado e apagar os dados desta sala?")) { 
+                localGameOverFlag = true; 
+                socket.emit('end_game', { room_id: activeRoomId }); 
+            } 
+        }
 
         function openCardEditor() {
             document.getElementById('category-selection-screen').style.display = 'none';
@@ -387,7 +424,7 @@
                     dropdown.innerHTML = `<option value="H">O Homem executa</option><option value="A">Ambos podem executar</option>`;
                 }
             }
-            socket.emit('request_cards_dataset'); 
+            socket.emit('request_cards_dataset', { room_id: activeRoomId }); 
         }
 
         function changeSingleEditorView(gender) {
@@ -460,18 +497,18 @@
             let phase = document.getElementById('editor-phase').value;
             let type = document.getElementById('editor-type').value;
             let exec = document.getElementById('new-card-executor').value; 
-            socket.emit('add_custom_card', { phase: phase, type: type, executor: exec, text: txt });
+            socket.emit('add_custom_card', { room_id: activeRoomId, phase: phase, type: type, executor: exec, text: txt });
             document.getElementById('new-card-text').value = "";
         }
 
         function deleteCardFromServer(phase, type, origin, index) {
             if(confirm("Tem certeza que deseja apagar?")) {
-                socket.emit('delete_custom_card', { phase: phase, type: type, origin: origin, index: index });
+                socket.emit('delete_custom_card', { room_id: activeRoomId, phase: phase, type: type, origin: origin, index: index });
             }
         }
 
         function startCountdownFromServer() {
-            if (currentCardDuration > 0) socket.emit('start_synced_timer', { duration: currentCardDuration });
+            if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
 
         socket.on('start_roulette_animation', function(data) {
@@ -515,7 +552,6 @@
                 localGameOverFlag = true;
             }
 
-            // 🌟 LOGICA ATUALIZADA DO LOBBY: Agora exibe em tempo real o que o parceiro escolheu antes da partida iniciar!
             const warningBox = document.getElementById('sync-warning');
             if (state.last_chosen_by && selectedMode === "separated" && !state.game_started) {
                 warningBox.innerText = state.last_chosen_by;
@@ -583,7 +619,7 @@
                     if (state.card.fase_key === 'punishment') {
                         layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
                     } else if (state.card.fase_key === 'game_over') {
-                        layout.innerHTML = `<button class="btn-success" style="background: linear-gradient(90deg, #2c3e50, #3498db);" onclick="window.location.reload()">🔄 Jogar Novamente</button>`;
+                        layout.innerHTML = `<button class="btn-success" style="background: linear-gradient(90deg, #2c3e50, #3498db);" onclick="window.location.reload()">🔄 Criar Sala / Jogar Novamente</button>`;
                     } else {
                         layout.innerHTML = `
                             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
@@ -639,7 +675,7 @@
                 }
             }
         }
-        socket.on('error', function(data) { alert(data.msg); });
+        socket.on('error', function(data) { alert(data.msg); window.location.reload(); });
     </script>
 </body>
 </html>
