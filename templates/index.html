@@ -93,7 +93,6 @@
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
-        /* 🌟 PAINEL FIXO NO TOPO DO JOGO INTEIRO */
         .room-sticky-badge {
             background: #1c0510; padding: 10px; border-radius: 8px; font-weight: bold; color: #ff2a6d; 
             border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 15px; box-shadow: 0 0 8px rgba(255,42,109,0.2);
@@ -111,7 +110,6 @@
     <div class="container">
         <h1 style="color: #ff2a6d; text-shadow: 0 0 10px rgba(255,42,109,0.4);">🔥 Conexão Íntima</h1>
         
-        <!-- 🌟 INDICADOR PERSISTENTE PARA TODAS AS TELAS -->
         <div class="room-sticky-badge" id="persistent-room-badge">CONECTANDO...</div>
 
         <!-- TELA 0: CRIAÇÃO OU SELEÇÃO DE SALA -->
@@ -125,6 +123,8 @@
 
         <!-- TELA 1: LOGIN E SELEÇÃO DE JOGOS -->
         <div id="login-screen" style="display: none;">
+            <div id="room-badge-display" style="background: #20040d; padding: 8px; border-radius: 6px; font-weight: bold; color: #ff2a6d; border: 1px solid #ff2a6d; font-size: 14px; margin-bottom: 10px;"></div>
+            
             <div id="sync-warning" style="display: none;"></div>
 
             <div class="mode-selector">
@@ -304,7 +304,8 @@
                 </div>
                 <div id="finish-turn-controls" style="margin-top: 20px;">
                     <div id="control-buttons-layout">
-                        <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
+                        <!-- Botões ganharam parâmetro dinâmico de segurança contendo o gênero -->
+                        <button class="btn-success" id="btn-exec" onclick="finishTurnWithGender(true)">Cumprido ✓</button>
                         <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
                     </div>
                 </div>
@@ -327,6 +328,7 @@
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
+        let serverActiveGenderToken = "H"; // 🌟 Rastreia qual gênero está ativo de fábrica
 
         window.addEventListener('DOMContentLoaded', () => {
             setMode('separated'); 
@@ -359,8 +361,6 @@
             document.getElementById('room-panel').style.display = 'none';
             document.getElementById('login-screen').style.display = 'block';
             document.getElementById('game-selection-wrapper').style.display = 'block'; 
-            
-            // 🔥 Imprime no topo fixo de fabricação
             showStickyBadge(`SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`);
             setMode('separated'); 
         });
@@ -378,8 +378,6 @@
                 document.getElementById('room-panel').style.display = 'none';
                 document.getElementById('login-screen').style.display = 'block';
                 document.getElementById('game-selection-wrapper').style.display = 'none'; 
-                
-                // 🔥 Imprime no topo fixo do convidado
                 showStickyBadge(`SALA CONECTADA: ${activeRoomId} ✓`);
                 
                 const nomesAmigaveis = { "cards": "Baralho de Cartas", "dice": "Dados Eróticos", "time": "Contra o Relógio", "never": "Eu Nunca" };
@@ -420,7 +418,6 @@
 
         function setMode(mode) {
             selectedMode = mode;
-            
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
@@ -506,8 +503,13 @@
         function drawTime() { socket.emit('draw_time_challenge', { room_id: activeRoomId }); }
         function drawNever() { socket.emit('draw_never_question', { room_id: activeRoomId }); }
         function triggerPunishment() { socket.emit('trigger_punishment', { room_id: activeRoomId }); }
-        function finishTurn(executed) { socket.emit('next_turn', { room_id: activeRoomId, executed: executed }); }
         
+        // 🌟 CORREÇÃO CENTRAL DO BOTÃO VERDE: Envia o token de gênero correto para processar no Python
+        function finishTurnWithGender(executed) { 
+            let targetGender = (selectedMode === "single") ? serverActiveGenderToken : selectedGender;
+            socket.emit('next_turn', { room_id: activeRoomId, executed: executed, my_gender: targetGender }); 
+        }
+
         function endGame() { 
             if(confirm("Deseja ver o resultado e apagar os dados desta sala?")) { 
                 localGameOverFlag = true; 
@@ -597,6 +599,22 @@
             `;
         }
 
+        function addNewCardToArray() {
+            let txt = document.getElementById('new-card-text').value.trim();
+            if(!txt) { alert("Escreva o texto!"); return; }
+            let phase = document.getElementById('editor-phase').value;
+            let type = document.getElementById('editor-type').value;
+            let exec = document.getElementById('new-card-executor').value; 
+            socket.emit('add_custom_card', { room_id: activeRoomId, phase: phase, type: type, executor: exec, text: txt });
+            document.getElementById('new-card-text').value = "";
+        }
+
+        function deleteCardFromServer(phase, type, origin, index) {
+            if(confirm("Tem certeza que deseja apagar?")) {
+                socket.emit('delete_custom_card', { room_id: activeRoomId, phase: phase, type: type, origin: origin, index: index });
+            }
+        }
+
         function startCountdownFromServer() {
             if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
@@ -642,7 +660,6 @@
                 localGameOverFlag = true;
             }
 
-            // 🔥 Sincroniza dinamicamente o letreiro superior com o código persistente da sala ativa
             if (state.room_id) {
                 activeRoomId = state.room_id;
                 if(state.mode === 'separated') {
@@ -660,14 +677,14 @@
 
             if (state.game_started) {
                 document.getElementById('room-panel').style.display = 'none';
-                document.getElementById('login-screen').style.display = 'none';
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
                 let rounds = state.rounds_played;
                 
-                // 🌟 Puxa o gênero ativo mapeado de forma isolada e síncrona pelo servidor
+                // 🌟 SINCRONIZAÇÃO TOTAL DO PROGRESSO INDEPENDENTE DA CONEXÃO
                 let activeGender = state.active_gender || "H";
+                serverActiveGenderToken = state.turn_gender || state.active_gender || "H"; // Alinha o gênero do turno atual
                 
                 let f1 = 0, f2 = 0;
                 if(rounds && rounds[activeGender]){
@@ -713,13 +730,13 @@
 
                     let layout = document.getElementById('control-buttons-layout');
                     if (state.card.fase_key === 'punishment') {
-                        layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurn(false)">Castigo Pago ✓</button>`;
+                        layout.innerHTML = `<button class="btn-danger" style="background: linear-gradient(90deg, #d35400, #e67e22);" onclick="finishTurnWithGender(false)">Castigo Pago ✓</button>`;
                     } else if (state.card.fase_key === 'game_over') {
                         layout.innerHTML = `<button class="btn-success" style="background: linear-gradient(90deg, #2c3e50, #3498db);" onclick="window.location.reload()">🔄 Criar Sala / Jogar Novamente</button>`;
                     } else {
                         layout.innerHTML = `
                             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                                <button class="btn-success" id="btn-exec" onclick="finishTurn(true)">Cumprido ✓</button>
+                                <button class="btn-success" id="btn-exec" onclick="finishTurnWithGender(true)">Cumprido ✓</button>
                                 <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
                             </div>
                         `;
