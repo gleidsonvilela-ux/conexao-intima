@@ -304,7 +304,6 @@
                 </div>
                 <div id="finish-turn-controls" style="margin-top: 20px;">
                     <div id="control-buttons-layout">
-                        <!-- Botões ganharam parâmetro dinâmico de segurança contendo o gênero -->
                         <button class="btn-success" id="btn-exec" onclick="finishTurnWithGender(true)">Cumprido ✓</button>
                         <button class="btn-danger" id="btn-noexec" onclick="triggerPunishment()">Pular Rodada (Castigo 🛑)</button>
                     </div>
@@ -328,7 +327,7 @@
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
-        let serverActiveGenderToken = "H"; // 🌟 Rastreia qual gênero está ativo de fábrica
+        let serverActiveGenderToken = "H";
 
         window.addEventListener('DOMContentLoaded', () => {
             setMode('separated'); 
@@ -361,6 +360,11 @@
             document.getElementById('room-panel').style.display = 'none';
             document.getElementById('login-screen').style.display = 'block';
             document.getElementById('game-selection-wrapper').style.display = 'block'; 
+            
+            // Reativa os botões para o criador da sala
+            document.getElementById('mode-single').disabled = false;
+            document.getElementById('mode-separated').classList.add('active');
+            
             showStickyBadge(`SALA GERADA: ${activeRoomId} 🗝️ (PASSE AO PAR)`);
             setMode('separated'); 
         });
@@ -380,6 +384,12 @@
                 document.getElementById('game-selection-wrapper').style.display = 'none'; 
                 showStickyBadge(`SALA CONECTADA: ${activeRoomId} ✓`);
                 
+                // 🌟 TRAVA EXTRA PARA O CONVIDADO: Força o modo de 2 celulares e bloqueia o botão de 1 celular
+                const btnSingle = document.getElementById('mode-single');
+                if(btnSingle) btnSingle.disabled = true; // Trava o botão desabilitado
+                
+                setMode('separated'); 
+                
                 const nomesAmigaveis = { "cards": "Baralho de Cartas", "dice": "Dados Eróticos", "time": "Contra o Relógio", "never": "Eu Nunca" };
                 const jogoNome = nomesAmigaveis[data.game_type] || data.game_type;
                 
@@ -395,8 +405,6 @@
                     setGender('H'); 
                     document.getElementById('btn-M').style.setProperty('display', 'none', 'important');
                 }
-                
-                setMode('separated'); 
             } else {
                 alert("Essa sala não existe ou já foi finalizada!");
                 activeRoomId = "";
@@ -418,6 +426,7 @@
 
         function setMode(mode) {
             selectedMode = mode;
+            
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
@@ -504,7 +513,6 @@
         function drawNever() { socket.emit('draw_never_question', { room_id: activeRoomId }); }
         function triggerPunishment() { socket.emit('trigger_punishment', { room_id: activeRoomId }); }
         
-        // 🌟 CORREÇÃO CENTRAL DO BOTÃO VERDE: Envia o token de gênero correto para processar no Python
         function finishTurnWithGender(executed) { 
             let targetGender = (selectedMode === "single") ? serverActiveGenderToken : selectedGender;
             socket.emit('next_turn', { room_id: activeRoomId, executed: executed, my_gender: targetGender }); 
@@ -599,22 +607,6 @@
             `;
         }
 
-        function addNewCardToArray() {
-            let txt = document.getElementById('new-card-text').value.trim();
-            if(!txt) { alert("Escreva o texto!"); return; }
-            let phase = document.getElementById('editor-phase').value;
-            let type = document.getElementById('editor-type').value;
-            let exec = document.getElementById('new-card-executor').value; 
-            socket.emit('add_custom_card', { room_id: activeRoomId, phase: phase, type: type, executor: exec, text: txt });
-            document.getElementById('new-card-text').value = "";
-        }
-
-        function deleteCardFromServer(phase, type, origin, index) {
-            if(confirm("Tem certeza que deseja apagar?")) {
-                socket.emit('delete_custom_card', { room_id: activeRoomId, phase: phase, type: type, origin: origin, index: index });
-            }
-        }
-
         function startCountdownFromServer() {
             if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
@@ -649,6 +641,9 @@
         });
 
         socket.on('game_update', function(state) {
+            if (state && state.mode === 'single' && activeRoomId === "") {
+                activeRoomId = `SINGLE_${socket.id.substring(0, 6).toUpperCase()}`;
+            }
             if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
         });
@@ -677,14 +672,14 @@
 
             if (state.game_started) {
                 document.getElementById('room-panel').style.display = 'none';
+                document.getElementById('login-screen').style.display = 'none';
                 document.getElementById('lobby-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
 
                 let rounds = state.rounds_played;
                 
-                // 🌟 SINCRONIZAÇÃO TOTAL DO PROGRESSO INDEPENDENTE DA CONEXÃO
                 let activeGender = state.active_gender || "H";
-                serverActiveGenderToken = state.turn_gender || state.active_gender || "H"; // Alinha o gênero do turno atual
+                serverActiveGenderToken = state.turn_gender || state.active_gender || "H"; 
                 
                 let f1 = 0, f2 = 0;
                 if(rounds && rounds[activeGender]){
