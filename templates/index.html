@@ -313,17 +313,26 @@
     </div>
 
     <script>
-        // 🎵 SINTETIZADOR NATIVO DE ÁUDIO POR CÓDIGO (WEB AUDIO API)
+        // 🎵 SINTETIZADOR NATIVO DE ÁUDIO CORRIGIDO (WEB AUDIO API)
         let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Ativa o contexto de áudio em qualquer toque no celular
+        window.addEventListener('click', initAudio, { once: true });
+        window.addEventListener('touchstart', initAudio, { once: true });
 
         function playSynthSound(type) {
             try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
+                initAudio();
+                if (!audioCtx) return;
 
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
@@ -333,14 +342,14 @@
                 const now = audioCtx.currentTime;
 
                 if (type === 'carta') {
-                    // 🎴 Som rápido de deslize de carta (swoosh)
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(320, now);
-                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
-                    gain.gain.setValueAtTime(0.25, now);
-                    gain.gain.linearRampToValueAtTime(0.01, now + 0.12);
+                    // 🎴 Efeito de deslize/sacar carta (swoosh de frequência de 400Hz subindo para 900Hz)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(900, now + 0.15);
+                    gain.gain.setValueAtTime(0.35, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
                     osc.start(now);
-                    osc.stop(now + 0.12);
+                    osc.stop(now + 0.15);
 
                 } else if (type === 'roleta') {
                     // 🎰 Tique-taque rápido de catraca/roleta girando
@@ -352,7 +361,7 @@
                     osc.stop(now + 0.04);
 
                 } else if (type === 'sucesso') {
-                    // 🏆 Vinheta acentuada de vitória/cumprido
+                    // 🏆 Vinheta alegre de vitória/cumprido
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(523.25, now);       // Dó
                     osc.frequency.setValueAtTime(659.25, now + 0.08); // Mi
@@ -363,16 +372,16 @@
                     osc.stop(now + 0.4);
 
                 } else if (type === 'timerBeep') {
-                    // ⏱️ Beep agudo de cronômetro
+                    // ⏱️ Beep marcante de cronômetro
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(880, now);
-                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.setValueAtTime(0.2, now);
                     gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
                     osc.start(now);
                     osc.stop(now + 0.08);
                 }
             } catch (e) {
-                console.log("Áudio aguardando interação inicial do usuário.");
+                console.log("Aguardando interação inicial para som.");
             }
         }
 
@@ -576,7 +585,7 @@
         }
 
         function draw(fase, tipo) { 
-            playSynthSound('carta');
+            playSynthSound('carta'); // 🎵 Toca o som de carta ajustado
             socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); 
         }
 
@@ -701,7 +710,6 @@
             if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
 
-        // 🎰 ANIMAÇÃO DA ROLETA COM EFEITO DE TIQUE-TAQUE SINTÉTICO
         socket.on('start_roulette_animation', function(data) {
             isAnimating = true; pendingState = null;
             document.getElementById('roulette-title').innerText = data.is_double ? "🚀 TURNO DUPLO!" : "GIRANDO A GARRAFA...";
@@ -709,7 +717,6 @@
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-view-screen').style.display = 'none';
 
-            // Toca o som de roleta ritmado a cada 120ms enquanto a garrafa gira
             let rouletteInterval = setInterval(() => {
                 playSynthSound('roleta');
             }, 120);
@@ -723,7 +730,7 @@
             }, 2500);
         });
 
-        // ⏱️ CRONÔMETRO COM BEEP SONORO A CADA SEGUNDO
+        // ⏱️ CRONÔMETRO COM BEEP SONORO APENAS NOS ÚLTIMOS 10 SEGUNDOS
         socket.on('trigger_visual_timer', function(data) {
             clearInterval(countdownInterval);
             document.getElementById('trigger-timer-btn').style.display = 'none';
@@ -738,7 +745,12 @@
                     display.innerText = "FIM DA RODADA! 🔥"; 
                     return; 
                 }
-                playSynthSound('timerBeep'); // 🎵 Beep sonoro a cada segundo
+                
+                // 🌟 Toca o beep apenas quando faltar 10 segundos ou menos
+                if (timeLeft <= 10) {
+                    playSynthSound('timerBeep');
+                }
+                
                 timeLeft--;
                 let mins = Math.floor(timeLeft / 60); let secs = timeLeft % 60;
                 display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
