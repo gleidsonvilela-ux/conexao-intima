@@ -313,75 +313,91 @@
     </div>
 
     <script>
-        // 🎵 SINTETIZADOR NATIVO DE ÁUDIO CORRIGIDO (WEB AUDIO API)
-        let audioCtx = null;
+        // 🎵 MOTOR SINTÉTICO DE EFEITOS SONOROS REALISTAS (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
+        function playSFX(type) {
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume();
             }
-        }
 
-        // Ativa o contexto de áudio em qualquer toque no celular
-        window.addEventListener('click', initAudio, { once: true });
-        window.addEventListener('touchstart', initAudio, { once: true });
+            const now = audioCtx.currentTime;
 
-        function playSynthSound(type) {
-            try {
-                initAudio();
-                if (!audioCtx) return;
+            if (type === 'carta') {
+                // 🃏 SIMULAÇÃO DE BARALHO REAL: Ruído de papel + 5 estalos rápidos ("trrrrr")
+                const bufferSize = audioCtx.sampleRate * 0.2;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
 
-                const osc = audioCtx.createOscillator();
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 2500; // Frequência do friccionar do papel
+                filter.Q.value = 1.5;
+
                 const gain = audioCtx.createGain();
-                osc.connect(gain);
+                gain.gain.setValueAtTime(0.01, now);
+                
+                // 5 micro-fricções em alta velocidade para simular as cartas passando na mão
+                for (let i = 0; i < 5; i++) {
+                    let t = now + (i * 0.035);
+                    gain.gain.setValueAtTime(0.25, t);
+                    gain.gain.exponentialRampToValueAtTime(0.02, t + 0.03);
+                }
+
+                noise.connect(filter);
+                filter.connect(gain);
                 gain.connect(audioCtx.destination);
 
-                const now = audioCtx.currentTime;
+                noise.start(now);
+                noise.stop(now + 0.2);
 
-                if (type === 'carta') {
-                    // 🎴 Efeito de deslize/sacar carta (swoosh de frequência de 400Hz subindo para 900Hz)
+            } else if (type === 'roleta') {
+                // 🎰 Giro de catraca / garrafa
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(500, now);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+
+            } else if (type === 'sucesso') {
+                // 🏆 Acorde brilhante de vitória ao cumprir o desafio
+                const notes = [523.25, 659.25, 783.99]; // Dó, Mi, Sol
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(400, now);
-                    osc.frequency.exponentialRampToValueAtTime(900, now + 0.15);
-                    gain.gain.setValueAtTime(0.35, now);
-                    gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
-                    osc.start(now);
-                    osc.stop(now + 0.15);
+                    osc.frequency.setValueAtTime(freq, now + (idx * 0.08));
+                    gain.gain.setValueAtTime(0.15, now + (idx * 0.08));
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + (idx * 0.08) + 0.4);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + (idx * 0.08));
+                    osc.stop(now + (idx * 0.08) + 0.4);
+                });
 
-                } else if (type === 'roleta') {
-                    // 🎰 Tique-taque rápido de catraca/roleta girando
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(550, now);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.linearRampToValueAtTime(0.01, now + 0.04);
-                    osc.start(now);
-                    osc.stop(now + 0.04);
-
-                } else if (type === 'sucesso') {
-                    // 🏆 Vinheta alegre de vitória/cumprido
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(523.25, now);       // Dó
-                    osc.frequency.setValueAtTime(659.25, now + 0.08); // Mi
-                    osc.frequency.setValueAtTime(783.99, now + 0.16); // Sol
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-                    osc.start(now);
-                    osc.stop(now + 0.4);
-
-                } else if (type === 'timerBeep') {
-                    // ⏱️ Beep marcante de cronômetro
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(880, now);
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
-                    osc.start(now);
-                    osc.stop(now + 0.08);
-                }
-            } catch (e) {
-                console.log("Aguardando interação inicial para som.");
+            } else if (type === 'timerBeep') {
+                // ⏱️ Beep de aviso do cronômetro
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.1);
             }
         }
 
@@ -423,7 +439,6 @@
         }, 2000);
 
         function requestNewRoom() {
-            playSynthSound('carta');
             isRoomCreator = true;
             socket.emit('create_room');
         }
@@ -442,7 +457,6 @@
         });
 
         function confirmExistingRoom() {
-            playSynthSound('carta');
             const code = document.getElementById('input-room-code').value.trim().toUpperCase();
             if(code.length !== 4) { alert("O código de sala deve ter exatamente 4 dígitos!"); return; }
             activeRoomId = code;
@@ -458,7 +472,7 @@
                 showStickyBadge(`SALA CONECTADA: ${activeRoomId} ✓`);
                 
                 const btnSingle = document.getElementById('mode-single');
-                if(btnSingle) btnSingle.disabled = true; 
+                if(btnSingle) btnSingle.disabled = true;
                 
                 setMode('separated'); 
                 
@@ -498,6 +512,7 @@
 
         function setMode(mode) {
             selectedMode = mode;
+            
             document.getElementById('mode-separated').classList.remove('active');
             document.getElementById('mode-single').classList.remove('active');
             document.getElementById(`mode-${mode}`).classList.add('active');
@@ -546,7 +561,6 @@
         }
 
         function showInstructions() {
-            playSynthSound('carta');
             const userInp = document.getElementById('username');
             const partInp = document.getElementById('partnername');
             myName = userInp && userInp.value ? userInp.value.trim() : "";
@@ -564,7 +578,6 @@
         }
 
         function joinGame() {
-            playSynthSound('sucesso');
             const partInp = document.getElementById('partnername');
             let partnerName = partInp && partInp.value ? partInp.value.trim() : "";
             let gameType = document.getElementById('game-type').value;
@@ -579,39 +592,32 @@
             });
         }
 
-        function setReady() { 
-            playSynthSound('sucesso');
-            socket.emit('player_ready', { room_id: activeRoomId }); 
-        }
-
+        function setReady() { socket.emit('player_ready', { room_id: activeRoomId }); }
+        
+        // 🎵 DISPARO DO EFEITO DE CARTA / BARALHO PASSANDO
         function draw(fase, tipo) { 
-            playSynthSound('carta'); // 🎵 Toca o som de carta ajustado
+            playSFX('carta'); 
             socket.emit('draw_card', { room_id: activeRoomId, fase: fase, type: tipo }); 
         }
-
         function rollDice() { 
-            playSynthSound('carta');
+            playSFX('roleta'); 
             socket.emit('roll_dice', { room_id: activeRoomId }); 
         }
-
         function drawTime() { 
-            playSynthSound('carta');
+            playSFX('carta'); 
             socket.emit('draw_time_challenge', { room_id: activeRoomId }); 
         }
-
         function drawNever() { 
-            playSynthSound('carta');
+            playSFX('carta'); 
             socket.emit('draw_never_question', { room_id: activeRoomId }); 
         }
-
         function triggerPunishment() { 
-            playSynthSound('carta');
             socket.emit('trigger_punishment', { room_id: activeRoomId }); 
         }
         
+        // 🎵 DISPARO DO EFEITO DE SUCESSO
         function finishTurnWithGender(executed) { 
-            if(executed) playSynthSound('sucesso');
-            else playSynthSound('carta');
+            if (executed) playSFX('sucesso');
             let targetGender = (selectedMode === "single") ? serverActiveGenderToken : selectedGender;
             socket.emit('next_turn', { room_id: activeRoomId, executed: executed, my_gender: targetGender }); 
         }
@@ -624,7 +630,6 @@
         }
 
         function openCardEditor() {
-            playSynthSound('carta');
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-editor-screen').style.display = 'block';
             let dropdown = document.getElementById('new-card-executor');
@@ -710,27 +715,22 @@
             if (currentCardDuration > 0) socket.emit('start_synced_timer', { room_id: activeRoomId, duration: currentCardDuration });
         }
 
+        // 🎵 DISPARO DE EFEITO DE ROLETA AO SORTEAR COMANDANTE
         socket.on('start_roulette_animation', function(data) {
+            playSFX('roleta');
             isAnimating = true; pendingState = null;
             document.getElementById('roulette-title').innerText = data.is_double ? "🚀 TURNO DUPLO!" : "GIRANDO A GARRAFA...";
             document.getElementById('roulette-overlay').style.display = 'flex';
             document.getElementById('category-selection-screen').style.display = 'none';
             document.getElementById('card-view-screen').style.display = 'none';
 
-            let rouletteInterval = setInterval(() => {
-                playSynthSound('roleta');
-            }, 120);
-
             setTimeout(() => {
-                clearInterval(rouletteInterval);
-                playSynthSound('sucesso');
                 document.getElementById('roulette-overlay').style.display = 'none';
                 isAnimating = false;
                 if (pendingState) { renderGameState(pendingState); pendingState = null; }
             }, 2500);
         });
 
-        // ⏱️ CRONÔMETRO COM BEEP SONORO APENAS NOS ÚLTIMOS 10 SEGUNDOS
         socket.on('trigger_visual_timer', function(data) {
             clearInterval(countdownInterval);
             document.getElementById('trigger-timer-btn').style.display = 'none';
@@ -741,17 +741,13 @@
             countdownInterval = setInterval(() => {
                 if (timeLeft <= 0) { 
                     clearInterval(countdownInterval); 
-                    playSynthSound('sucesso');
                     display.innerText = "FIM DA RODADA! 🔥"; 
                     return; 
                 }
-                
-                // 🌟 Toca o beep apenas quando faltar 10 segundos ou menos
-                if (timeLeft <= 10) {
-                    playSynthSound('timerBeep');
-                }
-                
                 timeLeft--;
+                if (timeLeft <= 3 && timeLeft > 0) {
+                    playSFX('timerBeep'); // Beep nos últimos segundos
+                }
                 let mins = Math.floor(timeLeft / 60); let secs = timeLeft % 60;
                 display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
             }, 1000);
