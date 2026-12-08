@@ -1,3 +1,6 @@
+
+app.py
+100%
 import eventlet
 eventlet.monkey_patch()
 
@@ -29,7 +32,6 @@ ORIGINAL_CARDS = {
                 "Diga para {alvo} o que você prefere: ver ela totalmente nua ou de salto alto e calcinha fio-dental com fenda?",
                 "Se você pudesse escolher apenas um lugar do corpo de {alvo} para beijar o resto da noite, qual seria?",
                 "Qual é a primeira coisa que você repara no visual de {alvo} quando ela se arruma para uma noite especial?",
-                "Se voltássemos no tempo, qual foi o momento exato em que você sentiu o maior tesão inicial por {alvo}?",
                 "REVELAÇÃO DE DETALHES: {mandante}, olhe bem para o visual que {alvo} escolheu para hoje e diga quais são os 3 detalhes (na roupa, no cabelo, nos acessórios ou no perfume) que você achou mais fascinantes e atraentes nela."
             ],
             "M": [
@@ -42,7 +44,7 @@ ORIGINAL_CARDS = {
                 "Qual música ou ritmo combina perfeitamente com o clima que vocês querem criar na Fase 3 hoje?",
                 "Qual foi o momento de hoje que você mais pensou em mim?",
                 "Um lugar onde você sempre quis me beijar e ainda não beijou?",
-                "O que em mim te atrai até hoje, depois de 17 anos juntos?",
+                "O que em mim te atrai até hoje?",
                 "Qual foi nosso beijo mais marcante?",
                 "Se a gente pudesse fugir agora, pra onde você me levaria?"
             ]
@@ -53,7 +55,6 @@ ORIGINAL_CARDS = {
                 "{mandante}, puxe {alvo} delicadamente pelo quadril, olhe bem fundo nos olhos dela e sussurre qual lingerie você quer ver ela usando mais tarde.",
                 "{mandante} deve dar uma sequência de beijos lentos e molhados descendo pelo pescoço de {alvo} até a linha da clavícula, parando bem na borda do decote.",
                 "{mandante}, observe bem a lingerie e o salto que {alvo} está usando agora e descreva em 3 frases bem safadas o que você quer fazer com ela quando a fase 3 chegar.",
-                "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela.",
                 "{mandante}, olhe bem no fundo dos olhos de {alvo} por 45 segundos sem desviar o olhar. Logo em seguida, beije as mãos dela e diga em voz alta as 3 coisas que você mais acha irresistíveis no corpo e no rosto dela.",
                 "OLHAR DE CUMPLICIDADE: {mandante}, sente-se de frente para {alvo} e segure as mãos dela. Vocês devem fique 1 minuto olhando fixamente nos olhos um do outro sem falar absolutamente nenhuma palavra e sem rir. Quem quebrar o silêncio primeiro paga prenda decidida pelo par.",
                 "VALE-MASSAGEM NO PÉ: {mandante} deve tirar 2 minutos agora para fazer uma massagem relaxante e caprichada nos pés de {alvo} usando um hidratante. Capriche nos movimentos para ela relaxar e entrar no clima.",
@@ -75,7 +76,6 @@ ORIGINAL_CARDS = {
                 "{mandante}, sente-se de frente para {alvo}, morda levemente o seu próprio lábio inferior e use o seu olhar mais dominante para mandar ele tirar a camisa.",
                 "{mandante} deve passar as unhas suavemente pelos braços e peito de {alvo}, subindo os beijos até a nuca dele.",
                 "{mandante}, sente-se de lado no colo de {alvo} e use os seus lábios para contornar a orelha dele sem morder, apenas soprando de leve.",
-                "{mandante} deve dar início a um **Conto Erótico**: descreva em voz alta uma fantasia secreta que você tem com {alvo} usando a sua lingerie favorita, detalhando o que você quer que ele faça.",
                 "SEGREDO NO OUVIDO: {mandante} deve se aproximar de {alvo} e sussurrar no ouvido dele um elogio sincero e marcante sobre algo que ele fez recentemente e que te deu muito orgulho ou admiração. Termine com um abraço apertado.",
                 "MASSAGEM EXPRESS: {mandante}, peça para {alvo} relaxar os ombros. Faça uma massagem relaxante nos ombros, costas e glúteos dele por 2 minutos.",
                 "LINHA DO TEMPO: {mandante} deve olhar para {alvo} e contar qual foi a primeira impressão real que teve dele no primeiríssimo encontro de vocês, destacando o que fez você querer continuar conversando com ele.",
@@ -113,7 +113,8 @@ ORIGINAL_CARDS = {
                 "Qual foi o pensamento mais safado que {mandante} teve com {alvo} hoje enquanto pensava na vida?",
                 "Olhe nos olhos de {alvo} e confesse qual parte do corpo dela te dá mais tesão visualmente.",
                 "Qual foi a última fantasia que passou pela sua cabeça enquanto me via trocando de roupa?",
-                "Qual o elogio mais safado que você queria me fazer hoje, mas estava guardando para a hora do jogo?"
+                "Qual o elogio mais safado que você queria me fazer hoje, mas estava guardando para a hora do jogo?",
+                "Se voltássemos no tempo, qual foi o momento exato em que você sentiu o maior tesão inicial por {alvo}?"
             ],
             "M": [
                 "Qual foi a última vez que você se masturbou pensando em mim e qual foi a cena exata que imaginou?",
@@ -183,7 +184,8 @@ ORIGINAL_CARDS = {
                 "Tire minha blusa ou vestido devagar, beijando cada parte que revelar",
                 "Faça uma massagem nos meus pés e pernas, subindo devagar",
                 "Me carregue até a cama ou sofá e me deite com cuidado",
-                "{mandante}, faça um strip-tease completo para {alvo}, tirando peça por peça bem devagar, olhando nos olhos dela o tempo todo."
+                "{mandante}, faça um strip-tease completo para {alvo}, tirando peça por peça bem devagar, olhando nos olhos dela o tempo todo.",
+                "{mandante} deve dar início a um **Conto Erótico**: comece a inventar uma história curta e safada envolvendo vocês dois em um lugar público. Fale por 1 minuto e pare para ela continuar na vez dela."
             ],
             "M": [
                 "{mandante}, sente no colo de {alvo} de frente para ele, rebole devagar e sussurre no ouvido dele o quão molhada você já está por 1 minuto.",
@@ -215,7 +217,8 @@ ORIGINAL_CARDS = {
                 "Sente no meu colo de frente e me beije por 1 minuto",
                 "Faça uma massagem sensual em mim com óleo, por 2 minutos",
                 "Dance só de lingerie por 30 segundos, só pra mim",
-                "{mandante}, faça um strip-tease completo para {alvo} ao som de uma música que você escolher, tirando peça por peça bem devagar, olhando nos olhos dele o tempo todo."
+                "{mandante}, faça um strip-tease completo para {alvo} ao som de uma música que você escolher, tirando peça por peça bem devagar, olhando nos olhos dele o tempo todo.",
+                "{mandante} deve dar início a um **Conto Erótico**: descreva em voz alta uma fantasia secreta que você tem com {alvo} usando a sua lingerie favorita, detalhando o que você quer que ele faça."
             ],
             "A": [
                 "Use o seu cinto ou uma gravata para amarrar frouxamente as mãos do outro para trás pelas próximas duas rodadas.",
@@ -548,8 +551,23 @@ def handle_join(data):
     game_type = data.get('game_type', 'cards')
     dice_category = data.get('dice_category', 'all')
 
+    # v3: retomar. O sid muda a cada reload, então SINGLE_<sid> novo criava
+    # uma sala zerada e perdia placar/progresso/turno (bug do reteste).
+    # Reusa a sala salva; o snapshot só é usado para restaurar se o
+    # servidor estiver zerado (sala recriada após restart do Render).
+    resume = bool(data.get('resume', False))
+    saved_room_id = str(data.get('saved_room_id') or '').strip().upper()
+    snapshot = data.get('snapshot') or {}
+    if not isinstance(snapshot, dict):
+        snapshot = {}
+
     if mode == "single":
-        room_id = f"SINGLE_{request.sid[:6].upper()}"
+        if saved_room_id and saved_room_id in ACTIVE_ROOMS:
+            room_id = saved_room_id
+        elif room_id.startswith("SINGLE_") and room_id in ACTIVE_ROOMS:
+            room_id = room_id
+        else:
+            room_id = f"SINGLE_{request.sid[:6].upper()}"
         if room_id not in ACTIVE_ROOMS:
             ACTIVE_ROOMS[room_id] = get_initial_room_state()
 
@@ -572,6 +590,48 @@ def handle_join(data):
     game_state["play_mode"] = mode
 
     if mode == "single":
+        snap_rounds = snapshot.get("rounds_played") or {}
+        snap_scores = snapshot.get("scores") or {}
+        snap_total = 0
+        if isinstance(snap_rounds, dict):
+            for _r in snap_rounds.values():
+                if isinstance(_r, dict):
+                    snap_total += sum(int(v) for v in _r.values())
+        srv_total = 0
+        for _r in (game_state.get("rounds_played") or {}).values():
+            if isinstance(_r, dict):
+                srv_total += sum(int(v) for v in _r.values())
+        if resume and snap_total > 0:
+            # Retomar: nunca zera. Se a sala ainda existe com placar, mantém
+            # tudo (placar, progresso, turno, carta atual) e não sorteia de novo.
+            # Se a sala se perdeu no servidor, recria o jogo a partir do snapshot.
+            if not game_state.get("game_started") or srv_total == 0:
+                snap_names = snapshot.get("single_player_names") or {}
+                game_state["game_type"] = game_type
+                game_state["dice_category"] = dice_category
+                game_state["single_player_names"] = {
+                    "H": snap_names.get("H") or (player_name if player_name else "Homem"),
+                    "M": snap_names.get("M") or (partner_name if partner_name else "Mulher")
+                }
+                game_state["scores"] = {"H": int(snap_scores.get("H", 0)), "M": int(snap_scores.get("M", 0))}
+                game_state["rounds_played"] = {
+                    g: {"fase1": int((snap_rounds.get(g) or {}).get("fase1", 0)),
+                        "fase2": int((snap_rounds.get(g) or {}).get("fase2", 0)),
+                        "fase3": int((snap_rounds.get(g) or {}).get("fase3", 0))}
+                    for g in ("H", "M")
+                }
+                if snapshot.get("single_turn_gender") in ("H", "M"):
+                    game_state["single_turn_gender"] = snapshot["single_turn_gender"]
+                game_state["game_started"] = True
+                game_state["game_over"] = False
+                game_state["has_double_turn"] = False
+            emit('single_room_ready', {'room_id': room_id})
+            update_all_clients(room_id)
+            return
+        if resume and game_state.get("game_started") and not game_state.get("game_over"):
+            emit('single_room_ready', {'room_id': room_id})
+            update_all_clients(room_id)
+            return
         game_state["game_type"] = game_type
         game_state["dice_category"] = dice_category
         game_state["game_started"] = True
@@ -631,6 +691,13 @@ def handle_ready(data):
     game_state = room["state"]
 
     if game_state["play_mode"] == "single": return
+
+    # v3: se o jogo já começou, "Estou Pronto" de novo (ex: após reload)
+    # não pode reiniciar nada — senão o all-ready abaixo zeraria placar
+    # e baralho. Só reenvia o estado atual.
+    if game_state.get("game_started") and not game_state.get("game_over"):
+        update_all_clients(room_id)
+        return
 
     if request.sid in game_state["players"]:
         game_state["players"][request.sid]["ready"] = True
@@ -959,15 +1026,30 @@ def handle_delete_custom(data):
     tipo = data.get('type')
     origin = data.get('origin')
     idx = data.get('index')
+    text = (data.get('text') or '').strip()
     room_id = data.get('room_id', '').strip().upper()
 
     if room_id not in ACTIVE_ROOMS:
+        emit('card_delete_result', {'ok': False, 'msg': 'Sala não encontrada.'})
         return
-    if fase in ORIGINAL_CARDS and tipo in ORIGINAL_CARDS[fase] and origin in ['H', 'M', 'A']:
-        try:
-            ACTIVE_ROOMS[room_id]["session_cards"][fase][tipo][origin].pop(idx)
-            handle_request_dataset({'room_id': room_id})
-        except IndexError: pass
+    if fase not in ORIGINAL_CARDS or tipo not in ORIGINAL_CARDS[fase] or origin not in ['H', 'M', 'A']:
+        emit('card_delete_result', {'ok': False, 'msg': 'Carta inválida.'})
+        return
+    # v3: o índice vem do pool filtrado do editor e pode estar defasado
+    # (cartas já sorteadas saem do baralho da sessão). Tenta pelo índice
+    # e, se não bater, remove pelo texto exato. Nunca toca ORIGINAL_CARDS.
+    pool = ACTIVE_ROOMS[room_id]["session_cards"][fase][tipo][origin]
+    removed = None
+    if isinstance(idx, int) and 0 <= idx < len(pool):
+        removed = pool.pop(idx)
+    elif text and text in pool:
+        pool.remove(text)
+        removed = text
+    if removed is None:
+        emit('card_delete_result', {'ok': False, 'msg': 'Não foi possível excluir: carta não encontrada na sessão.'})
+        return
+    handle_request_dataset({'room_id': room_id})
+    emit('card_delete_result', {'ok': True, 'msg': 'Carta excluída ✓'})
 
 @socketio.on('end_game')
 def handle_end_game(data):
@@ -1043,6 +1125,19 @@ def handle_restart_game(data):
     game_state["has_double_turn"] = False
     for p in game_state["players"].values():
         p["ready"] = False
+    if game_state["play_mode"] == "single":
+        # v3: no modo 1 celular não há lobby nem "Estou Pronto" (handle_ready
+        # retorna cedo) — voltar para a prontidão deixava o jogo travado.
+        # Reinicia direto no jogo, com a roleta de quem começa.
+        game_state["game_started"] = True
+        game_state["single_turn_gender"] = "H"
+        socketio.emit('start_roulette_animation', {
+            'winner_id': request.sid,
+            'winner_name': game_state["single_player_names"]["H"],
+            'is_double': False
+        }, to=room_id)
+        update_all_clients(room_id)
+        return
     update_all_clients(room_id)
 
 @socketio.on('change_category')
@@ -1124,6 +1219,7 @@ def update_all_clients(room_id):
             'game_started': game_state["game_started"],
             'game_over': game_state["game_over"],
             'score_board': score_text,
+            'scores': dict(game_state['scores']),
             'rounds_played': game_state["rounds_played"],
             'is_double_active': game_state["has_double_turn"],
             'last_chosen_by': game_state["last_chosen_by"],
@@ -1163,6 +1259,7 @@ def update_all_clients(room_id):
                 'game_started': game_state["game_started"],
                 'game_over': game_state["game_over"],
                 'score_board': score_text,
+                'scores': {"H": game_state['scores'].get('H', 0), "M": game_state['scores'].get('M', 0)},
                 'rounds_played': game_state["rounds_played"],
                 'players_status': players_status,
                 'am_i_ready': game_state["players"][uid]["ready"],
