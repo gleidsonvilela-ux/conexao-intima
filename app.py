@@ -358,19 +358,19 @@ ORIGINAL_DICE = {
     "acao_corpo": {
         "acoes": [
             "Lamber intensamente", "Chupar e morder de leve", "Dar beijos quentes e molhados em",
-            "Soprar suavemente apos lamber", "Passar a ponta da lingua bem devagar por",
-            "Passar gel / oleo com a boca em", "Dar palmadas em", "Arrastar as unhas bem levemente por",
+            "Respirar quente e devagar sobre", "Passar a ponta da lingua bem devagar por",
+            "Deslizar a sola do pe devagar por", "Dar palmadas em", "Arrastar as unhas bem levemente por",
             "Estimular com a ponta dos dedos", "Massagear de forma firme e sensual",
-            "Dar mordidas leves e puxadinhas em", "Fazer um biquinho quente e sugar"
+            "Dar mordidas leves e puxadinhas em", "Apertar e soltar com as maos em ritmo lento"
         ],
         "corpo": {
-            "H": ["a cabeca do penis (glande)", "o saco escrotal"],
-            "M": ["o clitoris e os grandes labios", "os mamilos"],
+            "H": ["a cabeca do penis (glande)", "o saco escrotal", "a base do membro", "o perineo", "o tronco do membro", "a virilha"],
+            "M": ["o clitoris e os grandes labios", "os mamilos", "a entrada vaginal", "o ponto G", "os seios", "a virilha"],
             "A": ["o pescoco", "a sola do pe", "os dedos do pe", "as costas", "a nuca", "o abdomen / barriga", "a virilha", "a bunda nua", "a coxa interna", "as orelhas"]
         }
     },
     "posicao_local": {
-        "locais": ["na cama principal", "no tapete do quarto", "no chuveiro com agua morna", "contra a parede", "na cadeira ou poltrona"],
+        "locais": ["na cama principal", "no tapete do quarto", "no chuveiro com agua morna", "contra a parede", "na cadeira ou poltrona", "no sofa da sala"],
         "posicoes_por_local": {
             "na cama principal": [
                 "Deitados na transversal da cama", "Missionario classico (olhos nos olhos)",
@@ -378,8 +378,8 @@ ORIGINAL_DICE = {
                 "Frango Assado (pernas elevadas nos ombros)", "De lado (posicao de conchinha)"
             ],
             "no tapete do quarto": [
-                "De quatro (com pegada firme nas coxas)", "Missionário clássico",
-                "Cowboy / Cavalgada de frente", "De lado (posicao de conchinha)"
+                "De quatro (com pegada firme nas coxas)", "De brucos, com o par por cima controlando o ritmo",
+                "Sentada de frente, pernas entrelacadas", "De joelhos, de frente um para o outro"
             ],
             "no chuveiro com agua morna": [
                 "De pe (homem penetra ou estimula por tras)", "Apoiados contra o azulejo do box",
@@ -392,21 +392,27 @@ ORIGINAL_DICE = {
             "na cadeira ou poltrona": [
                 "Homem sentado e mulher cavalgando por cima", "Mulher sentada de costas e homem dominando por tras",
                 "Sentados de frente se beijando intensamente", "Encaixe perfeito usando o encosto de apoio"
+            ],
+            "no sofa da sala": [
+                "Sentados de lado, pernas entrelacadas no sofa", "Um deitado no sofa e o outro por cima, de frente",
+                "De joelhos no chao, com o par sentado na beira do sofa", "Deitados no sofa, corpos colados de lado"
             ]
         }
     },
     "brinquedos_acessorios": {
         "acoes": [
-            "Usar o sugador de clitoris (a rosa) na velocidade progressiva em",
-            "Usar o vibrador classico com bastante gel lubrificante em",
+            "Usar o sugador de clitoris (a rosa) na velocidade progressiva em (se nao tiver, use a boca e os dedos em ritmo progressivo)",
+            "Usar o vibrador classico com bastante gel lubrificante em (se nao tiver, use os dedos com bastante gel)",
             "Passar oleo de massagem morno e espalhar usando o proprio peito em",
             "Usar uma gravata, cinto ou venda para limitar os movimentos e focar em",
             "Usar uma lingerie ou salto alto especifico e focar o estimulo em",
-            "Passar un cubo de gelo de forma lenta e arrepiante por"
+            "Passar um cubo de gelo de forma lenta e arrepiante por",
+            "Usar so as maos com oleo ou gel, em movimentos lentos e circulares, em",
+            "Massagear com os pes descalcos, bem devagar, em"
         ],
         "foco": {
-            "H": ["o membro erete", "a base do tronco e abdomen"],
-            "M": ["o clitoris", "os mamilos"],
+            "H": ["o membro erete", "a base do tronco e abdomen", "o perineo", "os mamilos"],
+            "M": ["o clitoris", "os mamilos", "os seios", "a entrada vaginal"],
             "A": ["o pescoco", "a barriga", "a parte interna das coxas", "a bunda nua", "as costas"]
         }
     },
@@ -429,23 +435,50 @@ ORIGINAL_DICE = {
 }
 
 ORIGINAL_CHALLENGES_TIME = [
-    "{mandante} deve chupar e massagear o mamilo de {alvo} de forma ininterrupta por 60 segundos. Se ela gemer alto antes do tempo acabar, você ganha 1 ponto!",
-    "{mandante} deve usar a sola dos pés para massagear e provocar o membro de {alvo} por 60 segundos sem rir. Ele deve manter contato visual.",
-    "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido dele por 45 segundos.",
-    "{mandante} deve fique de olhos vendados. {alvo} usará uma parte secreta do corpo para tocá-la e ela deve adivinhar em 45 segundos.",
+    # v5: 7 -> 12 desafios, com tipos variados e pronomes neutros (funcionam
+    # nos dois sentidos — antes 3 desafios assumiam que quem recebia era
+    # mulher: "masturbá-la", "se ela gemer", "tocá-la"). Tipos: 4 de toque,
+    # 3 de fala/provocação, 3 de olhos vendados/resistência, 2 de
+    # posição/movimento. Durações 30/45/60s (discover_time lê "N segundos").
+    # Toque:
+    "{mandante} deve chupar e massagear o mamilo de {alvo} de forma ininterrupta por 60 segundos. Se {alvo} gemer alto antes do tempo acabar, {mandante} ganha 1 ponto!",
+    "{mandante} deve usar a sola dos pés para massagear e provocar a intimidade de {alvo} por 60 segundos sem rir. Quem recebe deve manter contato visual.",
     "{mandante} deve acariciar lentamente a intimidade de {alvo} usando apenas a ponta das unhas por cima do tecido por 60 segundos. Não vale tirar a roupa!",
-    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e abdômen dele com beijos e mordidinhas sem parar por 45 segundos.",
-    "{mandante} deve ficar por cima de {alvo} em conchinha e masturbá-la de forma firme por 60 segundos. Ela deve ditar o ritmo puxando os seus braços."
+    "{mandante} deve ficar por cima de {alvo} em conchinha e estimular a intimidade de {alvo} de forma firme por 60 segundos. {alvo} deve ditar o ritmo puxando os braços de {mandante}.",
+    # Fala / provocação:
+    "{mandante} deve sussurrar e descrever a coisa mais proibida que quer fazer com {alvo} na Fase 3, mantendo a boca colada no ouvido de {alvo} por 45 segundos.",
+    "{mandante} deve olhar nos olhos de {alvo} e descrever em 30 segundos, sem tocar, exatamente o que vai fazer com {alvo} quando o tempo acabar.",
+    "{mandante} deve confessar em voz alta, por 45 segundos, três coisas que já imaginou fazendo com {alvo} em lugares diferentes — sem repetir nenhuma.",
+    # Olhos vendados / adivinhação / resistência:
+    "{mandante} deve ficar de olhos vendados. {alvo} usará uma parte secreta do corpo para tocar {mandante} e {mandante} deve adivinhar qual é em 45 segundos.",
+    "{mandante} deve prender as mãos de {alvo} acima da cabeça e cobrir o peito e o abdômen de {alvo} com beijos e mordidinhas sem parar por 45 segundos.",
+    "{mandante} deve ficar de olhos vendados por 60 segundos enquanto {alvo} provoca com beijos leves onde quiser — {mandante} não pode tocar {alvo} de volta até o tempo acabar.",
+    # Posição / movimento:
+    "{mandante} e {alvo} devem trocar de posição três vezes em 45 segundos, sem parar de se beijar nenhuma vez.",
+    "{mandante} deve segurar {alvo} contra a parede (ou a cama) e beijar o pescoço de {alvo} por 30 segundos sem usar as mãos."
 ]
 
 ORIGINAL_NEVER_CARDS = [
+    # v5: 7 -> 15 cartas, leves e quentes misturadas (sem fase nova).
+    # Removidas 3 que repetiam temas do baralho principal: comprar brinquedo
+    # com vergonha, fantasia de saltos altos/lingerie não contada, e se
+    # masturbar pensando na última noite. Mantidas 4 das originais e
+    # criadas 11 novas (lugares, mensagens, sonhos, ciúme, ousadia).
     "Eu nunca tive um pensamento extremamente safado com o meu par no meio de uma festa ou evento familiar.",
-    "Eu nunca comprei ou quis comprar um brinquedo erótico diferente, mas tive vergonha de propor para o meu par.",
+    "Eu nunca mandei uma mensagem safada para o meu par no meio do trabalho e fiquei esperando a reação o dia todo.",
     "Eu nunca reparei na roupa de academia ou de trabalho do meu par com segundas intenções exageradas.",
+    "Eu nunca sonhei com o meu par e acordei com vontade de continuar o sonho na vida real.",
     "Eu nunca fingi que estava dormindo ou cansado só para ver se o meu par vinha me provocar ou iniciar as carícias.",
-    "Eu nunca tive uma fantasia específica envolvendo saltos altos, fantasias ou lingeries que ainda não contei por completo.",
-    "Eu nunca me masturbei pensando em uma cena muito específica que fizemos na nossa última noite mais ousada.",
-    "Eu nunca quis mandar o meu par tirar a roupa imediatamente de forma autoritária ou dominante."
+    "Eu nunca fiquei com ciúme de alguém olhando para o meu par e gostei de sentir isso.",
+    "Eu nunca quis mandar o meu par tirar a roupa imediatamente de forma autoritária ou dominante.",
+    "Eu nunca pensei em transar em um lugar totalmente novo, como um carro, uma praia vazia ou um elevador.",
+    "Eu nunca provoquei o meu par de propósito só para ver até onde o meu par aguentava sem me puxar para o quarto.",
+    "Eu nunca quis acordar o meu par no meio da noite só para transar e voltar a dormir.",
+    "Eu nunca deixei uma peça íntima minha (ou do meu par) esquecida de propósito em um lugar visível.",
+    "Eu nunca fiquei com tesão só de lembrar de uma conversa safada que tivemos por mensagem.",
+    "Eu nunca quis experimentar uma noite em que um manda e o outro só obedece, sem discutir nada antes.",
+    "Eu nunca gravei (ou quis gravar) um vídeo nosso só para assistir depois, a sós.",
+    "Eu nunca desejei que o nosso banho juntos durasse mais do que o normal, só para continuar as carícias."
 ]
 
 ORIGINAL_PUNISHMENTS = [
@@ -612,9 +645,11 @@ def handle_join(data):
                 }
                 game_state["scores"] = {"H": int(snap_scores.get("H", 0)), "M": int(snap_scores.get("M", 0))}
                 game_state["rounds_played"] = {
-                    g: {"fase1": int((snap_rounds.get(g) or {}).get("fase1", 0)),
-                        "fase2": int((snap_rounds.get(g) or {}).get("fase2", 0)),
-                        "fase3": int((snap_rounds.get(g) or {}).get("fase3", 0))}
+                    # v5: trava cada fase em 5/5 também ao restaurar o
+                    # snapshot (um snapshot da versão com o bug podia trazer 8).
+                    g: {"fase1": min(5, int((snap_rounds.get(g) or {}).get("fase1", 0))),
+                        "fase2": min(5, int((snap_rounds.get(g) or {}).get("fase2", 0))),
+                        "fase3": min(5, int((snap_rounds.get(g) or {}).get("fase3", 0)))}
                     for g in ("H", "M")
                 }
                 if snapshot.get("single_turn_gender") in ("H", "M"):
@@ -1165,14 +1200,24 @@ def handle_next_turn(data):
     executed = data.get('executed', False)
     points_to_add = game_state["current_cards"].get('points', 0) if executed else 0
     fase_atual = game_state["current_cards"].get('real_fase', 'fase1')
+    # v5 (bug 4): só carta de fase do baralho conta no progresso do casal.
+    # Antes, VALE (real_fase fase1, 0 pts), castigo (real_fase fase1, 0 pts),
+    # dados (fase2) e Eu Nunca (fase1) também somavam — por isso a F1 foi
+    # para 8/5 no teste 7AHB: Cumprido em vale/castigo inflava a F1. E cada
+    # fase trava em 5/5: não soma mais depois de atingir o teto.
+    _fase_key = game_state["current_cards"].get('fase_key', '')
+    _is_phase_card = _fase_key.startswith('cards_')
+    def _count_phase(gender_key):
+        if executed and _is_phase_card and fase_atual in ["fase1", "fase2", "fase3"]:
+            if game_state["rounds_played"][gender_key][fase_atual] < 5:
+                game_state["rounds_played"][gender_key][fase_atual] += 1
 
     gender_key = data.get('my_gender', 'H')
 
     if game_state["play_mode"] == "single":
         gen_m = game_state["single_turn_gender"]
         game_state["scores"][gen_m] += points_to_add
-        if executed and fase_atual in ["fase1", "fase2", "fase3"]:
-            game_state["rounds_played"][gen_m][fase_atual] += 1
+        _count_phase(gen_m)
         if game_state["has_double_turn"]:
             game_state["has_double_turn"] = False
         else:
@@ -1182,8 +1227,7 @@ def handle_next_turn(data):
         update_all_clients(room_id)
     else:
         game_state["scores"][gender_key] += points_to_add
-        if executed and fase_atual in ["fase1", "fase2", "fase3"]:
-            game_state["rounds_played"][gender_key][fase_atual] += 1
+        _count_phase(gender_key)
 
         if game_state["has_double_turn"]:
             game_state["has_double_turn"] = False
