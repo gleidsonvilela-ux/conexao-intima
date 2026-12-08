@@ -106,6 +106,9 @@
         #game-footer .btn-footer-end { background: #111; border: 1px solid #ff2a6d; color: #ff2a6d; }
         #game-footer .btn-footer-leave { background: #222; border: 1px solid #555; color: #ccc; }
         #game-footer .btn-footer-vales { background: linear-gradient(90deg, #9b00e8, #ff2a6d); }
+        /* v4: botão Meus Vales na tela inicial — mesmo estilo do rodapé, sem mudar o layout mobile. */
+        .btn-home-vales { background: linear-gradient(90deg, #9b00e8, #ff2a6d); }
+        .vale-use-text { background: #20040d; border: 1px solid #ff2a6d; border-radius: 8px; padding: 15px; font-size: 17px; line-height: 1.5; color: #ffe6ee; margin: 12px 0; text-align: left; }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(13,1,5,0.92); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 9998; padding: 20px; box-sizing: border-box; }
         .modal-box { background: #160209; border: 1px solid #ff2a6d; border-radius: 12px; padding: 20px; max-width: 400px; width: 100%; text-align: center; }
         .modal-box p { color: #ffe6ee; font-size: 16px; line-height: 1.5; }
@@ -162,6 +165,9 @@
             <div style="margin: 20px 0; color: #555; font-weight: bold;">OU</div>
             <input type="text" id="input-room-code" placeholder="DIGITE O CÓDIGO DA SALA (EX: ABCD)" maxlength="4" style="text-transform: uppercase; text-align: center; font-weight: bold; border-style: dashed;">
             <button onclick="confirmExistingRoom()" style="background: #222; border: 1px solid #ff2a6d; color: #ff2a6d; font-weight: bold;">➡️ ENTRAR EM SALA COMPARTILHADA</button>
+            <!-- v4: Meus Vales na tela inicial — abre o mesmo painel do jogo, sem precisar entrar numa sala. O contador é o total global do aparelho. -->
+            <button id="btn-home-vales" class="btn-home-vales" onclick="openValesModal()">🎫 Meus Vales (0)</button>
+            <p style="color:#aaa; font-size:12px; margin:4px 0 0 0;">Os vales ficam guardados neste aparelho, de todas as salas.</p>
         </div>
         <div id="error-box" style="display:none; color:#ff8080; background:#2b0213; border:1px solid #ff2a6d; border-radius:8px; padding:10px; margin:10px 0; font-size:14px;"></div>
 
@@ -1049,9 +1055,16 @@
         // selo com a contagem: ele nunca era atualizado, por isso uma sala
         // nova mostrava (0). Agora o selo é recalculado a cada atualização
         // do jogo, ao guardar/excluir e quando outra aba muda os vales.
+        // v4: o selo é GLOBAL por aparelho — atualiza os DOIS botões
+        // (rodapé do jogo e tela inicial) com o mesmo total. Se só o
+        // botão do rodapé fosse atualizado, a tela inicial mostraria (0)
+        // numa sala nova mesmo com vales guardados de outras salas.
         function updateValesBadge() {
+            const n = loadVales().length;
             const b = document.getElementById('btn-footer-vales');
-            if (b) b.innerText = '🎫 Meus Vales (' + loadVales().length + ')';
+            if (b) b.innerText = '🎫 Meus Vales (' + n + ')';
+            const h = document.getElementById('btn-home-vales');
+            if (h) h.innerText = '🎫 Meus Vales (' + n + ')';
         }
         window.addEventListener('storage', (e) => { if (e.key === 'meus_vales_conexao') updateValesBadge(); });
         function loadVales() {
@@ -1074,6 +1087,7 @@
             updateValesBadge();
         }
         function openValesModal() {
+            updateValesBadge();
             renderValesList();
             document.getElementById('vales-modal').style.display = 'flex';
         }
@@ -1104,6 +1118,22 @@
             const vales = loadVales();
             const v = vales[idx];
             if (!v) return;
+            // v4: "Usar agora" fora do jogo (tela inicial, sem sala ativa).
+            // Antes ele fechava o modal e tentava mostrar o vale na tela
+            // do jogo (#game-screen, escondida fora da partida) com os
+            // botões Cumprido/Pular — ou seja, fora do jogo não aparecia
+            // nada e o Cumprido emitiria next_turn sem sala. Agora, fora
+            // do jogo, o vale é exibido dentro do próprio modal, sem
+            // tocar no jogo, sem emitir nada ao servidor, e continua
+            // guardado até o usuário excluir.
+            const inGame = document.getElementById('game-screen') && document.getElementById('game-screen').style.display === 'block' && activeRoomId !== "" && !localGameOverFlag;
+            if (!inGame) {
+                const list = document.getElementById('vales-list');
+                if (list) {
+                    list.innerHTML = `<div class="vale-use-text">${v.text}</div><p style="color:#aaa; font-size:13px;">Mostre ao seu par quando quiser usar. O vale continua guardado até você excluir.</p><button style="background:#222; border:1px solid #555;" onclick="renderValesList()">← Voltar para Meus Vales</button>`;
+                }
+                return;
+            }
             closeValesModal();
             currentValeText = v.text;
             document.getElementById('category-selection-screen').style.display = 'none';
