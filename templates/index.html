@@ -110,12 +110,17 @@
         .btn-home-vales { background: linear-gradient(90deg, #9b00e8, #ff2a6d); }
         .vale-use-text { background: #20040d; border: 1px solid #ff2a6d; border-radius: 8px; padding: 15px; font-size: 17px; line-height: 1.5; color: #ffe6ee; margin: 12px 0; text-align: left; }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(13,1,5,0.92); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 9998; padding: 20px; box-sizing: border-box; }
-        .modal-box { background: #160209; border: 1px solid #ff2a6d; border-radius: 12px; padding: 20px; max-width: 400px; width: 100%; text-align: center; }
+        .modal-box { background: #160209; border: 1px solid #ff2a6d; border-radius: 12px; padding: 20px; max-width: 400px; width: 100%; text-align: center; max-height: 85vh; overflow-y: auto; }
+        /* v5 (bug 6): o modal não tinha altura máxima nem rolagem — numa tela
+           pequena, um vale longo podia passar da borda da tela e o fim do
+           texto (nome do parceiro + resto da frase) ficava cortado, sem
+           como rolar para ver. Agora a lista rola dentro do modal. */
+        #vales-list { max-height: 55vh; overflow-y: auto; }
         .modal-box p { color: #ffe6ee; font-size: 16px; line-height: 1.5; }
         #resume-banner { display: none; background: #1c0510; border: 1px solid #ff2a6d; border-radius: 8px; padding: 12px; margin: 10px 0; font-size: 14px; }
         #resume-banner .resume-actions { display: flex; gap: 8px; margin-top: 10px; }
         #resume-banner .resume-actions button { margin: 0; font-size: 14px; padding: 10px; }
-        .vale-item { background: #20040d; border: 1px solid #3d0519; border-radius: 8px; padding: 10px; margin: 8px 0; text-align: left; font-size: 14px; }
+        .vale-item { background: #20040d; border: 1px solid #3d0519; border-radius: 8px; padding: 10px; margin: 8px 0; text-align: left; font-size: 14px; word-wrap: break-word; }
         .vale-item .vale-actions { display: flex; gap: 8px; margin-top: 8px; }
         .vale-item .vale-actions button { margin: 0; font-size: 12px; padding: 8px; }
     </style>
@@ -481,7 +486,7 @@
         });
 
         let myName = "", selectedGender = "", selectedMode = "separated", activeRoomId = "", isRoomCreator = false; 
-        let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null;
+        let countdownInterval = null, currentCardDuration = 0, isAnimating = false, pendingState = null, timerAllowStart = true, lastTimedCardText = "";
         let serverCardsBackup = {}; 
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
@@ -1002,12 +1007,32 @@
         }
 
         // --- Cronômetro com pausa/zerar (Tarefa E) ---
+        // v5 (bug 5): um único botão de início por estado — "Iniciar" e
+        // "Retomar" nunca aparecem juntos. Antes, cada game_update reexibia
+        // "Iniciar Cronômetro ▶" enquanto o botão de pausa dizia "▶ Retomar".
+        // parado = só Iniciar (pausa escondida); rodando = só Pausar;
+        // pausado = só Retomar. Zerar volta ao estado parado.
+        function updateTimerButtons() {
+            const triggerBtn = document.getElementById('trigger-timer-btn');
+            const pauseBtn = document.getElementById('pause-timer-btn');
+            if (countdownInterval) { // rodando
+                if (triggerBtn) triggerBtn.style.display = 'none';
+                if (pauseBtn) { pauseBtn.style.display = 'inline-block'; pauseBtn.innerText = "⏸ Pausar"; }
+            } else if (timerPaused) { // pausado
+                if (triggerBtn) triggerBtn.style.display = 'none';
+                if (pauseBtn) { pauseBtn.style.display = 'inline-block'; pauseBtn.innerText = "▶ Retomar"; }
+            } else { // parado (nunca iniciado, zerado ou esgotado)
+                if (triggerBtn) triggerBtn.style.display = timerAllowStart ? 'inline-block' : 'none';
+                if (pauseBtn) pauseBtn.style.display = 'none';
+            }
+        }
         function tickTimer() {
             const display = document.getElementById('timer-display');
             if (timerTimeLeft <= 0) {
                 clearInterval(countdownInterval);
                 countdownInterval = null;
                 display.innerText = "Tempo esgotado! 🔥";
+                updateTimerButtons(); // esgotado = parado: só Iniciar de novo.
                 // NÃO esconde Cumprido/Pular: finish-turn-controls permanece visível.
                 return;
             }
@@ -1019,22 +1044,22 @@
             display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
         }
         function toggleTimerPause() {
-            const btn = document.getElementById('pause-timer-btn');
             if (!countdownInterval && !timerPaused) return; // nada rodando
             if (timerPaused) {
                 timerPaused = false;
-                if (btn) btn.innerText = "⏸ Pausar";
                 countdownInterval = setInterval(tickTimer, 1000);
             } else {
                 timerPaused = true;
                 clearInterval(countdownInterval);
                 countdownInterval = null;
-                if (btn) btn.innerText = "▶ Retomar";
             }
+            updateTimerButtons(); // v5: um botão só por estado.
         }
         function resetTimer() {
             // v3: Zerar restaura a duração original da carta (ex: 01:00),
             // não deixa 00:00 parado sem como recomeçar.
+            // v5: Zerar volta ao estado parado — só "Iniciar Cronômetro ▶",
+            // sem "▶ Retomar" junto.
             timerPaused = false;
             clearInterval(countdownInterval);
             countdownInterval = null;
@@ -1044,8 +1069,7 @@
                 const m = Math.floor(timerTimeLeft / 60); const s = timerTimeLeft % 60;
                 display.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
             }
-            const btn = document.getElementById('pause-timer-btn');
-            if (btn) btn.innerText = "⏸ Pausar";
+            updateTimerButtons();
         }
 
         // --- Vales guardados (v3: globais no aparelho, não por sala) ---
@@ -1179,8 +1203,6 @@
             clearInterval(countdownInterval);
             countdownInterval = null;
             timerPaused = false;
-            const pauseBtn = document.getElementById('pause-timer-btn');
-            if (pauseBtn) pauseBtn.innerText = "⏸ Pausar";
             document.getElementById('trigger-timer-btn').style.display = 'none';
             timerTimeLeft = data.duration;
             const display = document.getElementById('timer-display');
@@ -1188,6 +1210,7 @@
             let mins = Math.floor(timerTimeLeft / 60); let secs = timerTimeLeft % 60;
             display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
             countdownInterval = setInterval(tickTimer, 1000);
+            updateTimerButtons(); // v5: rodando = só "⏸ Pausar".
         });
 
         socket.on('game_update', function(state) {
@@ -1239,11 +1262,14 @@
                 serverActiveGenderToken = state.turn_gender || state.active_gender || "H"; 
                 
                 // (Tarefa D) PROGRESSO DO CASAL: soma dos dois gêneros por fase.
+                // v5 (bug 4): trava a exibição em 5/5 e o "Falta N" em 0 — o
+                // backend já não deixa passar de 5, mas um estado antigo
+                // (ex: 8/5 do teste 7AHB) nunca mais pode aparecer na tela.
                 let f1_total = 0, f2_total = 0, f3_total = 0;
                 if (rounds) {
-                    f1_total = ((rounds.H && rounds.H["fase1"]) || 0) + ((rounds.M && rounds.M["fase1"]) || 0);
-                    f2_total = ((rounds.H && rounds.H["fase2"]) || 0) + ((rounds.M && rounds.M["fase2"]) || 0);
-                    f3_total = ((rounds.H && rounds.H["fase3"]) || 0) + ((rounds.M && rounds.M["fase3"]) || 0);
+                    f1_total = Math.min(5, ((rounds.H && rounds.H["fase1"]) || 0) + ((rounds.M && rounds.M["fase1"]) || 0));
+                    f2_total = Math.min(5, ((rounds.H && rounds.H["fase2"]) || 0) + ((rounds.M && rounds.M["fase2"]) || 0));
+                    f3_total = Math.min(5, ((rounds.H && rounds.H["fase3"]) || 0) + ((rounds.M && rounds.M["fase3"]) || 0));
                 }
 
                 document.getElementById('label-f1-count').innerText = `Casal: ${f1_total}/5`;
@@ -1313,9 +1339,20 @@
                     }
 
                     if (state.card.duration && state.card.duration > 0 && state.card.fase_key !== 'dice' && state.card.fase_key !== 'punishment' && state.card.fase_key !== 'game_over') {
+                        // v5: carta com tempo nova (texto diferente da anterior)
+                        // reseta o cronômetro para o estado parado, senão o
+                        // estado de pausa da carta anterior vazava para a nova.
+                        if (state.card.text !== lastTimedCardText) {
+                            lastTimedCardText = state.card.text;
+                            clearInterval(countdownInterval);
+                            countdownInterval = null;
+                            timerPaused = false;
+                            timerTimeLeft = state.card.duration;
+                        }
                         currentCardDuration = state.card.duration;
                         document.getElementById('timer-container').style.display = 'block';
-                        document.getElementById('trigger-timer-btn').style.display = (state.mode === 'single' || state.is_my_turn) ? 'inline-block' : 'none';
+                        timerAllowStart = (state.mode === 'single' || state.is_my_turn);
+                        updateTimerButtons(); // v5: um botão só por estado.
                         let m = Math.floor(currentCardDuration / 60); let s = currentCardDuration % 60;
                         document.getElementById('timer-display').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
                     } else {
@@ -1323,6 +1360,7 @@
                         countdownInterval = null;
                         timerTimeLeft = 0;
                         timerPaused = false;
+                        lastTimedCardText = "";
                         document.getElementById('timer-container').style.display = 'none';
                     }
 
@@ -1335,6 +1373,9 @@
                     document.getElementById('card-view-screen').style.display = 'none';
                     clearInterval(countdownInterval);
                     countdownInterval = null;
+                    timerPaused = false; // v5: sem carta, sem estado de pausa pendente.
+                    lastTimedCardText = "";
+                    timerTimeLeft = 0;
 
                     document.getElementById('turn-text').innerText = `👉 VEZ DE: ${state.current_player_name.toUpperCase()}`;
                     
