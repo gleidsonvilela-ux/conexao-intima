@@ -1,6 +1,3 @@
-
-app.py
-100%
 import eventlet
 eventlet.monkey_patch()
 
