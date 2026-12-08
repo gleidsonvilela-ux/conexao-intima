@@ -1,3 +1,6 @@
+
+index.html
+100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -81,6 +84,8 @@
         #timer-container { display: none; margin: 15px 0; background: #1a0209; border-radius: 8px; padding: 10px; border: 1px solid #ff2a6d;}
         #timer-display { font-size: 32px; font-weight: bold; color: #ff2a6d; font-family: monospace; }
         .timer-btn { background: #27ae60; margin-top: 5px; font-size: 14px; padding: 8px; }
+        /* v3: caixa de erro vazia nunca aparece */
+        #error-box:empty, #error-box-login:empty { display: none !important; }
         
         #roulette-overlay {
             position: fixed; top:0; left:0; width:100vw; height:100vh;
@@ -338,6 +343,7 @@
                 </div>
                 <div style="font-size:12px; font-weight:bold; color:#aaa; margin-bottom:5px;">Cartas Visíveis:</div>
                 <div id="editor-cards-list" style="max-height:220px; overflow-y:auto; border:1px solid #3d0519; padding:5px; background:#0d0105; border-radius:6px;"></div>
+                <div id="editor-msg" style="display:none; font-size:13px; font-weight:bold; margin-top:8px;"></div>
             </div>
 
             <!-- SEÇÃO DE VISUALIZAÇÃO DO CARD ATIVO -->
@@ -367,7 +373,7 @@
             <!-- RODAPÉ FIXO DO JOGO: sempre visível quando o jogo começou -->
             <div id="game-footer">
                 <button class="btn-footer-end" onclick="endGame()">🏁 FINALIZAR PARTIDA</button>
-                <button class="btn-footer-vales" onclick="openValesModal()">🎫 Meus Vales</button>
+                <button class="btn-footer-vales" id="btn-footer-vales" onclick="openValesModal()">🎫 Meus Vales (0)</button>
                 <button class="btn-footer-leave" onclick="leaveRoom()">🚪 SAIR DA SALA</button>
             </div>
         </div>
@@ -477,35 +483,73 @@
         let currentSingleEditorActive = "H"; 
         let localGameOverFlag = false; 
         let serverActiveGenderToken = "H";
+        // v3: retomar. isResuming marca o rejoin após reload; lastGameSnapshot
+        // guarda o último estado recebido (placar/rodadas/turno) para o
+        // backend restaurar se a sala tiver sido recriada zerada.
+        let isResuming = false;
+        let lastGameSnapshot = null;
         // Cronômetro (Tarefa E): estado fora do interval, para pausar/retomar sem zerar.
         let timerPaused = false, timerTimeLeft = 0, currentValeText = "";
-        // Modal de confirmação genérico (Tarefa C): 'end' | 'leave'
+        // Modal de confirmação genérico (Tarefa C): 'end' | 'leave' | 'delete-card'
         let confirmModalAction = null;
+        let pendingDelete = null;
         let errorTimer = null;
 
-        // --- Erros inline (Tarefa B) ---
+        // --- Erros inline (v3: uma única caixa por vez) ---
+        // Antes showError() escrevia a mesma mensagem nas DUAS caixas
+        // (#error-box e #error-box-login), por isso aparecia duplicada, e
+        // uma caixa vazia ficava visível. Agora só a caixa da tela atual
+        // recebe a mensagem; a outra é limpa e escondida, e caixas vazias
+        // nunca aparecem (regra CSS :empty abaixo).
         function showError(msg) {
+            const loginVisible = document.getElementById('login-screen') && document.getElementById('login-screen').style.display !== 'none';
+            const targetId = loginVisible ? 'error-box-login' : 'error-box';
             ['error-box', 'error-box-login'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) { el.innerText = msg; el.style.display = 'block'; }
+                if (el) { el.innerText = ''; el.style.display = 'none'; }
             });
+            const el = document.getElementById(targetId);
+            if (el) { el.innerText = msg; el.style.display = 'block'; }
             if (errorTimer) clearTimeout(errorTimer);
             errorTimer = setTimeout(() => {
                 ['error-box', 'error-box-login'].forEach(id => {
                     const el = document.getElementById(id);
-                    if (el) el.style.display = 'none';
+                    if (el) { el.innerText = ''; el.style.display = 'none'; }
                 });
             }, 5000);
         }
 
-        // --- Sessão salva / retomar após reload (Tarefa A) ---
+        // --- Sessão salva / retomar após reload (v3) ---
+        // v3: além de sala/nome/gênero/modo, salva o id estável da sala de
+        // 1 celular (single_room_id) e o último snapshot do jogo
+        // (placar, rodadas, turno). Sem isso o retomar criava uma sala
+        // SINGLE_ nova e zerava tudo.
         function saveSession() {
             try {
                 const partnerName = (document.getElementById('partnername') && document.getElementById('partnername').value) ? document.getElementById('partnername').value.trim() : "";
                 const gameType = document.getElementById('game-type') ? document.getElementById('game-type').value : "cards";
                 const diceCategory = document.getElementById('dice-category') ? document.getElementById('dice-category').value : "all";
-                localStorage.setItem('conexao_sessao', JSON.stringify({ room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, partner_name: partnerName, game_type: gameType, dice_category: diceCategory }));
+                localStorage.setItem('conexao_sessao', JSON.stringify({ room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, partner_name: partnerName, game_type: gameType, dice_category: diceCategory, single_room_id: (selectedMode === 'single' ? activeRoomId : ''), snapshot: lastGameSnapshot }));
             } catch (e) { /* localStorage indisponível: segue sem retomar */ }
+        }
+        function saveGameSnapshot(state) {
+            if (!state || !state.game_started) return;
+            lastGameSnapshot = {
+                room_id: activeRoomId,
+                scores: state.scores || null,
+                rounds_played: state.rounds_played || null,
+                single_turn_gender: state.active_gender || state.turn_gender || null,
+                single_player_names: null,
+                game_type: state.game_type || null
+            };
+            try { localStorage.setItem('conexao_snapshot', JSON.stringify(lastGameSnapshot)); } catch (e) {}
+        }
+        function loadSnapshot() {
+            if (lastGameSnapshot) return lastGameSnapshot;
+            try {
+                const raw = localStorage.getItem('conexao_snapshot');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
         }
         function loadSavedSession() {
             try {
@@ -516,7 +560,10 @@
         function resumeSession() {
             const s = loadSavedSession();
             if (!s || !s.room_id) return;
-            activeRoomId = s.room_id;
+            // v3: no modo 1 celular, a sala estável é single_room_id (a sala
+            // SINGLE_<sid> muda a cada reload e zerava o jogo).
+            activeRoomId = (s.mode === 'single' && s.single_room_id) ? s.single_room_id : s.room_id;
+            isResuming = true;
             myName = s.name || "";
             selectedGender = s.gender || "";
             selectedMode = s.mode || "separated";
@@ -545,6 +592,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             setMode('separated');
+            updateValesBadge();
             const s = loadSavedSession();
             if (s && s.room_id && s.name) {
                 const txt = document.getElementById('resume-banner-text');
@@ -559,9 +607,11 @@
                 let partnerName = document.getElementById('partnername').value.trim();
                 let gameType = document.getElementById('game-type').value;
                 let diceCategory = document.getElementById('dice-category').value;
+                const _saved = loadSavedSession();
                 socket.emit('join_game', { 
                     room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, 
-                    partner_name: partnerName, game_type: gameType, dice_category: diceCategory
+                    partner_name: partnerName, game_type: gameType, dice_category: diceCategory,
+                    resume: true, saved_room_id: (_saved && _saved.single_room_id) || activeRoomId, snapshot: loadSnapshot()
                 });
             }
         });
@@ -720,11 +770,15 @@
             document.getElementById('instruction-screen').style.display = 'none';
             localGameOverFlag = false;
             saveSession();
+            const _saved = loadSavedSession();
+            const _snapshot = (_saved && _saved.snapshot) || loadSnapshot();
             
             socket.emit('join_game', { 
                 room_id: activeRoomId, name: myName, gender: selectedGender, mode: selectedMode, 
-                partner_name: partnerName, game_type: gameType, dice_category: diceCategory
+                partner_name: partnerName, game_type: gameType, dice_category: diceCategory,
+                resume: isResuming, saved_room_id: (_saved && _saved.single_room_id) || activeRoomId, snapshot: _snapshot
             });
+            isResuming = false;
         }
 
         function setReady() { socket.emit('player_ready', { room_id: activeRoomId }); }
@@ -777,6 +831,11 @@
             if (action === 'end') {
                 localGameOverFlag = true;
                 socket.emit('end_game', { room_id: activeRoomId });
+            } else if (action === 'delete-card' && pendingDelete) {
+                // v3: confirmação sem confirm() nativo — no teste automatizado
+                // o confirm() não era aceito e o Excluir nunca chegava ao servidor.
+                const d = pendingDelete; pendingDelete = null;
+                socket.emit('delete_custom_card', { room_id: activeRoomId, phase: d.phase, type: d.type, origin: d.origin, index: d.idx, text: d.text });
             } else if (action === 'leave') {
                 try { localStorage.removeItem('conexao_sessao'); } catch (e) {}
                 // Vales NÃO são apagados: 'meus_vales_conexao' permanece.
@@ -878,19 +937,49 @@
                     <span style="text-align:left; line-height:1.4;">${text}</span>
                     <div class="card-list-meta">
                         <span class="tag-gender tag-${origin}">[${label}]</span>
-                        <button class="btn-delete-card" onclick="deleteCardFromServer('${phase}', '${type}', '${origin}', ${idx})">Excluir</button>
+                        <button class="btn-delete-card" onclick="deleteCardFromServer('${phase}', '${type}', '${origin}', ${idx}, this)">Excluir</button>
                     </div>
                 </div>
             `;
         }
 
-        // (Tarefa G) deleteCardFromServer NÃO existia no original (só era chamado no
-        // botão Excluir). Criado aqui, mantendo confirm() só neste ponto por simplicidade.
-        function deleteCardFromServer(phase, type, origin, idx) {
-            if(!confirm("Excluir esta carta?")) return;
-            // Evento do backend: 'delete_custom_card' (não 'delete_card').
-            socket.emit('delete_custom_card', { room_id: activeRoomId, phase: phase, type: type, origin: origin, index: idx });
+        // v3: Excluir com modal próprio (sem confirm() nativo) e com
+        // feedback do servidor. Envia também o texto da carta: o índice do
+        // editor pode estar defasado porque cartas sorteadas saem do
+        // baralho da sessão, e o backend remove pelo texto se o índice
+        // não bater. Remove da lista na hora (otimista) e o servidor
+        // confirma com o dataset atualizado.
+        function showEditorMsg(msg, ok) {
+            const el = document.getElementById('editor-msg');
+            if (!el) return;
+            el.innerText = msg;
+            el.style.color = ok === false ? '#ff8080' : '#2ecc71';
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
         }
+        function deleteCardFromServer(phase, type, origin, idx, btnEl) {
+            const item = btnEl ? btnEl.closest('.card-list-item') : null;
+            const text = item ? item.querySelector('span').innerText : '';
+            pendingDelete = { phase: phase, type: type, origin: origin, idx: idx, text: text };
+            openConfirmModal("Excluir esta carta?", 'delete-card');
+            // Remoção otimista: some da lista na hora; se o servidor
+            // falhar, card_delete_result restaura a lista.
+            if (serverCardsBackup && serverCardsBackup[phase] && serverCardsBackup[phase][type] && serverCardsBackup[phase][type][origin]) {
+                const pool = serverCardsBackup[phase][type][origin];
+                if (pool[idx] === text) pool.splice(idx, 1);
+                else if (text) { const i = pool.indexOf(text); if (i >= 0) pool.splice(i, 1); }
+                refreshEditorList();
+            }
+        }
+
+        socket.on('card_delete_result', function(data) {
+            if (data && data.ok) {
+                showEditorMsg(data.msg || 'Carta excluída ✓', true);
+            } else {
+                showEditorMsg((data && data.msg) || 'Não foi possível excluir a carta.', false);
+                socket.emit('request_cards_dataset', { room_id: activeRoomId });
+            }
+        });
 
         // addNewCardToArray também NÃO existia no original (só era chamado pelo botão
         // "Salvar Carta"). Criado aqui com o contrato do backend: evento
@@ -915,7 +1004,7 @@
             if (timerTimeLeft <= 0) {
                 clearInterval(countdownInterval);
                 countdownInterval = null;
-                display.innerText = "FIM DA RODADA! 🔥";
+                display.innerText = "Tempo esgotado! 🔥";
                 // NÃO esconde Cumprido/Pular: finish-turn-controls permanece visível.
                 return;
             }
@@ -941,16 +1030,33 @@
             }
         }
         function resetTimer() {
+            // v3: Zerar restaura a duração original da carta (ex: 01:00),
+            // não deixa 00:00 parado sem como recomeçar.
             timerPaused = false;
             clearInterval(countdownInterval);
             countdownInterval = null;
-            timerTimeLeft = 0;
-            document.getElementById('timer-display').innerText = "00:00";
+            timerTimeLeft = currentCardDuration > 0 ? currentCardDuration : 0;
+            const display = document.getElementById('timer-display');
+            if (display) {
+                const m = Math.floor(timerTimeLeft / 60); const s = timerTimeLeft % 60;
+                display.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            }
             const btn = document.getElementById('pause-timer-btn');
             if (btn) btn.innerText = "⏸ Pausar";
         }
 
-        // --- Vales guardados (Tarefa F) ---
+        // --- Vales guardados (v3: globais no aparelho, não por sala) ---
+        // O armazenamento já era uma única chave localStorage
+        // ('meus_vales_conexao'), sem room_id — ou seja, os vales já
+        // persistem entre salas no mesmo aparelho. O que faltava era o
+        // selo com a contagem: ele nunca era atualizado, por isso uma sala
+        // nova mostrava (0). Agora o selo é recalculado a cada atualização
+        // do jogo, ao guardar/excluir e quando outra aba muda os vales.
+        function updateValesBadge() {
+            const b = document.getElementById('btn-footer-vales');
+            if (b) b.innerText = '🎫 Meus Vales (' + loadVales().length + ')';
+        }
+        window.addEventListener('storage', (e) => { if (e.key === 'meus_vales_conexao') updateValesBadge(); });
         function loadVales() {
             try {
                 const raw = localStorage.getItem('meus_vales_conexao');
@@ -968,6 +1074,7 @@
             }
             const msg = document.getElementById('vale-saved-msg');
             if (msg) msg.style.display = 'block';
+            updateValesBadge();
         }
         function openValesModal() {
             renderValesList();
@@ -1021,6 +1128,7 @@
             const vales = loadVales();
             vales.splice(idx, 1);
             try { localStorage.setItem('meus_vales_conexao', JSON.stringify(vales)); } catch (e) {}
+            updateValesBadge();
             renderValesList();
         }
 
@@ -1057,7 +1165,10 @@
 
         socket.on('game_update', function(state) {
             if (state && state.mode === 'single' && activeRoomId === "") {
-                activeRoomId = `SINGLE_${socket.id.substring(0, 6).toUpperCase()}`;
+                // v3: não inventar SINGLE_<sid novo> — usa a sala salva, senão
+                // o retomar cai numa sala nova e zerada.
+                const _saved = loadSavedSession();
+                activeRoomId = (_saved && _saved.single_room_id) || `SINGLE_${socket.id.substring(0, 6).toUpperCase()}`;
             }
             if (isAnimating) { pendingState = state; return; }
             renderGameState(state);
@@ -1065,6 +1176,10 @@
 
         function renderGameState(state) {
             document.getElementById('live-score-board').innerText = state.score_board;
+            // v3: guarda o snapshot a cada atualização, para o retomar
+            // restaurar placar/rodadas/turno se o servidor estiver zerado.
+            saveGameSnapshot(state);
+            updateValesBadge();
             
             if (state.game_over) {
                 localGameOverFlag = true;
@@ -1107,21 +1222,21 @@
                 document.getElementById('label-f1-count').innerText = `Casal: ${f1_total}/5`;
                 
                 if(f1_total >= 5) {
-                    document.getElementById('label-f2-count').innerText = `Liberado ✓`;
+                    document.getElementById('label-f2-count').innerText = `Casal: ${f2_total}/5 · Liberado ✓`;
                     document.getElementById('btn-f2-v').disabled = false;
                     document.getElementById('btn-f2-d').disabled = false;
                 } else {
-                    document.getElementById('label-f2-count').innerText = `Bloqueado (Falta ${5-f1_total} no casal na F1)`;
+                    document.getElementById('label-f2-count').innerText = `Casal: ${f2_total}/5 · Bloqueado (Falta ${5-f1_total} no casal na F1)`;
                     document.getElementById('btn-f2-v').disabled = true;
                     document.getElementById('btn-f2-d').disabled = true;
                 }
 
                 if(f2_total >= 5 && f1_total >= 5) {
-                    document.getElementById('label-f3-count').innerText = `Liberado ✓`;
+                    document.getElementById('label-f3-count').innerText = `Casal: ${f3_total}/5 · Liberado ✓`;
                     document.getElementById('btn-f3-v').disabled = false;
                     document.getElementById('btn-f3-d').disabled = false;
                 } else {
-                    document.getElementById('label-f3-count').innerText = f1_total < 5 ? `Bloqueado (Falta ${5-f1_total} no casal na F1)` : `Bloqueado (Falta ${5-f2_total} no casal na F2)`;
+                    document.getElementById('label-f3-count').innerText = f1_total < 5 ? `Casal: ${f3_total}/5 · Bloqueado (Falta ${5-f1_total} no casal na F1)` : `Casal: ${f3_total}/5 · Bloqueado (Falta ${5-f2_total} no casal na F2)`;
                     document.getElementById('btn-f3-v').disabled = true;
                     document.getElementById('btn-f3-d').disabled = true;
                 }
